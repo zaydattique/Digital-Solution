@@ -1,4 +1,4 @@
-import { serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
+import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
 import { getSiteSettings } from "@/src/lib/site";
 
@@ -8,7 +8,7 @@ export async function GET() {
   const lines = [
     `# ${brand}`,
     "",
-    "> Digital marketing, SEO, experience design, website development and workflow automation services.",
+    "> Independent software development and digital engineering. Websites, applications and custom systems built around your business.",
     "",
     "## Service categories",
     ...serviceMenuGroups.flatMap((group) => [
@@ -22,7 +22,7 @@ export async function GET() {
     `- [Privacy policy](${absoluteUrl("/privacy-policy")})`,
     `- [Terms of service](${absoluteUrl("/terms-of-service")})`,
     "",
-    "The site describes client services, not a proprietary AI product ecosystem.",
+    "The agency develops software for clients; project scope is agreed individually.",
   ];
   if (!publishedOrigin) {
     return new Response("Public origin not configured.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });

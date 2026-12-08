@@ -4,13 +4,13 @@ import { cache } from "react";
 export type SiteSettings = Record<string, string>;
 export const defaultSiteSettings: SiteSettings = {
   "brand.name": "HavocX Agency",
-  "brand.tagline": "Strategy / Creative / Growth",
+  "brand.tagline": "Built to work. Engineered to last.",
   "brand.logoUrl": "",
   "brand.faviconUrl": "",
   "brand.ogImageUrl": "",
-  "brand.description": "Digital marketing, design and development services for growing brands.",
-  "home.heroTitle": "Make your brand impossible to miss.",
-  "home.heroDescription": "We help businesses grow visibility and create better digital experiences.",
+  "brand.description": "Independent software development and digital engineering. Websites, applications and custom systems built around your business.",
+  "home.heroTitle": "Built to work. Engineered to last.",
+  "home.heroDescription": "Independent software development and digital engineering. Websites, applications and custom systems built around your business.",
   "home.heroImageUrl": "",
   "home.heroVideoUrl": "",
   "contact.email": "",

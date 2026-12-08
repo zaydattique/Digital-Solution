@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { Brand } from "@/src/components/brand/Brand";
-import { serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
+import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 
 type ServicePageHeaderProps = {
   backHref?: string;
@@ -92,8 +92,8 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
           </div>
         </div>
         {backHref && <a href={backHref} className="hx-context-back" onClick={closeMenus}>{backLabel}</a>}
-        <a href="/#about" onClick={closeMenus}>Studio</a>
-        <a href="/#approach" onClick={closeMenus}>Approach</a>
+        <a href="/#about" onClick={closeMenus}>About</a>
+        <a href="/#approach" onClick={closeMenus}>Process</a>
       </nav>
       <a className="hx-nav-cta" href="/book-a-demo" onClick={closeMenus}>
         Start a project <ArrowUpRight aria-hidden="true" size={18} />

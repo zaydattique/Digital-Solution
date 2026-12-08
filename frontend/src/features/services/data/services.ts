@@ -102,3 +102,6 @@ export function getServiceItemHref(serviceName: string, groupId: string): string
   }
   return `/services/not-found?service=${encodeURIComponent(serviceName)}`;
 }
+
+// Preserve legacy routes and inquiry options while prioritising development in public discovery.
+export const engineeringMenuGroups = serviceMenuGroups.filter(group => group.id === "development" || group.id === "design").sort((a,b) => Number(b.id === "development") - Number(a.id === "development")).map(group => group.id === "development" ? {...group, services: group.services.filter(name => name !== "AI Product Development")} : group);
