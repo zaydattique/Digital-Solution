@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { loadEnv } from "../src/config/env.js";
 import { closeDatabase, getDatabase } from "../src/db/client.js";
-import { demoRequests, siteSettings } from "../src/db/schema.js";
+import { demoRequests, siteSettings, adminSessions, enquiryManagement } from "../src/db/schema.js";
 import { contactRepository } from "../src/repositories/contact.repository.js";
 import { DefaultContactService } from "../src/services/contact.service.js";
 import { validContactRequest } from "./fixtures.js";
@@ -88,4 +88,20 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
     }
   });
 
+  it("creates and revokes admin sessions and saves enquiry management data",async()=>{
+    const old=process.env.INTERNAL_CMS_TOKEN,token="integration-cms-token-12345678901234567890";
+    process.env.INTERNAL_CMS_TOKEN=token;
+    const db=getDatabase(),hash="c".repeat(64);
+    const [record]=await db.insert(demoRequests).values(validContactRequest).returning();
+    try {
+      const app=createApp({env:loadEnv(),contactService:{submit:vi.fn(async()=>{throw new Error("Not used")})}});
+      await request(app).post("/api/v1/admin/sessions/create").set("X-Admin-Key",token).send({tokenHash:hash}).expect(201);
+      await request(app).post("/api/v1/admin/sessions/check").set("X-Admin-Key",token).send({tokenHash:hash}).expect(200);
+      await request(app).post("/api/v1/admin/sessions/revoke").set("X-Admin-Key",token).send({tokenHash:hash}).expect(200);
+      await request(app).post("/api/v1/admin/sessions/check").set("X-Admin-Key",token).send({tokenHash:hash}).expect(401);
+      await request(app).put("/api/v1/enquiries/"+record.id).set("X-Admin-Key",token).send({status:"qualified",notes:"Integration test"}).expect(200);
+      const [saved]=await db.select().from(enquiryManagement).where(eq(enquiryManagement.enquiryId,record.id));
+      expect(saved.status).toBe("qualified");
+    }finally{await db.delete(adminSessions).where(eq(adminSessions.tokenHash,hash));await db.delete(demoRequests).where(eq(demoRequests.id,record.id));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
+  });
 });

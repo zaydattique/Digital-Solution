@@ -89,6 +89,13 @@ describe("Express API", () => {
     expect(response.body.error.code).toBe("UNAUTHORIZED");
   });
 
+  it("requires administrative authorization on new endpoints",async()=>{
+    const app=createApp({env:testEnv,contactService:createService()});
+    await request(app).post("/api/v1/admin/attempt").expect(401);
+    await request(app).post("/api/v1/admin/sessions/check").expect(401);
+    await request(app).get("/api/v1/admin/audit").expect(401);
+    await request(app).put("/api/v1/enquiries/1").send({status:"new",notes:""}).expect(401);
+  });
   it("returns consistent JSON for unknown routes", async () => {
     const response = await request(createApp({ env: testEnv, contactService: createService() }))
       .get("/missing")
