@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/src/lib/seo";
-import { Globe, Brain, Share2, Cloud, CheckCircle2 } from "lucide-react";
+import { Globe, Share2, Cloud, CheckCircle2 } from "lucide-react";
 import { ServiceHubView } from "@/src/features/services/components/ServiceHubView";
 import { webDevServices } from "@/src/features/services/data/webDevelopmentData";
 import type { HubPageConfig } from "@/src/features/services/types";
@@ -9,16 +9,15 @@ export async function generateMetadata(): Promise<Metadata> { return pageMetadat
 
 
 const config: HubPageConfig = {
-  title: "Development Services — HavocX Agency",
+  title: "Development Services | HavocX Agency",
   eyebrow: "Web and development",
-  heading: "Websites and Development Services",
+  heading: "Software Development Services",
   description:
-    "Websites, applications and integrations designed around your business needs, customer journeys and long-term maintenance.",
+    "Custom websites, mobile applications, SaaS, e-commerce, business software, APIs and infrastructure designed around your requirements.",
   groupSlug: "development",
-  services: webDevServices,
+  services: webDevServices.filter(service => service.slug !== "ai-product-development"),
   icons: {
     "web-app-engineering": Globe,
-    "ai-product-development": Brain,
     "api-systems-integration": Share2,
     "cloud-devops": Cloud,
     "quality-automation": CheckCircle2,

@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     defaults:
       run:
@@ -34,7 +34,7 @@ jobs:
       - run: npm run check
 
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     defaults:
       run:
@@ -56,7 +56,7 @@ jobs:
       - run: node tests/seo.smoke.mjs
 
   database-integration:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     services:
       postgres:
@@ -82,7 +82,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/digital_solutions_test
       RESEND_API_KEY: re_ci_placeholder
       ADMIN_EMAIL: admin@example.com
-      EMAIL_FROM: Digital Solutions <onboarding@resend.dev>
+      EMAIL_FROM: HavocX Agency <onboarding@resend.dev>
       CORS_ORIGINS: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
@@ -96,7 +96,7 @@ jobs:
       - run: npx vitest run tests/db.integration.test.ts
 
   browser-qa:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:

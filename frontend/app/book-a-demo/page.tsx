@@ -3,7 +3,7 @@ import { pageMetadata } from "@/src/lib/seo";
 import BookDemoPage from "@/src/features/contact/components/BookDemoPage";
 import { serviceMenuGroups } from "@/src/features/services/data/services";
 
-export async function generateMetadata(): Promise<Metadata> { return pageMetadata("/book-a-demo", "Contact HavocX Agency | Discuss a Project", "Contact HavocX Agency about digital marketing, SEO, design, website development and workflow automation."); }
+export async function generateMetadata(): Promise<Metadata> { return pageMetadata("/book-a-demo", "Contact HavocX Agency | Discuss a Project", "Discuss a website, mobile app, custom software or systems integration project with HavocX Agency."); }
 
 
 type ContactRouteProps = {
@@ -14,5 +14,7 @@ export default async function BookADemoRoute({ searchParams }: ContactRouteProps
   const params = await searchParams;
   const group = serviceMenuGroups.find((item) => item.id === params.service);
   const focus = group?.services.find((item) => item === params.focus) ?? "";
-  return <BookDemoPage initialService={group?.title ?? ""} initialSubService={focus} />;
+  const recipient = process.env.FORMSUBMIT_RECIPIENT?.trim() || "";
+  const formSubmitRecipient = /^(?:[a-f0-9]{32}|[^\s@/]+@[^\s@/]+\.[^\s@/]+)$/i.test(recipient) ? recipient : "";
+  return <BookDemoPage formSubmitRecipient={formSubmitRecipient} initialService={group?.title ?? ""} initialSubService={focus} />;
 }

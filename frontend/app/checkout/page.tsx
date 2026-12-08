@@ -6,7 +6,7 @@ import { softwareTools } from "@/src/features/services/data/softwareToolsData";
 
 // Private share links are verified server-side. Noindex is not authorization.
 export const metadata: Metadata = {
-  title: "Checkout | Digital Solutions",
+  title: "Checkout | HavocX Agency",
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -41,10 +41,10 @@ export default async function CheckoutPage({ searchParams }: CheckoutProps) {
   const order = verifyCheckoutLink(token);
   if (!order) {
     return (
-      <main style={{ minHeight: "70vh", padding: "12vh 7vw", color: "#f6f9ff", background: "#050d20" }}>
+      <main style={{ minHeight: "70vh", padding: "12vh 7vw", color: "#F5F3EB", background: "#171916" }}>
         <h1>Checkout link unavailable</h1>
         <p>This payment link is missing, invalid or expired. Please request a new link from our team.</p>
-        <a href="/book-a-demo" style={{ color: "#81b8ff" }}>Contact Digital Solutions</a>
+        <a href="/book-a-demo" style={{ color: "#F34D32" }}>Contact HavocX Agency</a>
       </main>
     );
   }

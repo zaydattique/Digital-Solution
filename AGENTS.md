@@ -28,13 +28,14 @@ These instructions apply to all changes in this repository.
 9. Do not mark phase complete until every required acceptance criterion is met.
 
 ## Frontend and design
+- Independent software development and digital engineering agency. Primary services: custom websites, web/mobile apps, SaaS, ecommerce, CMS, CRM/ERP, backend, APIs, cloud and maintenance. Design and technical SEO are complementary. Tagline: Built to work. Engineered to last.
 - Next.js App Router: server components by default; only use client components for stateful user interaction.
-- One confirmed licensed font family, user requires "Translucent Sans"; its exact source and embedding license remain PENDING. No guessed replacements.
-- Dark navy, high legibility, constrained electric blue accents; original visual work inspired by provided video, not a copied design.
+- Manrope is the single approved font family for the website and CMS.
+- Industrial editorial identity: Carbon Black #171916, Warm Paper #F5F3EB, Signal Orange #F34D32, Concrete Grey #92968D, Pure White #FFFFFF. No generic gradients, glass or glow artwork.
 - Responsive from 320px upward; no horizontal scroll, inaccessible overlay, or broken viewport-height hero.
 - WCAG 2.2 AA intent with actual keyboard, focus, semantic heading, form, reduced-motion and contrast checks.
 - Efficient images and measured performance, not unverified benchmark claims.
-- No em dash character in NEW public website copy. Avoid robotic marketing filler and invented claims. Genuine AI-related service terms are allowed when accurate.
+- No em dash character in NEW public website copy. Avoid robotic marketing filler and invented claims. No AI-first or marketing-first positioning; preserve legitimate legacy routes pending migration review.
 - No misleading loading, payment, booking or verification success states.
 
 ## Backend, payments and security

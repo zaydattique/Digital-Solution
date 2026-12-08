@@ -45,7 +45,7 @@ try {
   assert.doesNotMatch(sitemap.body, /software-tools|checkout/);
   // Discover canonical URLs from the actual rendered XML, never from a duplicate route list.
   const publicUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
-  assert.equal(publicUrls.length, 29, "Five core pages, four hubs and twenty detail routes");
+  assert.equal(publicUrls.length, 43, "Core pages, hubs, details and engineering information pages");
   for (const url of publicUrls) {
     assert.equal(url.origin, configured, "Sitemap origin must match the canonical site");
     const page = await get(url.pathname);
@@ -57,7 +57,7 @@ try {
   }
   assert.match(robots.body, /Disallow: \/checkout/);
   assert.match(robots.body, /Sitemap: https:\/\/seo-ci\.example\.test\/sitemap\.xml/);
-  assert.match(llms.body, /Marketing & SEO/);
+  assert.match(llms.body, /software development/i);
   assert.match(checkout.body, /Checkout link unavailable/);
   assert.match(checkout.response.headers.get("x-robots-tag") ?? "", /noindex/);
   assert.match(checkout.response.headers.get("cache-control") ?? "", /no-store/);
@@ -87,7 +87,7 @@ try {
     }),
   });
   assert.equal(valid.status, 503, "Local production server without a binding must fail closed");
-  console.info("SEO and private-service HTTP smoke: canonicals, 29 pages, no public CMS, restricted contact proxy OK");
+  console.info("SEO and private-service HTTP smoke: canonicals, 43 pages, no public CMS, restricted contact proxy OK");
 } finally {
   server.kill("SIGTERM");
 }

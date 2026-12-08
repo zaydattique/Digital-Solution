@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/book-a-demo",
+    "/about", "/services", "/portfolio", "/process", "/technologies", "/industries",
     "/reviews",
     "/privacy-policy",
     "/terms-of-service",

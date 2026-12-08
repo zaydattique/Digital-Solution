@@ -37,3 +37,19 @@ test("admin editable hero video, legal content and projects have server contract
   assert.match(legal,/legal\.privacyBody/);
   assert.match(legal,/legal\.termsBody/);
 });
+
+test("homepage requires approved project data and removes abstract glow artwork", async () => {
+  const home = await read("src/features/home/components/HomePage.tsx");
+  assert.match(home, /Built to work\. Engineered to last\./);
+  assert.match(home, /project\.approved/);
+  assert.doesNotMatch(home, /D Square Clinic|Alooverse|T\.E\.G Cleaning|hx-orbit|hx-cta-glow/);
+});
+
+test("FormSubmit remains configurable and rejected responses never count as success", async()=>{
+  const client=await read("src/lib/api/contact.ts");
+  const page=await read("app/book-a-demo/page.tsx");
+  assert.match(page,/FORMSUBMIT_RECIPIENT/);
+  assert.match(client,/formsubmit\.co\/ajax/);
+  assert.match(client,/result\.success !== "true"/);
+  assert.match(client,/fetch\("\/api\/v1\/contact"/);
+});

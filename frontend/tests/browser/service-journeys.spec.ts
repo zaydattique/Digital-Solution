@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("homepage has a usable marketing inquiry path", async ({ page }) => {
+test("homepage has a usable engineering inquiry path", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator('a[href="/book-a-demo"]:visible').first()).toBeVisible();
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /digital marketing|Digital marketing/i);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /software development/i);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://seo-ci.example.test");
 });
 
@@ -55,7 +55,7 @@ test("contact form displays errors without submitting incomplete data", async ({
 const serviceRoutes = {
   "marketing-seo": ["technical-seo","ai-content-systems","performance-marketing","crm-lifecycle-automation","analytics-attribution"],
   design: ["product-strategy","ux-ui-design","design-systems","rapid-prototyping","conversion-experience-design"],
-  development: ["web-app-engineering","ai-product-development","api-systems-integration","cloud-devops","quality-automation"],
+  development: ["web-app-engineering","ai-product-development","api-systems-integration","cloud-devops","quality-automation","custom-website-development","mobile-app-development","custom-software-development","saas-mvp-development","ecommerce-development","cms-admin-systems","crm-erp-development","software-maintenance"],
   "ai-automation": ["ai-workflow-automation","ai-agents-copilots","process-intelligence","document-intelligence","governance-observability"],
 };
 test("all public marketing routes render with the shared navbar, footer and no page exceptions", async ({ page }) => {
@@ -88,10 +88,10 @@ test("shared navigation exposes all service categories and closes with Escape", 
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded","true");
   const mega = page.locator("#hx-service-menu");
-  await expect(mega.getByRole("link", {name:/Marketing & SEO/i})).toBeVisible();
+  await expect(mega.getByRole("link", {name:/Marketing & SEO/i})).toHaveCount(0);
   await expect(mega.getByRole("link", {name:/Design & Experience/i})).toBeVisible();
   await expect(mega.getByRole("link", {name:/Web & Development/i})).toBeVisible();
-  await expect(mega.getByRole("link", {name:/Automation & AI/i})).toBeVisible();
+  await expect(mega.getByRole("link", {name:/Automation & AI/i})).toHaveCount(0);
   await page.keyboard.press("Escape");
   if (await mobileMenu.isVisible()) {
     await expect(page.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded","false");
@@ -139,13 +139,13 @@ test("editorial layouts withstand lengthy content without overflow or clipped he
 
 test("contact form and legal pages use the same dark design surfaces", async ({ page }) => {
   await page.goto("/book-a-demo");
-  await expect(page.locator(".ds-booking-page")).toHaveCSS("background-color", "rgb(5, 12, 28)");
-  await expect(page.locator(".ds-booking-form")).toHaveCSS("background-color", "rgb(14, 32, 64)");
-  await expect(page.locator(".ds-booking-form input[name='email']")).toHaveCSS("background-color", "rgb(7, 21, 45)");
+  await expect(page.locator(".ds-booking-page")).toHaveCSS("background-color", "rgb(23, 25, 22)");
+  await expect(page.locator(".ds-booking-form")).toHaveCSS("background-color", "rgb(36, 39, 34)");
+  await expect(page.locator(".ds-booking-form input[name='email']")).toHaveCSS("background-color", "rgb(36, 39, 34)");
   for (const route of ["/privacy-policy", "/terms-of-service"]) {
     await page.goto(route);
-    await expect(page.locator(".ds-legal-page")).toHaveCSS("background-color", "rgb(5, 12, 28)");
-    await expect(page.locator(".ds-legal-contact")).toHaveCSS("background-color", "rgb(14, 32, 64)");
+    await expect(page.locator(".ds-legal-page")).toHaveCSS("background-color", "rgb(23, 25, 22)");
+    await expect(page.locator(".ds-legal-contact")).toHaveCSS("background-color", "rgb(36, 39, 34)");
   }
 });
 

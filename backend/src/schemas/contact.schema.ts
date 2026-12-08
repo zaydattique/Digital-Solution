@@ -12,7 +12,7 @@ export const contactRequestSchema = z.object({
     .max(60, "Name must be 60 characters or fewer.")
     .regex(/^[\p{L}\p{M} .'-]+$/u, "Name can only contain letters and name punctuation."),
   email: z.string().trim().email("A valid email is required.").max(100, "Email must be 100 characters or fewer."),
-  phone: z.string().trim().min(7, "Phone number is required."),
+  phone: z.string().trim().max(25).refine(value => value === "" || /^\+?\d[\d ]{6,23}$/.test(value), "Invalid phone number."),
   company: requiredText("Company", 100),
   service: requiredText("Service", 100),
   subService: requiredText("Focus area", 150),

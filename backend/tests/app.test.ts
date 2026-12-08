@@ -82,6 +82,13 @@ describe("Express API", () => {
     expect(service.submit).toHaveBeenCalledWith(payload);
   });
 
+  it("rejects enquiry inbox requests without the internal CMS token", async () => {
+    const response = await request(createApp({ env: testEnv, contactService: createService() }))
+      .get("/api/v1/enquiries").expect(401);
+    expect(response.headers["cache-control"]).toContain("no-store");
+    expect(response.body.error.code).toBe("UNAUTHORIZED");
+  });
+
   it("returns consistent JSON for unknown routes", async () => {
     const response = await request(createApp({ env: testEnv, contactService: createService() }))
       .get("/missing")
