@@ -5,7 +5,7 @@ import type { ServiceDetail } from "@/src/features/services/types";
 import { ServicePageHeader } from "./ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
 import { useSite } from "@/src/components/brand/SiteContext";
-import { getServiceItemHref, serviceMenuGroups } from "@/src/features/services/data/services";
+import { getServiceItemHref, serviceMenuGroups, engineeringMenuGroups } from "@/src/features/services/data/services";
 
 export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:ServiceDetail;heroImage?:string}) {
  const site=useSite();
@@ -17,7 +17,8 @@ export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:Servic
  const currentGroup=serviceMenuGroups.find(group=>group.services.some(name=>getServiceItemHref(name,group.id).endsWith(`/${detail.slug}`)));
  const serviceLabel=currentGroup?.services.find(name=>getServiceItemHref(name,currentGroup.id).endsWith(`/${detail.slug}`));
  const contactHref = currentGroup ? `/book-a-demo?service=${encodeURIComponent(currentGroup.id)}${serviceLabel?`&focus=${encodeURIComponent(serviceLabel)}`:""}`:"/book-a-demo";
- const relatedServices = currentGroup?.services.filter(service=>service!==serviceLabel).slice(0,4)??[];
+ const publicGroup = engineeringMenuGroups.find(group=>group.id===currentGroup?.id);
+ const relatedServices = (publicGroup?.services ?? currentGroup?.services ?? []).filter(service=>service!==serviceLabel).slice(0,4);
  useEffect(()=>{document.documentElement.classList.add("ds-motion-ready");return()=>document.documentElement.classList.remove("ds-motion-ready")},[]);
  return <div className="hx-subpage hx-service-detail"><ServicePageHeader/>
  <main>
@@ -33,7 +34,7 @@ export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:Servic
  </section>
  <section className="hx-services"><div className="hx-container"><div className="hx-section-eyebrow"><span>(02 / PROCESS)</span><span>How we work</span></div><div className="hx-section-title"><h2>From idea<br/>to <em>impact.</em></h2><p>Every step built around your goals.</p></div>
  {detail.workflowSteps.map((step,index)=><article key={step.step} className="hx-service-item"><div className="hx-service-heading"><span className="hx-service-index">{String(index+1).padStart(2,"0")}</span><h3>{step.title}</h3><ArrowUpRight size={25}/></div><div className="hx-service-body"><p>{step.desc}</p></div></article>)}</div></section>
- <section className="hx-subcontainer hx-capability-list"><div className="hx-subsection-head"><span>(03 / FOUNDATIONS)</span><h2>Built with <em>care.</em></h2></div><div className="hx-tags" style={{justifyContent:"start",marginBottom:90}}>{detail.techStack.map(item=><span key={item}>{item}</span>)}</div>
+ <section className="hx-subcontainer hx-capability-list">{detail.techStack.length > 0 && <><div className="hx-subsection-head"><span>(03 / FOUNDATIONS)</span><h2>Built with <em>care.</em></h2></div><div className="hx-tags" style={{justifyContent:"start",marginBottom:90}}>{detail.techStack.map(item=><span key={item}>{item}</span>)}</div></>}
  <div className="hx-subsection-head"><span>(04 / QUESTIONS)</span><h2>Good to <em>know.</em></h2></div>
  {detail.faq.map(item=><details className="ds-service-faq-item" key={item.question}><summary className="ds-service-faq-trigger"><span><HelpCircle aria-hidden="true" size={17}/>{item.question}</span><ArrowUpRight aria-hidden="true" size={17}/></summary><p className="ds-service-faq-answer">{item.answer}</p></details>)}
  </section>

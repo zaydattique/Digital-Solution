@@ -231,3 +231,27 @@ test("retired software tools listing redirects to the contact page", async ({ pa
   await expect(page.locator("header.hx-nav")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("project");
 });
+
+
+test("engineering pages, portfolio profiles and insights render", async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const route of ["/about","/services","/portfolio","/portfolio/d-square-clinic","/portfolio/alooverse","/portfolio/teg-cleaning","/process","/technologies","/industries","/insights","/insights/planning-a-custom-software-project","/insights/what-makes-a-website-ready-for-launch"]) {
+    const response=await page.goto(route,{waitUntil:"domcontentloaded"});
+    expect.soft(response?.status(),route).toBe(200);
+    await expect.soft(page.getByRole("heading",{level:1}),route).toBeVisible();
+    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),route).toBe(true);
+  }
+  await page.goto("/portfolio");
+  await expect(page.getByRole("link",{name:/D Square Clinic/i})).toBeVisible();
+  await expect(page.getByRole("link",{name:/Alooverse/i})).toBeVisible();
+  await expect(page.getByRole("link",{name:/T.E.G Cleaning/i})).toBeVisible();
+});
+test("contact aliases route to the existing enquiry form",async({page})=>{
+  for(const route of ["/contact","/request-a-quote"]){
+    await page.goto(route);
+    await expect(page).toHaveURL(/\/book-a-demo$/);
+    await expect(page.locator('input[name="phone"]')).not.toHaveAttribute("required","");
+    await expect(page.locator('select[name="budget"]')).toBeVisible();
+    await expect(page.locator('select[name="timeline"]')).toBeVisible();
+  }
+});

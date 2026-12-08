@@ -5,7 +5,7 @@ import { ServicePageHeader } from "@/src/features/services/components/ServicePag
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
 import { useSite } from "@/src/components/brand/SiteContext";
 import { ApiClientError, submitContactRequest } from "@/src/lib/api/contact";
-import { serviceMenuGroups } from "@/src/features/services/data/services";
+import { engineeringMenuGroups, serviceMenuGroups } from "@/src/features/services/data/services";
 
 
 type BookingForm = {
@@ -241,7 +241,7 @@ export default function BookDemoPage({
                 setSubmitted(false);
               }} required>
                 <option value="">Select a service</option>
-                {serviceMenuGroups.map((group) => (
+                {(initialService && !engineeringMenuGroups.some(group=>group.title===initialService) ? serviceMenuGroups.filter(group=>group.title===initialService || engineeringMenuGroups.some(primary=>primary.id===group.id)) : engineeringMenuGroups).map((group) => (
                   <option key={group.id} value={group.title}>{group.title}</option>
                 ))}
                 <option value="Something else">Something else</option>
