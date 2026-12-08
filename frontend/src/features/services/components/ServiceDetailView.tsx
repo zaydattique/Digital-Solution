@@ -1,5 +1,6 @@
 "use client";
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
+import { guides } from "@/src/features/guides/data";
 import { useEffect } from "react";
 import { ArrowRight, ArrowUpRight, HelpCircle } from "lucide-react";
 import type { ServiceDetail } from "@/src/features/services/types";
@@ -14,7 +15,9 @@ export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:Servic
  const publishedTitle=site[`${key}.title`]||detail.title;
  const publishedHero=site[`${key}.heroSubtitle`]||detail.heroSubtitle||detail.headline;
  const publishedSummary=site[`${key}.shortDescription`]||detail.shortDescription||detail.description;
- const publishedImage=site[`${key}.imageUrl`]||_heroImage;
+ const publishedImage=site[`${key}.imageUrl`];
+ // Use vector hero art; retain the legacy argument for existing callers.
+ void _heroImage;
  const currentGroup=serviceMenuGroups.find(group=>group.services.some(name=>getServiceItemHref(name,group.id).endsWith(`/${detail.slug}`)));
  const serviceLabel=currentGroup?.services.find(name=>getServiceItemHref(name,currentGroup.id).endsWith(`/${detail.slug}`));
  const contactHref = currentGroup ? `/book-a-demo?service=${encodeURIComponent(currentGroup.id)}${serviceLabel?`&focus=${encodeURIComponent(serviceLabel)}`:""}`:"/book-a-demo";
@@ -23,7 +26,7 @@ export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:Servic
  useEffect(()=>{document.documentElement.classList.add("ds-motion-ready");return()=>document.documentElement.classList.remove("ds-motion-ready")},[]);
  return <div className="hx-subpage hx-service-detail"><ServicePageHeader/>
  <main>
- <section className="hx-subhero hx-detail-page-hero">{publishedImage&&<div className="hx-detail-art" style={{backgroundImage:`url("${publishedImage.replace(/["\\]/g,"")}")`}} aria-hidden="true"/>}<div className="hx-subcontainer">
+ <section className="hx-subhero hx-detail-page-hero"><div className="hx-subcontainer">
   <div className="hx-hero-grid"><div className="hx-hero-copy"><span className="hx-subeyebrow">/ {currentGroup?.title||"Agency service"}</span>
   <h1>{publishedTitle}</h1>
   <p>{publishedHero||publishedSummary}</p>
@@ -40,6 +43,8 @@ export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:Servic
  {detail.faq.map(item=><details className="ds-service-faq-item" key={item.question}><summary className="ds-service-faq-trigger"><span><HelpCircle aria-hidden="true" size={17}/>{item.question}</span><ArrowUpRight aria-hidden="true" size={17}/></summary><p className="ds-service-faq-answer">{item.answer}</p></details>)}
  </section>
  {relatedServices.length>0&&<section className="hx-subcontainer hx-capability-list"><div className="hx-subsection-head"><span>(05 / EXPLORE)</span><h2>More <em>expertise.</em></h2></div>{relatedServices.map((service,index)=><a className="hx-capability" key={service} href={getServiceItemHref(service,currentGroup?.id??"")}><span>0{index+1}</span><div><h3>{service}</h3></div><ArrowRight size={24}/></a>)}</section>}
+ {guides.some(guide=>guide.focus===detail.slug)&&<section className="hx-subcontainer hx-capability-list"><div className="hx-subsection-head"><span>DEVELOPMENT GUIDES</span><h2>Plan your build.</h2></div>{guides.filter(guide=>guide.focus===detail.slug).map(guide=><a className="hx-capability" key={guide.slug} href={"/guides/"+guide.slug}><span>{guide.market}</span><div><h3>{guide.title}</h3><p>{guide.description}</p></div><ArrowUpRight size={24}/></a>)}</section>}
+ {publishedImage&&<section className="hx-subcontainer"><img src={publishedImage} alt={publishedTitle+" illustration"} loading="lazy" width={1200} height={675} style={{width:"100%",height:"auto",objectFit:"contain"}}/></section>}
  <section className="hx-subcta"><div className="hx-subcontainer"><span>/ YOUR NEXT CHAPTER</span><h2>Ready to make<br/>something better?</h2><p>Tell us what your business needs. We will define the right next step together.</p><a href={contactHref}>Discuss your project <ArrowUpRight size={22}/></a></div></section>
  </main><AgencyFooter/></div>;
 }

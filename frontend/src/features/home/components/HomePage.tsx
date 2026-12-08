@@ -1,7 +1,5 @@
-"use client";
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
 import { ArrowUpRight } from "lucide-react";
-import { useSite } from "@/src/components/brand/SiteContext";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
 import { ProjectGallery } from "@/src/features/projects/ProjectGallery";
@@ -14,8 +12,7 @@ const principles = [
   { number: "03", title: "Design & build", body: "Develop in reviewable increments and test critical workflows." },
   { number: "04", title: "Evolve", body: "Plan deployment, handover, monitoring and maintenance." },
 ];
-export default function HomePage() {
-  const site = useSite();
+export default function HomePage({site}:{site:Record<string,string>}) {
   const heroTitle = site["home.heroTitle"] || "Built to work. Engineered to last.";
   const heroDescription = site["home.heroDescription"] || "Independent software development and digital engineering. Websites, applications and custom systems built around your business.";
   const heroImage = site["home.heroImageUrl"];
@@ -52,6 +49,7 @@ export default function HomePage() {
       <section className="hx-process hx-container" id="approach"><div className="hx-section-eyebrow"><span>(04 / OUR APPROACH)</span><span>How we create</span></div><div className="hx-process-grid"><div><h2>Good work<br />starts with <em>clarity.</em></h2><p>Our process is collaborative, intentional and built around what your business actually needs.</p></div><div className="hx-steps">{principles.map(step=><div className="hx-step" key={step.number}><span>{step.number}</span><div><h3>{step.title}</h3><p>{step.body}</p></div></div>)}</div></div></section>
       <section className="hx-services"><div className="hx-container"><div className="hx-section-eyebrow"><span>(05 / ENGINEERING)</span><span>System foundations</span></div><div className="hx-section-title"><h2>Built on <em>solid foundations.</em></h2><p>Technology choices depend on each project.</p></div><div className="hx-tags"><span>Next.js</span><span>TypeScript</span><span>React</span><span>Node.js</span><span>Express</span><span>PostgreSQL</span></div></div></section>
       <section className="hx-process hx-container"><div className="hx-section-eyebrow"><span>(06 / APPLICATIONS)</span><span>Where software helps</span></div><div className="hx-process-grid"><h2>Designed around<br/><em>real operations.</em></h2><div><p>Online retail, service booking, customer portals, inventory and internal administration are examples of problems custom software can solve.</p><a className="hx-text-link" href="/book-a-demo">Explore your requirements <ArrowUpRight size={19}/></a></div></div></section>
+      <section className="hx-process hx-container"><div className="hx-section-eyebrow"><span>(07 / GUIDES)</span><span>Development resources</span></div><div className="hx-process-grid"><h2>Plan your<br/><em>next build.</em></h2><div><p>Practical guides for UK and US businesses planning websites, commerce and software systems.</p><a className="hx-text-link" href="/guides">Explore development guides <ArrowUpRight size={19}/></a><p><a href="/industries">Explore industries</a> · <a href="/technologies">Engineering technologies</a></p></div></div></section>
       <section className="hx-cta"><div className="hx-container"><p className="hx-kicker">/ YOUR NEXT CHAPTER</p><h2>Have something<br /><em>in mind?</em></h2><a href="/book-a-demo">Start a conversation <ArrowUpRight size={24}/></a></div></section>
     </main>
     <AgencyFooter />

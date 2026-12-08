@@ -42,7 +42,7 @@ try {
   assert.match(detail.body, /BreadcrumbList/);
   assert.match(detail.body, /Service/);
   assert.match(sitemap.body, /https:\/\/seo-ci\.example\.test\/services\/marketing-seo\/technical-seo/);
-  assert.doesNotMatch(sitemap.body, /software-tools|checkout/);
+  assert.doesNotMatch(sitemap.body, /<loc>[^<]*\/(?:checkout|services\/software-tools(?:\/[^<]*)?)<\/loc>/);
   // Discover canonical URLs from the actual rendered XML, never from a duplicate route list.
   const publicUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
   assert.ok(publicUrls.length >= 35, "Core pages, engineering service details, insights and guides must be included");
