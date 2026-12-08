@@ -47,7 +47,7 @@ try {
   const publicUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
   assert.ok(publicUrls.length >= 35, "Core pages, engineering service details, insights and guides must be included");
   assert.doesNotMatch(sitemap.body,/ai-automation|ai-product-development|ai-content-systems|performance-marketing/);
-  assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,4);
+  assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,12);
   const discovered = new Set(["/"]);
   const outgoing = new Map();
   for (const url of publicUrls) {
@@ -57,6 +57,7 @@ try {
     assert.match(page.body, /<h1[\s>]/i, `Missing h1: ${url.pathname}`);
     assert.match(page.body, /<meta name="description"/, `Missing description: ${url.pathname}`);
     assert.doesNotMatch(page.body, /<meta name="robots" content="[^"]*noindex/i, `Unexpected noindex at ${url.pathname}`);
+    if(url.pathname.startsWith("/guides/")){assert.match(page.body, /"@type":"Article"/, "Guide Article schema");assert.match(page.body, /href="\/services\/development\//, "Guide links to development service");}
     outgoing.set(url.pathname,[...page.body.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)"/g)].map(match=>match[1]));
     const expectedCanonical = `href="${url.origin}${url.pathname === "/" ? "" : url.pathname}"`;
     assert.ok(page.body.includes(expectedCanonical), `Canonical mismatch at ${url.pathname}`);
@@ -67,7 +68,7 @@ try {
   assert.equal(catalogue.response.status,200);
   const capabilities=JSON.parse(catalogue.body);
   assert.ok(capabilities.services.length>=12);
-  assert.equal(capabilities.guides.length,4);
+  assert.equal(capabilities.guides.length,12);
   assert.doesNotMatch(catalogue.body,/FORMSUBMIT|INTERNAL_CMS_TOKEN|adminPassword/i);
   const apiSpec=await get("/api/public/openapi.json");
   assert.equal(apiSpec.response.status,200);

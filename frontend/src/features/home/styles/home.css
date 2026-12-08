@@ -396,3 +396,5 @@ a:focus-visible,button:focus-visible{outline:3px solid #FF5200;outline-offset:3p
 .hx-assistant-launch .hx-assistant-wave{will-change:transform}.hx-project-image{contain:layout paint}.hx-engineering-art svg{aspect-ratio:3/2}.hx-project-image img{display:block;width:100%;height:100%;object-fit:contain}.hx-approved-media img,.hx-approved-media video{aspect-ratio:16/9;object-fit:contain;width:100%;height:auto}.hx-hero-actions a:focus-visible{outline:2px solid #fff;outline-offset:4px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .hx-guide-filters .hx-primary-action{justify-self:start;border:0;cursor:pointer}.hx-guide-filters .hx-primary-action:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.hx-guide-filters{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}.hx-guide-filters .hx-primary-action{grid-column:1/-1}@media(max-width:700px){.hx-guide-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.hx-guide-filters label:first-child{grid-column:1/-1}}
