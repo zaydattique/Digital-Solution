@@ -22,6 +22,13 @@
       "when": 1796745600000,
       "tag": "0002_engineering_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796832000000,
+      "tag": "0003_admin_security",
+      "breakpoints": true
     }
   ]
 }

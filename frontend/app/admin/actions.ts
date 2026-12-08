@@ -1,42 +1,37 @@
 "use server";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { backendAddress } from "@/src/lib/site";
 
-const COOKIE = "havocx-admin";
-function sign(value: string, secret: string) { return createHmac("sha256", secret).update(value).digest("hex"); }
-function check(candidate: string, expected: string) {
-  const a = Buffer.from(sign(candidate, expected));
-  const b = Buffer.from(sign(expected, expected));
-  return a.length === b.length && timingSafeEqual(a, b);
+const COOKIE="havocx-admin";
+const digest=(value:string)=>createHash("sha256").update(value).digest("hex");
+async function sessionRequest(path:string,body:Record<string,string>={}){
+ const endpoint=backendAddress("api/v1/admin/"+path),token=process.env.INTERNAL_CMS_TOKEN;
+ if(!endpoint||!token||token.length<32)return null;
+ try{return await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Key":token},body:JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(5000)});}catch{return null;}
 }
-export async function isAdminAuthenticated() {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  const session = (await cookies()).get(COOKIE)?.value;
-  if (!secret || secret.length < 32 || !session) return false;
-  const [expiry, signature, other] = session.split(".");
-  if (other || !/^\d{10,13}$/.test(expiry ?? "") || !/^[0-9a-f]{64}$/.test(signature ?? "") || Number(expiry) < Date.now()) return false;
-  const expected = Buffer.from(sign(expiry, secret), "hex");
-  return timingSafeEqual(expected, Buffer.from(signature, "hex"));
+export async function isAdminAuthenticated(){
+ const session=(await cookies()).get(COOKIE)?.value;
+ if(!session||!/^[a-f0-9]{64}$/.test(session))return false;
+ return (await sessionRequest("sessions/check",{tokenHash:digest(session)}))?.ok===true;
 }
-
-export async function logIn(form: FormData) {
-  const password = form.get("password");
-  const expected = process.env.ADMIN_PASSWORD;
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  if (typeof password !== "string" || !expected || expected.length < 16 || !secret || secret.length < 32 || !check(password, expected)) {
-    redirect("/admin/login?error=invalid");
-  }
-  const expires = Date.now() + 12 * 60 * 60 * 1000;
-  const value = `${expires}.${sign(String(expires), secret)}`;
-  (await cookies()).set(COOKIE, value, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/admin", maxAge: 43200 });
-  redirect("/admin");
+export async function logIn(form:FormData){
+ const gate=await sessionRequest("attempt");
+ if(!gate?.ok)redirect("/admin/login?error=unavailable");
+ const password=form.get("password"),expected=process.env.ADMIN_PASSWORD;
+ if(typeof password!=="string"||password.length>1024||!expected||expected.length<16||!timingSafeEqual(Buffer.from(digest(password),"hex"),Buffer.from(digest(expected),"hex")))redirect("/admin/login?error=invalid");
+ const token=randomBytes(32).toString("hex");
+ if(!(await sessionRequest("sessions/create",{tokenHash:digest(token)}))?.ok)redirect("/admin/login?error=unavailable");
+ (await cookies()).set(COOKIE,token,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/admin",maxAge:14400});
+ redirect("/admin");
 }
-export async function logOut() {
-  (await cookies()).set(COOKIE, "", { path: "/admin", maxAge: 0, httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production" });
-  redirect("/admin/login");
+export async function logOut(){
+ const session=(await cookies()).get(COOKIE)?.value;
+ if(session&&/^[a-f0-9]{64}$/.test(session)&&!(await sessionRequest("sessions/revoke",{tokenHash:digest(session)}))?.ok)throw new Error("Unable to revoke session. Try again.");
+ (await cookies()).set(COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/admin",maxAge:0});
+ redirect("/admin/login");
 }
 export async function saveSetting(form: FormData) {
   if (!await isAdminAuthenticated()) redirect("/admin/login");

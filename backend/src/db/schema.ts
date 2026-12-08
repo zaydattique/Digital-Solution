@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, integer } from "drizzle-orm/pg-core";
 
 export const demoRequests = pgTable("demo_requests", {
   id: serial("id").primaryKey(),
@@ -19,4 +19,29 @@ export const siteSettings = pgTable("site_settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const adminSessions = pgTable("admin_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  expiresAt: timestamp("expires_at", {withTimezone:true}).notNull(),
+  createdAt: timestamp("created_at", {withTimezone:true}).defaultNow().notNull(),
+});
+export const adminLoginAttempts = pgTable("admin_login_attempts", {
+  bucket: text("bucket").primaryKey(),
+  count: integer("count").notNull(),
+  expiresAt: timestamp("expires_at",{withTimezone:true}).notNull(),
+});
+export const cmsAudit = pgTable("cms_audit",{
+  id: serial("id").primaryKey(),
+  action: text("action").notNull(),
+  target: text("target").notNull(),
+  previous: text("previous"),
+  next: text("next"),
+  createdAt: timestamp("created_at",{withTimezone:true}).defaultNow().notNull(),
+});
+export const enquiryManagement = pgTable("enquiry_management",{
+  enquiryId: integer("enquiry_id").primaryKey().references(()=>demoRequests.id,{onDelete:"cascade"}),
+  status: text("status").notNull().default("new"),
+  notes: text("notes").notNull().default(""),
+  updatedAt: timestamp("updated_at",{withTimezone:true}).defaultNow().notNull(),
 });
