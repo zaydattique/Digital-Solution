@@ -1,5 +1,5 @@
 # HavocX Agency: industrial editorial design contract
-Effective 2026-12-08. Supersedes previous navy, marketing-led and Translucent Sans requirements. Prior specifications remain available in Git history.
+This contract defines the current visual identity and supersedes earlier design requirements.
 
 ## Identity
 Independent software development and digital engineering agency. Domain https://havocx.agency. Tagline: Built to work. Engineered to last.
@@ -10,7 +10,7 @@ Maintain the canonical stylesheet frontend/src/features/home/styles/home.css and
 ## Information architecture
 Primary discovery: custom websites, web and mobile applications, custom software, SaaS/MVPs, ecommerce, CMS/admin, CRM/ERP, APIs/backend, infrastructure and maintenance. Design and technical SEO complement engineering.
 Legacy AI/marketing URLs remain reachable until their content and redirect mapping is reviewed. Private checkout retains signed authorisation and truthful failure states.
-Home: typography-led hero, capabilities, approved work, method, technologies, business applications, enquiry and footer. Only display project entries with explicit owner approval and complete screenshot/link/discipline metadata. No fake placeholders.
+Home: typography-led hero, capabilities, approved work, method, technologies, business applications, enquiry and footer. Existing approved project entries remain visible; display real artwork when available, otherwise use a text-based project presentation. No invented screenshots.
 Build individually substantive About, Services, Industries, Portfolio, case studies, Process, Technologies, Insights, Contact, Quote and legal pages. Do not index empty collections.
 
 ## CMS and delivery

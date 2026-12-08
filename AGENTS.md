@@ -73,7 +73,7 @@ These instructions apply to all changes in this repository.
 - Risks/blockers and rollback
 - Next phase and necessary approvals
 
-## HavocX identity, CMS and Vercel Services (2026-10-17)
+## HavocX identity, CMS and Vercel Services
 - The active public identity is **HavocX Agency**, canonical domain **havocx.agency**. "Digital Solutions" is legacy project history only, not current public branding. Never reintroduce the old logo, email or phone numbers.
 - The uploaded HavocX brand-identity board is a visual **idea**, not permission to fabricate or copy logo assets. Use the admin-controlled approved-logo URL or a text fallback until real artwork is provided.
 - Editable company name, description, contact channels, logo, favicon, OG image, home hero, legal revision and 20 service-detail hero fields are owned by PostgreSQL `site_settings`. Change original public components to use one server-provided SiteProvider, not parallel hardcoded copies.
