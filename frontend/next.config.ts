@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  experimental: { serverActions: { bodySizeLimit: '5mb' } },
   async headers() {
     return [
       { source: "/", headers: [{key:"Link",value:'</.well-known/ai-catalog.json>; rel="ai-catalog", </api/public/openapi.json>; rel="service-desc", </llms.txt>; rel="alternate"; type="text/plain"'}] },

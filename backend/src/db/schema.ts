@@ -50,3 +50,5 @@ export const enquiryManagement = pgTable("enquiry_management",{
 });
 
 export const guideContent=pgTable("guide_content",{slug:text("slug").primaryKey(),draft:jsonb("draft").notNull(),published:jsonb("published"),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()});
+
+export const mediaAssets=pgTable("media_assets",{id:serial("id").primaryKey(),url:text("url").notNull().unique(),format:text("format").notNull(),bytes:integer("bytes").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()});

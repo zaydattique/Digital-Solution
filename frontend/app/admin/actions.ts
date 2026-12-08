@@ -58,11 +58,11 @@ export async function uploadMedia(form: FormData) {
   await requireAdminRole("owner");
   const key = form.get("key"), file = form.get("file");
   const allowed = ["brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl", "home.heroImageUrl", "home.heroVideoUrl"];
-  if (typeof key !== "string" || (!allowed.includes(key) && !/^service[.][a-z0-9-]{3,64}[.]imageUrl$/.test(key)) || !(file instanceof File)) throw new Error("Invalid upload");
+  if (typeof key !== "string" || (key !== "library" && !allowed.includes(key) && !/^service[.][a-z0-9-]{3,64}[.]imageUrl$/.test(key)) || !(file instanceof File)) throw new Error("Invalid upload");
   const mime = file.type;
   const image = ["image/jpeg", "image/png", "image/webp"].includes(mime);
   const video = ["video/mp4", "video/webm"].includes(mime);
-  if ((!image && !video) || (video && key !== "home.heroVideoUrl") || (image && key === "home.heroVideoUrl") || file.size > 4 * 1024 * 1024) {
+  if ((!image && !video) || (video && key !== "home.heroVideoUrl" && key !== "library") || (image && key === "home.heroVideoUrl") || file.size > 4 * 1024 * 1024) {
     throw new Error("Unsupported or oversized media");
   }
   const endpoint = backendAddress("api/v1/media");
@@ -76,6 +76,7 @@ export async function uploadMedia(form: FormData) {
   const result = await uploaded.json() as { data?: { url?: string } };
   const url = result.data?.url;
   if (!url || !url.startsWith("https://")) throw new Error("Media provider did not return a secure URL");
+  if(key==="library")redirect("/admin/media?uploaded=1");
   const saved = await fetch(backendAddress(`api/v1/site/${encodeURIComponent(key)}`)!, {
     method: "PUT", headers: { "X-Admin-Key": token, "Content-Type": "application/json" },
     body: JSON.stringify({ value: url }), cache: "no-store",
@@ -101,3 +102,9 @@ async function accountRequest(method:string,path:string,body?:object){
 export async function listAdminAccounts(){return (await accountRequest("GET","")).data as {email:string;role:string;disabled:boolean;createdAt:string}[];}
 export async function createAdminAccount(form:FormData){await accountRequest("POST","",{email:form.get("email"),password:form.get("password"),role:form.get("role")});redirect("/admin/accounts?saved=1");}
 export async function updateAdminAccount(form:FormData){const email=String(form.get("email")||"");const intent=form.get("intent");await accountRequest("PUT","/"+encodeURIComponent(email),intent==="password"?{intent,password:form.get("password")}:{intent:"access",disabled:form.get("disabled")==="true",role:form.get("role")});redirect("/admin/accounts?saved=1");}
+
+async function operationsRequest(path:string,method="GET"){await requireAdminRole("owner");const session=(await cookies()).get(COOKIE)?.value,token=process.env.INTERNAL_CMS_TOKEN,url=backendAddress("api/v1/admin/"+path);if(!session||!token||!url)throw new Error("Operations service unavailable");const response=await fetch(url,{method,headers:{"X-Admin-Key":token,"X-Admin-Session":digest(session)},cache:"no-store",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("Operation failed");return response.json();}
+export async function listMediaAssets(){return (await operationsRequest("media")).data as {id:number;url:string;format:string;bytes:number;createdAt:string}[];}
+export async function listRevisions(){return (await operationsRequest("revisions")).data as {id:number;action:string;target:string;previous:string;createdAt:string}[];}
+export async function restoreGuideRevision(form:FormData){const id=Number(form.get("id"));if(!Number.isSafeInteger(id)||id<1)throw new Error("Invalid revision");await operationsRequest("revisions/"+id+"/restore","POST");redirect("/admin/revisions?restored=1");}
+export async function restoreSettingRevision(form:FormData){const id=Number(form.get("id"));const revisions=await listRevisions();const revision=revisions.find(row=>row.id===id&&row.action==="setting.update");if(!revision||["contact.formSubmitRecipient","checkout.whatsappNumber"].includes(revision.target))throw new Error("Revision unavailable");const data=new FormData();data.set("key",revision.target);data.set("value",revision.previous);await saveSetting(data);}
