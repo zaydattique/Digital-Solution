@@ -50,12 +50,14 @@ try {
   assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,18);
   const discovered = new Set(["/"]);
   const outgoing = new Map();
+  const titles=new Set(), descriptions=new Set();
   for (const url of publicUrls) {
     assert.equal(url.origin, configured, "Sitemap origin must match the canonical site");
     const page = await get(url.pathname);
     assert.equal(page.response.status, 200, `Sitemap route ${url.pathname}`);
     assert.match(page.body, /<h1[\s>]/i, `Missing h1: ${url.pathname}`);
     assert.match(page.body, /<meta name="description"/, `Missing description: ${url.pathname}`);
+    if(url.pathname.startsWith("/guides/")){const title=page.body.match(/<title>([^<]+)<\/title>/)?.[1];const description=page.body.match(/<meta name="description" content="([^"]+)"/)?.[1];assert.ok(title&&description,`Missing guide metadata ${url.pathname}`);assert.ok(!titles.has(title),`Duplicate guide title: ${title}`);assert.ok(!descriptions.has(description),`Duplicate guide description: ${description}`);titles.add(title);descriptions.add(description);}
     assert.doesNotMatch(page.body, /<meta name="robots" content="[^"]*noindex/i, `Unexpected noindex at ${url.pathname}`);
     if(url.pathname.startsWith("/guides/")){assert.match(page.body, /"@type":"Article"/, "Guide Article schema");assert.match(page.body, /href="\/services\/(?:development|design)\//, "Guide links to development service");}
     outgoing.set(url.pathname,[...page.body.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)"/g)].map(match=>match[1]));
@@ -64,6 +66,8 @@ try {
   }
   for(let changed=true;changed;){changed=false;for(const path of [...discovered])for(const href of outgoing.get(path)||[])if(!discovered.has(href)){discovered.add(href);changed=true;}}
   for(const url of publicUrls)assert.ok(discovered.has(url.pathname),"Orphan sitemap page: "+url.pathname);
+  for(const url of publicUrls.filter(u=>u.pathname.startsWith("/guides/"))){const related=(outgoing.get(url.pathname)||[]).filter(href=>href.startsWith("/services/")&&outgoing.get(href)?.includes(url.pathname));assert.ok(related.length,`Missing reciprocal service link: ${url.pathname}`);}
+
   const catalogue=await get("/api/public/capabilities");
   assert.equal(catalogue.response.status,200);
   const capabilities=JSON.parse(catalogue.body);

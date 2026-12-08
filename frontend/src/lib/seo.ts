@@ -24,7 +24,7 @@ export function absoluteUrl(path: string): string {
   return new URL(path.startsWith("/") ? path : `/${path}`, siteOrigin).toString();
 }
 
-export async function pageMetadata(path: string, title: string, description: string): Promise<Metadata> {
+export async function pageMetadata(path: string, title: string, description: string, locale: "en_GB" | "en_US" = "en_US"): Promise<Metadata> {
   const site = await getSiteSettings();
   const brand = site["brand.name"] || "HavocX Agency";
   const displayTitle = title.replace(/Digital Solutions|HavocX Agency/g, brand);
@@ -35,12 +35,12 @@ export async function pageMetadata(path: string, title: string, description: str
     alternates: { canonical: path },
     robots: publishedOrigin && !(/^\/services\/ai-automation(?:\/|$)/.test(path) || path === "/services/development/ai-product-development" || (/^\/services\/marketing-seo(?:\/|$)/.test(path) && path !== "/services/marketing-seo/technical-seo")) ? { index: true, follow: true } : { index: false, follow: Boolean(publishedOrigin) },
     openGraph: {
-      type: "website",
+      type: path.startsWith("/guides/") || path.startsWith("/insights/") ? "article" : "website",
       url: absoluteUrl(path),
       siteName: brand,
       title: displayTitle,
       description,
-      locale: "en_US",
+      locale,
       images: [{url: shareImage, alt: "HavocX Agency — Built to work. Engineered to last.", ...(shareImage === brandAssets.socialShare ? {width:1200,height:630} : {})}],
     },
     twitter: { card: "summary_large_image", title: displayTitle, description, images: [shareImage] },

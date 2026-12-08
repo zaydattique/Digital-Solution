@@ -45,7 +45,7 @@ export default async function RootLayout({
 }>) {
   const siteSettings = await getSiteSettings();
   return (
-    <html lang="en">
+    <html lang="en" className="ds-motion-ready">
       <body
         className={`${primaryFont.variable} antialiased`}
         style={{ "--font-primary": "var(--font-manrope)" } as React.CSSProperties}

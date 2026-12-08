@@ -1,16 +1,14 @@
-"use client";
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
 import { guides } from "@/src/features/guides/data";
-import { useEffect } from "react";
 import { ArrowRight, ArrowUpRight, HelpCircle } from "lucide-react";
 import type { ServiceDetail } from "@/src/features/services/types";
 import { ServicePageHeader } from "./ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
-import { useSite } from "@/src/components/brand/SiteContext";
+import { getSiteSettings } from "@/src/lib/site";
 import { getServiceItemHref, serviceMenuGroups, engineeringMenuGroups } from "@/src/features/services/data/services";
 
-export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:ServiceDetail;heroImage?:string}) {
- const site=useSite();
+export async function ServiceDetailView({detail,heroImage: _heroImage}: {detail:ServiceDetail;heroImage?:string}) {
+ const site=await getSiteSettings();
  const key=`service.${detail.slug}`;
  const publishedTitle=site[`${key}.title`]||detail.title;
  const publishedHero=site[`${key}.heroSubtitle`]||detail.heroSubtitle||detail.headline;
@@ -23,7 +21,6 @@ export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:Servic
  const contactHref = currentGroup ? `/book-a-demo?service=${encodeURIComponent(currentGroup.id)}${serviceLabel?`&focus=${encodeURIComponent(serviceLabel)}`:""}`:"/book-a-demo";
  const publicGroup = engineeringMenuGroups.find(group=>group.id===currentGroup?.id);
  const relatedServices = (publicGroup?.services ?? currentGroup?.services ?? []).filter(service=>service!==serviceLabel).slice(0,4);
- useEffect(()=>{document.documentElement.classList.add("ds-motion-ready");return()=>document.documentElement.classList.remove("ds-motion-ready")},[]);
  return <div className="hx-subpage hx-service-detail"><ServicePageHeader/>
  <main>
  <section className="hx-subhero hx-detail-page-hero"><div className="hx-subcontainer">
