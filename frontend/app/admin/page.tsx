@@ -17,12 +17,12 @@ const groups = {
 export default async function Admin() {
   if (!await isAdminAuthenticated()) redirect("/admin/login");
   const settings = await getSiteSettings();
-  return <main style={{ background: "#171916", color: "white", minHeight: "100vh", padding: "5vw" }}>
+  return <main className="hx-admin-shell"><aside className="hx-admin-sidebar"><a href="/admin" className="hx-admin-wordmark">HavocX / Admin</a><nav aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/enquiries">Enquiries</a><a href="#media">Media uploads</a>{Object.keys(groups).map(group=><a key={group} href={"#"+group.toLowerCase().replaceAll(" ","-")}>{group}</a>)}</nav><a href="/">View website</a></aside><div className="hx-admin-content">
     <header style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
       <div><h1>HavocX content manager</h1><p>Changes are stored in PostgreSQL and shown across the public site.</p></div>
       <form action={logOut}><button type="submit">Sign out</button></form>
     </header>
-    <section aria-label="Media uploads" style={{ marginTop: 40, padding: 20, border: "1px solid #92968D", borderRadius: 14 }}>
+    <section id="media" aria-label="Media uploads" style={{ marginTop: 40, padding: 20, border: "1px solid #92968D", borderRadius: 14 }}>
       <h2>Upload approved brand and campaign media</h2>
       <p>JPEG/PNG/WebP images become compressed WebP. MP4/WebM videos are converted to WebM by the configured media provider. You must own the upload rights. Maximum 8 MB images or 24 MB videos.</p>
       <form action={uploadMedia} style={{ display: "grid", gap: 14, maxWidth: 560 }}>
@@ -40,7 +40,7 @@ export default async function Admin() {
         <button type="submit" style={{ background: "#F34D32", color: "#171916", padding: 12 }}>Convert and publish</button>
       </form>
     </section>
-    {Object.entries(groups).map(([group, keys]) => <section key={group} aria-label={group} style={{ marginTop: 40 }}>
+    {Object.entries(groups).map(([group, keys]) => <section key={group} id={group.toLowerCase().replaceAll(" ","-")} aria-label={group} style={{ marginTop: 40 }}>
       <h2>{group}</h2>{group === "Featured projects" && <p>Set approval to true only after confirming HavocX ownership, client permission and screenshot accuracy. All four project fields must be present.</p>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
         {keys.map(key => <form action={saveSetting} key={key} style={{ padding: 18, border: "1px solid #92968D", borderRadius: 12, display: "grid", gap: 12 }}>
@@ -51,5 +51,5 @@ export default async function Admin() {
         </form>)}
       </div>
     </section>)}
-  </main>;
+  </div></main>;
 }
