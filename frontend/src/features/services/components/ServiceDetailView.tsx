@@ -1,4 +1,5 @@
 "use client";
+import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
 import { useEffect } from "react";
 import { ArrowRight, ArrowUpRight, HelpCircle } from "lucide-react";
 import type { ServiceDetail } from "@/src/features/services/types";
@@ -23,11 +24,11 @@ export function ServiceDetailView({detail,heroImage: _heroImage}: {detail:Servic
  return <div className="hx-subpage hx-service-detail"><ServicePageHeader/>
  <main>
  <section className="hx-subhero hx-detail-page-hero">{publishedImage&&<div className="hx-detail-art" style={{backgroundImage:`url("${publishedImage.replace(/["\\]/g,"")}")`}} aria-hidden="true"/>}<div className="hx-subcontainer">
-  <span className="hx-subeyebrow">/ {currentGroup?.title||"Agency service"}</span>
+  <div className="hx-hero-grid"><div className="hx-hero-copy"><span className="hx-subeyebrow">/ {currentGroup?.title||"Agency service"}</span>
   <h1>{publishedTitle}</h1>
   <p>{publishedHero||publishedSummary}</p>
   {publishedSummary && publishedSummary !== publishedHero && <p style={{marginTop:18,maxWidth:750}}>{publishedSummary}</p>}
-  <div className="hx-subhero-meta"><span>CREATED FOR YOUR BUSINESS</span><a href={contactHref}>Discuss your project ↗</a></div>
+  </div><EngineeringArt kind={/mobile/.test(detail.slug)?"mobile":/api|cloud|integration/.test(detail.slug)?"network":/crm|erp|cms|software|saas/.test(detail.slug)?"data":/website|web-app|design|commerce/.test(detail.slug)?"web":"system"}/></div><div className="hx-subhero-meta"><span>CREATED FOR YOUR BUSINESS</span><a href={contactHref}>Discuss your project ↗</a></div>
  </div></section>
  <section id="deliverables" className="hx-subcontainer hx-capability-list"><div className="hx-subsection-head"><span>(01 / WHAT WE DELIVER)</span><h2>Clear outcomes.<br/><em>Better work.</em></h2></div>
  {detail.deliverables.map((item,index)=><article className="hx-capability" key={item.title}><span>{String(index+1).padStart(2,"0")}</span><div><h3>{item.title}</h3><p>{item.desc}</p></div><ArrowUpRight size={28}/></article>)}

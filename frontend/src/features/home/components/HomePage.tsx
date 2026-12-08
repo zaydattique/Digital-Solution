@@ -1,5 +1,6 @@
 "use client";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
+import { ArrowUpRight } from "lucide-react";
 import { useSite } from "@/src/components/brand/SiteContext";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
@@ -24,11 +25,12 @@ export default function HomePage() {
     <ServicePageHeader />
     <main>
       <section className="hx-hero" aria-labelledby="hx-hero-title">
-        <div className="hx-hero-content">
-          <p className="hx-kicker"><span className="hx-kicker-dot" /> Independent software engineering <span className="hx-kicker-index">/ HX ENGINEERING</span></p>
+        <div className="hx-hero-content hx-home-hero-grid"><div className="hx-home-copy">
+          <p className="hx-kicker"><span className="hx-kicker-dot" /> Independent software engineering</p>
           <h1 id="hx-hero-title">{heroTitle}</h1>
-          <div className="hx-hero-bottom"><div><p>{heroDescription}</p><a className="hx-text-link" href="/book-a-demo">Start a project <ArrowUpRight size={19}/></a></div><div className="hx-system-diagram" aria-hidden="true"><svg viewBox="0 0 344 126" fill="none"><g stroke="currentColor" strokeWidth="1"><path d="M8 18H104V88H8zM124 18H220V88H124zM240 18H336V88H240z"/><path d="M104 53H124M220 53H240M56 88v20h232V88" strokeDasharray="3 4"/><path d="M26 42h60M26 52h42M26 62h52M143 43h58M143 53h32M143 63h58M258 39h60v28h-60zM258 48h60M258 57h60"/></g><g fill="#FF5200"><rect x="8" y="18" width="7" height="7"/><rect x="124" y="18" width="7" height="7"/><rect x="240" y="18" width="7" height="7"/></g><g fill="currentColor" fontSize="9" fontWeight="700" textAnchor="middle"><text x="56" y="10">INTERFACE</text><text x="172" y="10">SERVICES</text><text x="288" y="10">DATA</text></g></svg><span>01 / SYSTEM ARCHITECTURE</span></div><a className="hx-circle-link" href="#expertise" aria-label="Explore development services"><ArrowDownRight size={28} /></a></div>
-        </div>
+          <p className="hx-home-lead">{heroDescription}</p>
+          <div className="hx-hero-actions"><a className="hx-primary-action" href="/book-a-demo">Start a project <ArrowUpRight size={20}/></a><a className="hx-secondary-action" href="/portfolio">Selected work <ArrowUpRight size={18}/></a></div>
+        </div><EngineeringArt kind="system"/></div>
         <div className="hx-hero-bottomline"><span>WEBSITES / APPLICATIONS / SYSTEMS</span><span>SCROLL TO EXPLORE ↓</span></div>
       </section>
       <section className="hx-intro hx-container" id="about">

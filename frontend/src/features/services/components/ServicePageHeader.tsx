@@ -30,7 +30,7 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
         if (menuOpen) menuButtonRef.current?.focus();
         else servicesButtonRef.current?.focus();
       }
-      if (event.key !== "Tab" || !menuOpen || !window.matchMedia("(max-width: 900px)").matches) return;
+      if (event.key !== "Tab" || !menuOpen || !window.matchMedia("(max-width: 1050px)").matches) return;
       const items = Array.from(headerRef.current?.querySelectorAll<HTMLElement>("a, button:not([disabled])") ?? [])
         .filter((item) => item.getClientRects().length > 0);
       if (!items.length) return;
@@ -54,7 +54,7 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
   }, [menuOpen, servicesOpen]);
 
   useEffect(() => {
-    if (!menuOpen || !window.matchMedia("(max-width: 900px)").matches) return;
+    if (!menuOpen || !window.matchMedia("(max-width: 1050px)").matches) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previousOverflow; };
@@ -79,15 +79,15 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
             Services <ChevronDown aria-hidden="true" size={15} />
           </button>
           <div id="hx-service-menu" className={servicesOpen ? "hx-mega is-open" : "hx-mega"}>
-            <div className="hx-mega-group"><a className="hx-mega-title" href="/services" onClick={closeMenus}>All services <ArrowUpRight aria-hidden="true" size={15}/></a></div>
+            <div className="hx-mega-heading"><div><span>CAPABILITIES / HAVOCX</span><p>Find the right development service.</p></div><a href="/services" onClick={closeMenus}>All services <ArrowUpRight aria-hidden="true" size={16}/></a></div>
             {serviceMenuGroups.map((group) => (
-              <div className="hx-mega-group" key={group.id}>
+              <div className={`hx-mega-group hx-mega-${group.id}`} key={group.id}>
                 <a className="hx-mega-title" href={`/services/${group.id}`} onClick={closeMenus}>
                   {group.title}<ArrowUpRight aria-hidden="true" size={15} />
                 </a>
-                {group.services.map((service) => (
+                <div className="hx-mega-items">{group.services.map((service) => (
                   <a href={getServiceItemHref(service, group.id)} key={service} onClick={closeMenus}>{service}</a>
-                ))}
+                ))}</div>
               </div>
             ))}
           </div>
@@ -95,6 +95,8 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
         {backHref && <a href={backHref} className="hx-context-back" onClick={closeMenus}>{backLabel}</a>}
         <a href="/about" onClick={closeMenus}>About</a>
         <a href="/process" onClick={closeMenus}>Process</a>
+        <a href="/guides" onClick={closeMenus}>Guides</a>
+        <a className="hx-mobile-contact" href="/book-a-demo" onClick={closeMenus}>Start a project <ArrowUpRight size={18}/></a>
       </nav>
       <a className="hx-nav-cta" href="/book-a-demo" onClick={closeMenus}>
         Start a project <ArrowUpRight aria-hidden="true" size={18} />
