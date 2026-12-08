@@ -313,3 +313,21 @@ test("guide filters and guided enquiry preserve entered details until provider r
  await expect(panel.getByRole("alert")).toContainText("Temporary outage");
  await expect(panel.getByLabel("Name",{exact:true})).toHaveValue("Test Person");
 });
+
+
+test("published guides use a compact reading layout without review notices",async({page})=>{
+  await page.goto("/guides");
+  await expect(page.locator(".hx-guide-row")).toHaveCount(18);
+  const href=await page.locator(".hx-guide-row").first().getAttribute("href");
+  expect(href).toBeTruthy();
+  await page.goto(href!);
+  await expect(page.locator("main .hx-reading-content")).toBeVisible();
+  await expect(page.locator("main .hx-reading-content")).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await expect(page.getByRole("navigation",{name:"In this guide"})).toBeVisible();
+  await expect(page.locator("main .hx-subcta")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText(/needs review|needs verification|pending approval|unverified content|draft content|coming soon/i);
+  for(const width of [320,390,768,1366]){
+    await page.setViewportSize({width,height:width<600?680:900});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2)).toBe(true);
+  }
+});
