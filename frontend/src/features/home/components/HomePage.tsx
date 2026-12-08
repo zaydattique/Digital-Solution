@@ -1,4 +1,4 @@
-import { getPublishedGuides } from "@/src/features/guides/published";
+import type { Guide } from "@/src/features/guides/data";
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
 import { ArrowUpRight } from "lucide-react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
@@ -13,13 +13,12 @@ const principles = [
   { number: "03", title: "Design & build", body: "Develop in reviewable increments and test critical workflows." },
   { number: "04", title: "Evolve", body: "Plan deployment, handover, monitoring and maintenance." },
 ];
-export default async function HomePage({site}:{site:Record<string,string>}) {
+export default function HomePage({site,guides}:{site:Record<string,string>;guides:Guide[]}) {
   const heroTitle = site["home.heroTitle"] || "Built to work. Engineered to last.";
   const heroDescription = site["home.heroDescription"] || "Independent software development and digital engineering. Websites, applications and custom systems built around your business.";
   const heroImage = site["home.heroImageUrl"];
   const heroVideo = site["home.heroVideoUrl"];
   const projects = getProjects(site);
-  const guides=await getPublishedGuides();
   return <div className="hx-editorial" id="top">
     <ServicePageHeader />
     <main>

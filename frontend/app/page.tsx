@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata, publishedOrigin, siteOrigin, absoluteUrl } from "@/src/lib/seo";
+import { getPublishedGuides } from "@/src/features/guides/published";
 import HomePage from "@/src/features/home/components/HomePage";
 import { getSiteSettings } from "@/src/lib/site";
 
@@ -7,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> { const settings = a
 
 
 export default async function Home() {
-  const settings = await getSiteSettings();
+  const [settings,guides] = await Promise.all([getSiteSettings(),getPublishedGuides()]);
   return (
     <>
       {publishedOrigin && (
@@ -37,7 +38,7 @@ export default async function Home() {
           }}
         />
       )}
-      <HomePage site={settings} />
+      <HomePage site={settings} guides={guides} />
     </>
   );
 }
