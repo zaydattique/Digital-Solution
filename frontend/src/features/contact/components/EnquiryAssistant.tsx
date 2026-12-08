@@ -7,8 +7,8 @@ import { engineeringMenuGroups } from "@/src/features/services/data/services";
 import { submitContactRequest, ApiClientError } from "@/src/lib/api/contact";
 import { CountryPhone, formatPhone } from "./CountryPhone";
 const options=engineeringMenuGroups.flatMap(group=>group.services.map(service=>({service,group:group.title})));
-export function EnquiryAssistant({recipient}:{recipient:string}){
- const path=usePathname();const [open,setOpen]=useState(false),[step,setStep]=useState(0),[service,setService]=useState(""),[custom,setCustom]=useState(""),[message,setMessage]=useState(""),[budget,setBudget]=useState(""),[timeline,setTimeline]=useState(""),[name,setName]=useState(""),[email,setEmail]=useState(""),[company,setCompany]=useState(""),[phone,setPhone]=useState(""),[country,setCountry]=useState("GB"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[done,setDone]=useState(false);const launcher=useRef<HTMLButtonElement>(null);
+export function EnquiryAssistant({recipient,initialOpen=false}:{recipient:string;initialOpen?:boolean}){
+ const path=usePathname();const [open,setOpen]=useState(initialOpen),[step,setStep]=useState(0),[service,setService]=useState(""),[custom,setCustom]=useState(""),[message,setMessage]=useState(""),[budget,setBudget]=useState(""),[timeline,setTimeline]=useState(""),[name,setName]=useState(""),[email,setEmail]=useState(""),[company,setCompany]=useState(""),[phone,setPhone]=useState(""),[country,setCountry]=useState("GB"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[done,setDone]=useState(false);const launcher=useRef<HTMLButtonElement>(null);
  if(path.startsWith("/admin")||path.startsWith("/checkout")||path.startsWith("/book-a-demo")||path.startsWith("/services/software-tools"))return null;
  function close(){setOpen(false);launcher.current?.focus()}
  async function next(event:FormEvent<HTMLFormElement>){

@@ -4,7 +4,7 @@ import "@/src/features/home/styles/home.css";
 import { siteOrigin } from "@/src/lib/seo";
 import { brandAssets, brandIcons } from "@/src/components/brand/assets";
 import { getSiteSettings } from "@/src/lib/site";
-import { EnquiryAssistant } from "@/src/features/contact/components/EnquiryAssistant";
+import { DeferredEnquiryAssistant } from "@/src/features/contact/components/DeferredEnquiryAssistant";
 import { resolveFormSubmitRecipient } from "@/src/lib/formSubmit";
 import { SiteProvider } from "@/src/components/brand/SiteContext";
 
@@ -25,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s | ${name}` },
     description,
     applicationName: name,
+    alternates: { types: { "application/json": [{url:"/api/public/capabilities",title:"HavocX service catalogue"}], "text/plain": [{url:"/llms.txt",title:"HavocX content index"}] } },
     openGraph: { siteName: name, description, locale: "en_US", type: "website", images: [{ url: settings["brand.ogImageUrl"] || brandAssets.socialShare, alt: "HavocX Agency — Built to work. Engineered to last.", ...(settings["brand.ogImageUrl"] && settings["brand.ogImageUrl"] !== brandAssets.socialShare ? {} : {width:1200,height:630}) }] },
     twitter: { card: "summary_large_image", title: name, description, images: [settings["brand.ogImageUrl"] || brandAssets.socialShare] },
     icons: settings["brand.faviconUrl"] && settings["brand.faviconUrl"] !== brandAssets.favicon ? { icon: settings["brand.faviconUrl"], shortcut: settings["brand.faviconUrl"], apple: brandAssets.appleTouchIcon } : brandIcons,
@@ -49,7 +50,7 @@ export default async function RootLayout({
         className={`${primaryFont.variable} antialiased`}
         style={{ "--font-primary": "var(--font-manrope)" } as React.CSSProperties}
       >
-        <SiteProvider settings={siteSettings}>{children}<EnquiryAssistant recipient={resolveFormSubmitRecipient(siteSettings)}/></SiteProvider>
+        <SiteProvider settings={siteSettings}>{children}<DeferredEnquiryAssistant recipient={resolveFormSubmitRecipient(siteSettings)}/></SiteProvider>
       </body>
     </html>
   );

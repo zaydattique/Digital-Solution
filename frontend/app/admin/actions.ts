@@ -2,7 +2,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { backendAddress } from "@/src/lib/site";
 
 const COOKIE = "havocx-admin";
@@ -50,6 +50,7 @@ export async function saveSetting(form: FormData) {
     body: JSON.stringify({ value }), cache: "no-store",
   });
   if (!response.ok) throw new Error("Unable to save content. Please check the field value.");
+  updateTag("public-site-settings");
   revalidatePath("/", "layout");
   redirect("/admin?saved=1");
 }
@@ -81,6 +82,7 @@ export async function uploadMedia(form: FormData) {
     body: JSON.stringify({ value: url }), cache: "no-store",
   });
   if (!saved.ok) throw new Error("Media converted but publishing URL failed; retry saving the URL manually");
+  updateTag("public-site-settings");
   revalidatePath("/", "layout");
   redirect("/admin?uploaded=1");
 }

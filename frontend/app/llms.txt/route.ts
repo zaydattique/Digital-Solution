@@ -20,6 +20,8 @@ export async function GET() {
     ]),
     "",
     "## Other public pages",
+    `- [Technical SEO](${absoluteUrl("/services/marketing-seo/technical-seo")})`,
+    `- [Technologies](${absoluteUrl("/technologies")})`,
     `- [Development guides](${absoluteUrl("/guides")})`,
     `- [About](${absoluteUrl("/about")})`,
     `- [Portfolio](${absoluteUrl("/portfolio")})`,
