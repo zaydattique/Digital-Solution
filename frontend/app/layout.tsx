@@ -4,6 +4,8 @@ import "@/src/features/home/styles/home.css";
 import { siteOrigin } from "@/src/lib/seo";
 import { brandAssets, brandIcons } from "@/src/components/brand/assets";
 import { getSiteSettings } from "@/src/lib/site";
+import { EnquiryAssistant } from "@/src/features/contact/components/EnquiryAssistant";
+import { resolveFormSubmitRecipient } from "@/src/lib/formSubmit";
 import { SiteProvider } from "@/src/components/brand/SiteContext";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +49,7 @@ export default async function RootLayout({
         className={`${primaryFont.variable} antialiased`}
         style={{ "--font-primary": "var(--font-manrope)" } as React.CSSProperties}
       >
-        <SiteProvider settings={siteSettings}>{children}</SiteProvider>
+        <SiteProvider settings={siteSettings}>{children}<EnquiryAssistant recipient={resolveFormSubmitRecipient(siteSettings)}/></SiteProvider>
       </body>
     </html>
   );

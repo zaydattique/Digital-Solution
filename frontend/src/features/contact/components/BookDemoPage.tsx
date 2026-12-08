@@ -1,5 +1,6 @@
 "use client";
 
+import { CountryPhone } from "./CountryPhone";
 import { FormEvent, useState } from "react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
@@ -26,17 +27,6 @@ const serviceOptions: Record<string, readonly string[]> = Object.fromEntries(
   serviceMenuGroups.map((group) => [group.title, group.services]),
 );
 
-const countryCodes = [
-  { code: "+92", label: "🇵🇰 +92" },
-  { code: "+1", label: "🇺🇸 +1" },
-  { code: "+44", label: "🇬🇧 +44" },
-  { code: "+971", label: "🇦🇪 +971" },
-  { code: "+966", label: "🇸🇦 +966" },
-  { code: "+61", label: "🇦🇺 +61" },
-  { code: "+91", label: "🇮🇳 +91" },
-  { code: "+49", label: "🇩🇪 +49" },
-  { code: "+33", label: "🇫🇷 +33" },
-];
 
 const initialForm: BookingForm = {
   name: "",
@@ -64,7 +54,7 @@ export default function BookDemoPage({
   const site = useSite();
   const contactEmail = site["contact.email"];
   const contactPhones = [site["contact.phone"], site["contact.phoneSecondary"]].filter(Boolean);
-  const [countryCode, setCountryCode] = useState("+92");
+  const [countryCode, setCountryCode] = useState("+44");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -146,7 +136,7 @@ export default function BookDemoPage({
       await submitContactRequest({
         name: cleanName,
         email: cleanEmail,
-        phone: cleanPhone ? `${countryCode} ${cleanPhone}` : "",
+        phone: cleanPhone ? `${countryCode} ${cleanPhone.replace(/^0/, "")}` : "",
         company: cleanCompany,
         service: form.service,
         subService: form.customService.trim() || form.subService,
@@ -199,34 +189,7 @@ export default function BookDemoPage({
                 <span className="ds-booking-label">Work email <em aria-hidden="true">*</em></span>
                 <input name="email" type="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" placeholder="you@company.com" maxLength={100} required />
               </label>
-              <label>
-                <span className="ds-booking-label">Phone number (optional)</span>
-                <div className="ds-phone-input-group">
-                  <select
-                    className="ds-phone-country-select"
-                    value={countryCode}
-                    onChange={(e) => setCountryCode(e.target.value)}
-                    aria-label="Country Code"
-                  >
-                    {countryCodes.map((item) => (
-                      <option key={`${item.code}-${item.label}`} value={item.code}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    name="phone"
-                    type="tel"
-                    inputMode="numeric"
-                    pattern="[0-9]{7,14}"
-                    value={form.phone}
-                    onChange={(event) => updateField("phone", event.target.value.replace(/\D/g, ""))}
-                    autoComplete="tel"
-                    placeholder="7-14 digits"
-                    maxLength={14}
-                  />
-                </div>
-              </label>
+              <CountryPhone phone={form.phone} onPhone={value=>updateField("phone",value)} onDial={setCountryCode}/>
               <label>
                 <span className="ds-booking-label">Company <em aria-hidden="true">*</em></span>
                 <input name="company" value={form.company} onChange={(event) => updateField("company", event.target.value)} autoComplete="organization" placeholder="Company name" maxLength={100} required />

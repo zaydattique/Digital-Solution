@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { resolveFormSubmitRecipient } from "@/src/lib/formSubmit";
 import { getSiteSettings } from "@/src/lib/site";
 import { pageMetadata } from "@/src/lib/seo";
 import BookDemoPage from "@/src/features/contact/components/BookDemoPage";
@@ -16,7 +17,6 @@ export default async function BookADemoRoute({ searchParams }: ContactRouteProps
   const group = serviceMenuGroups.find((item) => item.id === params.service);
   const focus = group?.services.find((item) => item === params.focus) ?? "";
   const site = await getSiteSettings();
-  const recipient = process.env.FORMSUBMIT_RECIPIENT?.trim() || site["contact.formSubmitRecipient"]?.trim() || "";
-  const formSubmitRecipient = /^(?:[a-f0-9]{32}|[^\s@/]+@[^\s@/]+\.[^\s@/]+)$/i.test(recipient) ? recipient : "";
+  const formSubmitRecipient = resolveFormSubmitRecipient(site);
   return <BookDemoPage formSubmitRecipient={formSubmitRecipient} initialService={group?.title ?? ""} initialSubService={focus} />;
 }
