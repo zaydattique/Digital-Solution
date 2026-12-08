@@ -14,7 +14,7 @@ export function Brand({ compact = false, light = false }: BrandProps) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logo} alt={name} style={{ height: compact ? 36 : 46, width: "auto", maxWidth: 250, objectFit: "contain" }} />
       ) : (
-        <span style={{ color: light ? "#050d20" : "#f6f9ff", fontSize: compact ? 18 : 24, fontWeight: 900, letterSpacing: ".08em" }}>{name}</span>
+        <span style={{ color: light ? "#171916" : "#F5F3EB", fontSize: compact ? 18 : 24, fontWeight: 900, letterSpacing: "-.055em" }}>{name}</span>
       )}
     </span>
   );

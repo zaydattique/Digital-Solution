@@ -37,3 +37,10 @@ test("admin editable hero video, legal content and projects have server contract
   assert.match(legal,/legal\.privacyBody/);
   assert.match(legal,/legal\.termsBody/);
 });
+
+test("homepage requires approved project data and removes abstract glow artwork", async () => {
+  const home = await read("src/features/home/components/HomePage.tsx");
+  assert.match(home, /Built to work\. Engineered to last\./);
+  assert.match(home, /project\.approved/);
+  assert.doesNotMatch(home, /D Square Clinic|Alooverse|T\.E\.G Cleaning|hx-orbit|hx-cta-glow/);
+});

@@ -57,7 +57,7 @@ try {
   }
   assert.match(robots.body, /Disallow: \/checkout/);
   assert.match(robots.body, /Sitemap: https:\/\/seo-ci\.example\.test\/sitemap\.xml/);
-  assert.match(llms.body, /Marketing & SEO/);
+  assert.match(llms.body, /software development/i);
   assert.match(checkout.body, /Checkout link unavailable/);
   assert.match(checkout.response.headers.get("x-robots-tag") ?? "", /noindex/);
   assert.match(checkout.response.headers.get("cache-control") ?? "", /no-store/);

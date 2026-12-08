@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("homepage has a usable marketing inquiry path", async ({ page }) => {
+test("homepage has a usable engineering inquiry path", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator('a[href="/book-a-demo"]:visible').first()).toBeVisible();
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /digital marketing|Digital marketing/i);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /software development/i);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://seo-ci.example.test");
 });
 
@@ -88,10 +88,10 @@ test("shared navigation exposes all service categories and closes with Escape", 
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded","true");
   const mega = page.locator("#hx-service-menu");
-  await expect(mega.getByRole("link", {name:/Marketing & SEO/i})).toBeVisible();
+  await expect(mega.getByRole("link", {name:/Marketing & SEO/i})).toHaveCount(0);
   await expect(mega.getByRole("link", {name:/Design & Experience/i})).toBeVisible();
   await expect(mega.getByRole("link", {name:/Web & Development/i})).toBeVisible();
-  await expect(mega.getByRole("link", {name:/Automation & AI/i})).toBeVisible();
+  await expect(mega.getByRole("link", {name:/Automation & AI/i})).toHaveCount(0);
   await page.keyboard.press("Escape");
   if (await mobileMenu.isVisible()) {
     await expect(page.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded","false");

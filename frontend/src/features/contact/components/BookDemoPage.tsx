@@ -168,7 +168,7 @@ export default function BookDemoPage({
           <span className="ds-booking-kicker">Contact our team</span>
           <h1 id="booking-title">Tell us about your next project.</h1>
           <p>
-            Tell us about your marketing goals, website or digital project. We will review the details and discuss the next practical step.
+            Tell us about the website, application or software system you need. We will review the details and discuss the next practical step.
           </p>
           <div className="ds-booking-contact-note">
             <span>Prefer a direct conversation?</span>
