@@ -1,6 +1,7 @@
 "use client";
 
-import { CountryPhone } from "./CountryPhone";
+import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
+import { CountryPhone, formatPhone } from "./CountryPhone";
 import { FormEvent, useState } from "react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
@@ -54,7 +55,7 @@ export default function BookDemoPage({
   const site = useSite();
   const contactEmail = site["contact.email"];
   const contactPhones = [site["contact.phone"], site["contact.phoneSecondary"]].filter(Boolean);
-  const [countryCode, setCountryCode] = useState("+44");
+  const [country, setCountry] = useState("GB");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -136,7 +137,7 @@ export default function BookDemoPage({
       await submitContactRequest({
         name: cleanName,
         email: cleanEmail,
-        phone: cleanPhone ? `${countryCode} ${cleanPhone.replace(/^0/, "")}` : "",
+        phone: formatPhone(country,cleanPhone),
         company: cleanCompany,
         service: form.service,
         subService: form.customService.trim() || form.subService,
@@ -170,6 +171,7 @@ export default function BookDemoPage({
             {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
             {contactPhones.map(phone => <a key={phone} href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>)}
           </div>
+          <EngineeringArt kind="document"/>
         </section>
 
         <section className="ds-booking-form-section" aria-labelledby="booking-form-title">
@@ -189,7 +191,7 @@ export default function BookDemoPage({
                 <span className="ds-booking-label">Work email <em aria-hidden="true">*</em></span>
                 <input name="email" type="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" placeholder="you@company.com" maxLength={100} required />
               </label>
-              <CountryPhone phone={form.phone} onPhone={value=>updateField("phone",value)} onDial={setCountryCode}/>
+              <CountryPhone phone={form.phone} onPhone={value=>updateField("phone",value)} selected={country} onCountry={setCountry}/>
               <label>
                 <span className="ds-booking-label">Company <em aria-hidden="true">*</em></span>
                 <input name="company" value={form.company} onChange={(event) => updateField("company", event.target.value)} autoComplete="organization" placeholder="Company name" maxLength={100} required />

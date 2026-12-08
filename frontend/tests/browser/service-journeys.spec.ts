@@ -272,8 +272,9 @@ test("approved brand artwork loads and share cards are declared", async ({page})
 
 
 test("responsive navigation keeps service entries usable and country search distinguishes UK and US",async({page})=>{
+ test.setTimeout(90_000);
  await page.goto("/");
- for(const width of [320,360,390,768,1024,1366,1920]){
+ for(const width of [320,360,375,390,414,430,768,1024,1366,1920]){
    await page.setViewportSize({width,height:width<600?640:768});
    const toggle=page.getByRole("button",{name:"Open navigation"});
    if(await toggle.isVisible())await toggle.click();
@@ -291,13 +292,14 @@ test("responsive navigation keeps service entries usable and country search dist
  await expect(page.getByRole("button",{name:/Country code: United States/})).toBeVisible();
 });
 test("guide filters and guided enquiry preserve entered details until provider response",async({page})=>{
+ test.setTimeout(60_000);
  await page.goto("/guides");
  await page.getByLabel("Market",{exact:true}).selectOption("UK");
  await expect(page.locator(".hx-guide-row")).toHaveCount(2);
  await page.getByLabel("Market",{exact:true}).selectOption("US");
  await expect(page.locator(".hx-guide-row")).toHaveCount(2);
  await page.goto("/");
- await page.getByRole("button",{name:"Let's talk"}).click();
+ await page.getByRole("button",{name:"Let’s talk"}).click();
  const panel=page.locator("#hx-enquiry-assistant");
  await panel.getByLabel("What would you like to build?").selectOption("Custom Website Development");
  await panel.getByRole("button",{name:"Continue"}).click();

@@ -1,3 +1,4 @@
+import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
 import { Mail } from "lucide-react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
@@ -23,11 +24,11 @@ export async function LegalPage({ type }: LegalPageProps) {
     <main className="ds-legal-page hx-subpage">
       <ServicePageHeader />
       <section className="ds-legal-hero">
-        <div className="ds-legal-hero-inner">
+        <div className="ds-legal-hero-inner hx-hero-grid"><div className="hx-hero-copy">
           <span className="ds-legal-kicker">{company}</span>
           <h1>{title}</h1>
           <p>{intro}</p>
-          {lastUpdated && <span className="ds-legal-updated">Last updated: {lastUpdated}</span>}
+          {lastUpdated && <span className="ds-legal-updated">Last updated: {lastUpdated}</span>}</div><EngineeringArt kind="document"/>
         </div>
       </section>
 

@@ -33,7 +33,7 @@ export async function pageMetadata(path: string, title: string, description: str
     title: displayTitle,
     description,
     alternates: { canonical: path },
-    robots: publishedOrigin ? { index: true, follow: true } : { index: false, follow: false },
+    robots: publishedOrigin && !(/^\/services\/ai-automation(?:\/|$)/.test(path) || path === "/services/development/ai-product-development" || (/^\/services\/marketing-seo(?:\/|$)/.test(path) && path !== "/services/marketing-seo/technical-seo")) ? { index: true, follow: true } : { index: false, follow: Boolean(publishedOrigin) },
     openGraph: {
       type: "website",
       url: absoluteUrl(path),
