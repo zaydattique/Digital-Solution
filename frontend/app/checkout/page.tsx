@@ -41,10 +41,10 @@ export default async function CheckoutPage({ searchParams }: CheckoutProps) {
   const order = verifyCheckoutLink(token);
   if (!order) {
     return (
-      <main style={{ minHeight: "70vh", padding: "12vh 7vw", color: "#F5F3EB", background: "#171916" }}>
+      <main style={{ minHeight: "70vh", padding: "12vh 7vw", color: "#FFFFFF", background: "#0B0B0B" }}>
         <h1>Checkout link unavailable</h1>
         <p>This payment link is missing, invalid or expired. Please request a new link from our team.</p>
-        <a href="/book-a-demo" style={{ color: "#F34D32" }}>Contact HavocX Agency</a>
+        <a href="/book-a-demo" style={{ color: "#FF5200" }}>Contact HavocX Agency</a>
       </main>
     );
   }

@@ -1,13 +1,14 @@
 import "server-only";
+import { brandAssets } from "@/src/components/brand/assets";
 import { cache } from "react";
 
 export type SiteSettings = Record<string, string>;
 export const defaultSiteSettings: SiteSettings = {
   "brand.name": "HavocX Agency",
   "brand.tagline": "Built to work. Engineered to last.",
-  "brand.logoUrl": "",
-  "brand.faviconUrl": "",
-  "brand.ogImageUrl": "",
+  "brand.logoUrl": brandAssets.logoDark,
+  "brand.faviconUrl": brandAssets.favicon,
+  "brand.ogImageUrl": brandAssets.socialShare,
   "brand.description": "Independent software development and digital engineering. Websites, applications and custom systems built around your business.",
   "home.heroTitle": "Built to work. Engineered to last.",
   "home.heroDescription": "Independent software development and digital engineering. Websites, applications and custom systems built around your business.",
@@ -58,6 +59,9 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     if (!response.ok) return defaultSiteSettings;
     const data: unknown = await response.json();
     if (typeof data !== "object" || data === null || !("data" in data) || typeof data.data !== "object" || data.data === null) return defaultSiteSettings;
-    return { ...defaultSiteSettings, ...(data.data as SiteSettings) };
+    const settings = { ...defaultSiteSettings, ...(data.data as SiteSettings) };
+    // Empty legacy settings must not hide the approved built-in brand assets.
+    for (const key of ["brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl"]) if (!settings[key]?.trim()) settings[key] = defaultSiteSettings[key];
+    return settings;
   } catch { return defaultSiteSettings; }
 });

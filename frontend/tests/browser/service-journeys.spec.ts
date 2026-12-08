@@ -139,13 +139,13 @@ test("editorial layouts withstand lengthy content without overflow or clipped he
 
 test("contact form and legal pages use the same dark design surfaces", async ({ page }) => {
   await page.goto("/book-a-demo");
-  await expect(page.locator(".ds-booking-page")).toHaveCSS("background-color", "rgb(23, 25, 22)");
-  await expect(page.locator(".ds-booking-form")).toHaveCSS("background-color", "rgb(36, 39, 34)");
-  await expect(page.locator(".ds-booking-form input[name='email']")).toHaveCSS("background-color", "rgb(36, 39, 34)");
+  await expect(page.locator(".ds-booking-page")).toHaveCSS("background-color", "rgb(11, 11, 11)");
+  await expect(page.locator(".ds-booking-form")).toHaveCSS("background-color", "rgb(32, 32, 32)");
+  await expect(page.locator(".ds-booking-form input[name='email']")).toHaveCSS("background-color", "rgb(32, 32, 32)");
   for (const route of ["/privacy-policy", "/terms-of-service"]) {
     await page.goto(route);
-    await expect(page.locator(".ds-legal-page")).toHaveCSS("background-color", "rgb(23, 25, 22)");
-    await expect(page.locator(".ds-legal-contact")).toHaveCSS("background-color", "rgb(36, 39, 34)");
+    await expect(page.locator(".ds-legal-page")).toHaveCSS("background-color", "rgb(11, 11, 11)");
+    await expect(page.locator(".ds-legal-contact")).toHaveCSS("background-color", "rgb(32, 32, 32)");
   }
 });
 

@@ -22,6 +22,7 @@ export default async function Home() {
                   "@id": absoluteUrl("/#organization"),
                   name: settings["brand.name"] || "HavocX Agency",
                   url: siteOrigin,
+                  logo: absoluteUrl("/assets/brand/logo/HavocX_Monogram_Square.png"),
                 },
                 {
                   "@type": "WebSite",

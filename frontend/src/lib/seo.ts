@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { brandAssets } from "@/src/components/brand/assets";
 import { getSiteSettings } from "./site";
 
 // A single public origin drives canonicals, structured data, the sitemap and robots.
@@ -16,7 +17,8 @@ function parseSiteOrigin(value: string | undefined): string | undefined {
   }
 }
 export const publishedOrigin = process.env.VERCEL_ENV === "preview" ? undefined : parseSiteOrigin(configured);
-export const siteOrigin = publishedOrigin ?? "https://havocx.agency";
+const previewOrigin = process.env.VERCEL_URL ? parseSiteOrigin(`https://${process.env.VERCEL_URL}`) : undefined;
+export const siteOrigin = publishedOrigin ?? previewOrigin ?? "https://havocx.agency";
 
 export function absoluteUrl(path: string): string {
   return new URL(path.startsWith("/") ? path : `/${path}`, siteOrigin).toString();
@@ -26,6 +28,7 @@ export async function pageMetadata(path: string, title: string, description: str
   const site = await getSiteSettings();
   const brand = site["brand.name"] || "HavocX Agency";
   const displayTitle = title.replace(/Digital Solutions|HavocX Agency/g, brand);
+  const shareImage = site["brand.ogImageUrl"] || brandAssets.socialShare;
   return {
     title: displayTitle,
     description,
@@ -38,9 +41,9 @@ export async function pageMetadata(path: string, title: string, description: str
       title: displayTitle,
       description,
       locale: "en_US",
-      ...(site["brand.ogImageUrl"] ? { images: [site["brand.ogImageUrl"]] } : {}),
+      images: [{url: shareImage, alt: "HavocX Agency — Built to work. Engineered to last.", ...(shareImage === brandAssets.socialShare ? {width:1200,height:630} : {})}],
     },
-    twitter: { card: site["brand.ogImageUrl"] ? "summary_large_image" : "summary", title: displayTitle, description },
+    twitter: { card: "summary_large_image", title: displayTitle, description, images: [shareImage] },
   };
 }
 
