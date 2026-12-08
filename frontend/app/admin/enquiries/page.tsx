@@ -24,7 +24,7 @@ async function getInbox(q: string, page: number,status:string): Promise<Inbox | 
 }
 
 export default async function Enquiries({ searchParams }: { searchParams: Promise<{ q?: string; page?: string;status?:string;saved?:string }>  }) {
-  if (!await isAdminAuthenticated()) redirect("/admin/login");
+  await requireAdminRole("owner","sales");
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const page = typeof params.page === "string" && /^\d{1,4}$/.test(params.page) ? Math.max(1, Number(params.page)) : 1;

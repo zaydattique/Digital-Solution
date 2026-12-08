@@ -19,7 +19,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, request, respo
   }
 
   logger.error("Unhandled request error", {
-    error,
+    errorName: error instanceof Error ? error.name : "UnknownError",
     method: request.method,
     path: request.path,
     requestId,

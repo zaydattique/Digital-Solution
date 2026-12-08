@@ -1,18 +1,17 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
 import { Router } from "express";
 import { and, eq, gt, lte, sql, desc } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "../db/client.js";
 import { adminSessions, adminLoginAttempts, cmsAudit, adminAccounts } from "../db/schema.js";
 import { verifyAdminKey } from "./site.routes.js";
-const derive=promisify(scrypt);
+const derive=(password:string,salt:string)=>new Promise<Buffer>((resolve,reject)=>scrypt(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024},(error,key)=>error?reject(error):resolve(key)));
 const roles=["editor","sales"] as const;
 const emailSchema=z.email().trim().toLowerCase().max(254);
 const passwordSchema=z.string().min(16).max(256);
-async function passwordHash(password:string){const salt=randomBytes(16).toString("hex");const key=await derive(password,salt,64) as Buffer;return salt+":"+key.toString("hex");}
-async function passwordMatches(password:string,encoded:string){const [salt,key]=encoded.split(":");if(!/^[a-f0-9]{32}$/.test(salt||"")||!/^[a-f0-9]{128}$/.test(key||""))return false;return timingSafeEqual(await derive(password,salt,64) as Buffer,Buffer.from(key,"hex"));}
-async function sessionIdentity(hash:string){if(!/^[a-f0-9]{64}$/.test(hash))return null;const [row]=await getDatabase().select({email:adminSessions.accountEmail,role:adminAccounts.role,disabled:adminAccounts.disabled}).from(adminSessions).leftJoin(adminAccounts,eq(adminAccounts.email,adminSessions.accountEmail)).where(and(eq(adminSessions.tokenHash,hash),gt(adminSessions.expiresAt,new Date()))).limit(1);if(!row)return null;if(!row.email)return {role:"owner",email:null};if(row.disabled||!roles.some(role=>role===row.role))return null;return {role:row.role,email:row.email};}
+async function passwordHash(password:string){const salt=randomBytes(16).toString("hex");const key=await derive(password,salt);return salt+":"+key.toString("hex");}
+async function passwordMatches(password:string,encoded:string){const [salt,key]=encoded.split(":");if(!/^[a-f0-9]{32}$/.test(salt||"")||!/^[a-f0-9]{128}$/.test(key||""))return false;return timingSafeEqual(await derive(password,salt),Buffer.from(key,"hex"));}
+export async function sessionIdentity(hash:string){if(!/^[a-f0-9]{64}$/.test(hash))return null;const [row]=await getDatabase().select({email:adminSessions.accountEmail,role:adminAccounts.role,disabled:adminAccounts.disabled}).from(adminSessions).leftJoin(adminAccounts,eq(adminAccounts.email,adminSessions.accountEmail)).where(and(eq(adminSessions.tokenHash,hash),gt(adminSessions.expiresAt,new Date()))).limit(1);if(!row)return null;if(!row.email)return {role:"owner",email:null};if(row.disabled||!roles.some(role=>role===row.role))return null;return {role:row.role,email:row.email};}
 const sessionSchema=z.object({tokenHash:z.string().regex(/^[a-f0-9]{64}$/)}).strict();
 export function createAdminRouter(){
  const router=Router();

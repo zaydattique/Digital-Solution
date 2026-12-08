@@ -16,7 +16,7 @@ const groups = {
   "Service page copy and images": [...new Set(Object.values(SERVICE_ITEM_ROUTES).map((route) => route.split("/").pop()).filter((slug): slug is string => Boolean(slug)))].flatMap((slug) => [`service.${slug}.title`, `service.${slug}.heroSubtitle`, `service.${slug}.shortDescription`, `service.${slug}.imageUrl`]),
 };
 export default async function Admin() {
-  if (!await isAdminAuthenticated()) redirect("/admin/login");
+  await requireAdminRole("owner");
   const settings = await getSiteSettings();
   return <main className="hx-admin-shell"><aside className="hx-admin-sidebar"><a href="/admin" className="hx-admin-wordmark">HavocX / Admin</a><nav aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/enquiries">Enquiries</a><a href="/admin/audit">Audit log</a><a href="/admin/accounts">Accounts</a><a href="/admin/guides">Development guides</a><a href="#media">Media uploads</a>{Object.keys(groups).map(group=><a key={group} href={"#"+group.toLowerCase().replaceAll(" ","-")}>{group}</a>)}</nav><a href="/">View website</a></aside><div className="hx-admin-content">
     <header style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>

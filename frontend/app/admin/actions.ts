@@ -62,7 +62,7 @@ export async function uploadMedia(form: FormData) {
   const mime = file.type;
   const image = ["image/jpeg", "image/png", "image/webp"].includes(mime);
   const video = ["video/mp4", "video/webm"].includes(mime);
-  if ((!image && !video) || (video && key !== "home.heroVideoUrl") || (image && key === "home.heroVideoUrl") || file.size > (image ? 8 : 24) * 1024 * 1024) {
+  if ((!image && !video) || (video && key !== "home.heroVideoUrl") || (image && key === "home.heroVideoUrl") || file.size > 4 * 1024 * 1024) {
     throw new Error("Unsupported or oversized media");
   }
   const endpoint = backendAddress("api/v1/media");
