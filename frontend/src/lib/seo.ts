@@ -57,7 +57,7 @@ export function serviceStructuredData(path: string, name: string, description: s
         name,
         description,
         url: absoluteUrl(path),
-        provider: { "@type": "Organization", name: companyName, url: siteOrigin },
+        provider: { "@type": "Organization", "@id": absoluteUrl("/#organization"), name: companyName, url: siteOrigin },
       },
       {
         "@type": "BreadcrumbList",

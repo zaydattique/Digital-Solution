@@ -317,4 +317,233 @@ export const guides:Guide[]=[
     }
   ]
 }
+,
+{
+  "slug": "sheffield-digital-job-traveller-machining-software",
+  "title": "Digital job traveller software for Sheffield machining workshops",
+  "description": "Plan a custom shop-floor work-order system that connects job travellers, operation sign-offs, drawing revisions and production exceptions.",
+  "market": "UK",
+  "area": "Sheffield",
+  "industry": "Manufacturing",
+  "service": "Custom Software Development",
+  "focus": "custom-software-development",
+  "sections": [
+    {
+      "heading": "What is a digital job traveller?",
+      "body": "A digital job traveller is a work-order record that accompanies a part or batch through its production route. For a Sheffield machining workshop, it can replace paper job packs with a tablet or workstation interface showing the current operation, drawing revision, required checks and handover notes. Start by mapping the existing route from material preparation through machining, inspection and dispatch. Keep the work-order number separate from the traveller revision so an updated instruction does not create a second job."
+    },
+    {
+      "heading": "Specify the workshop's actual production sequence",
+      "body": "Each operation needs a work centre, planned sequence, prerequisite, assigned operator and completion status. The system must allow the supervisor to record a legitimate route change, such as subcontracted finishing, without erasing the previous plan. A job at inspection should not appear complete simply because machining has finished. Sage's manufacturing documentation provides an example of work-order records and printable job travellers; a custom interface can extend an existing ERP rather than replace its accounting or production planning functions."
+    },
+    {
+      "heading": "Control drawings, sign-offs and nonconformities",
+      "body": "Attach the released drawing revision and inspection instructions to the job. When engineering changes a drawing, identify which open jobs are affected and require the appropriate release decision. Record a measured result, operator and timestamp for each required check. A failed inspection can create a rework operation or hold the batch for review. Preserve the original observation and link the corrected result instead of replacing it. Give operators access to assigned work and reserve release permissions for authorised staff."
+    },
+    {
+      "heading": "What to supply for a software quotation",
+      "body": "Provide a redacted paper traveller, a typical operation route, sample material and inspection identifiers, and the ERP's supported integration options. Demonstrate a normal job, a changed drawing, a partial batch, a failed inspection and a network interruption. Establish whether tablets, barcode scanning or offline operation are required before choosing the architecture. Acceptance criteria should include a traceable completed job record and a clear work-centre queue. An initial release can focus on one production cell before expanding to other routes."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Sage: Manufacturing work orders",
+      "url": "https://documentation.eu.erp.sage.com/en-GB/Manufacturing/Work_order.htm"
+    },
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "bristol-dental-booking-widget-accessibility-development",
+  "title": "Accessible dental booking widget development for Bristol practices",
+  "description": "Specify an accessible appointment booking journey for dental practice websites, including keyboard navigation, error states and third-party booking integration.",
+  "market": "UK",
+  "area": "Bristol",
+  "industry": "Healthcare & clinics",
+  "service": "Custom Website Development",
+  "focus": "custom-website-development",
+  "sections": [
+    {
+      "heading": "Which parts of dental booking need development?",
+      "body": "A Bristol dental practice website should let patients identify the practice, understand available appointments and reach the correct booking system on a phone or desktop. Start with the existing appointment provider and determine whether it offers a hosted booking page, an embedded widget or an authorised API. The development scope should cover the complete patient journey, including the provider's screens and the return to the practice website. A website enquiry is not a confirmed appointment; make that distinction clear in every confirmation message."
+    },
+    {
+      "heading": "Make appointment controls usable without a mouse",
+      "body": "Every date, time and appointment-type control needs a visible purpose and an accessible name. W3C's forms guidance explains how labels associate controls with their meaning. Use native inputs where appropriate, clear keyboard focus indicators and text-based errors. When a date picker opens, provide predictable navigation and a way to close it. If no slots are available, offer an alternative date or the practice's actual contact route. Do not leave patients facing an empty widget or an unlabeled error icon."
+    },
+    {
+      "heading": "Integrate only the data needed for booking",
+      "body": "Keep general website enquiries separate from any clinical information collected by the authorised appointment system. Agree what details the practice needs and which system is responsible for storing them. Do not place patient names, contact details or treatment selections in public analytics URLs. Verify the provider's integration and privacy arrangements with the practice before implementation. Where an inaccessible third-party widget cannot be repaired by the website developer, use an accessible supported alternative or coordinate remediation with the vendor."
+    },
+    {
+      "heading": "Test the patient journey before launch",
+      "body": "Include mobile and desktop booking, keyboard-only navigation, screen-reader checks, unavailable slots, invalid fields, a failed provider request and a genuine confirmed booking in the authorised test environment. Test zoom, contrast and navigation when the provider opens a different origin. Supply a list of actual appointment types and the current booking provider when requesting a quotation. The project should deliver usable website and booking integration code, not merely an accessibility overlay or a claim of blanket compliance."
+    }
+  ],
+  "sources": [
+    {
+      "label": "W3C: Web Content Accessibility Guidelines",
+      "url": "https://www.w3.org/TR/WCAG22/"
+    },
+    {
+      "label": "W3C: Labelling form controls",
+      "url": "https://www.w3.org/WAI/tutorials/forms/labels/"
+    }
+  ]
+},
+{
+  "slug": "nottingham-shopify-b2b-quote-approval-workflow",
+  "title": "Shopify B2B quote approval workflow development for Nottingham suppliers",
+  "description": "Plan account-based quotation, buyer approval and draft order integration for a trade supplier using Shopify.",
+  "market": "UK",
+  "area": "Nottingham",
+  "industry": "Retail & e-commerce",
+  "service": "E-commerce Development",
+  "focus": "ecommerce-development",
+  "sections": [
+    {
+      "heading": "When does a trade storefront need quotation approval?",
+      "body": "A Nottingham supplier selling materials or equipment to business customers may need to issue a quote before an order becomes payable. Model a quotation as a versioned proposal, not a completed order. Capture product identifiers, pack quantities, customer-specific prices, delivery assumptions and an expiry date. Define who can request, revise and accept a quote. A customer should be able to identify which version they accepted without comparing email attachments manually."
+    },
+    {
+      "heading": "Use the existing commerce platform's B2B capabilities first",
+      "body": "Shopify's developer documentation describes draft orders associated with a purchasing company. Depending on the merchant's plan and configuration, those capabilities may support the required workflow without replacing checkout. Determine which company and company location are purchasing, which catalogue is applicable and whether buyer approval is handled in Shopify or another system. Keep supplier-negotiated pricing and financial terms on the server rather than exposing them as editable browser fields."
+    },
+    {
+      "heading": "Handle revisions, expiry and conversion to an order",
+      "body": "Create a new quote revision when quantities, prices or delivery terms change. Acceptance must apply to the exact revision shown to the buyer. If a quote expires or a product becomes unavailable, show the reason and route the buyer to a revised proposal. On conversion, revalidate the eligible customer and stock rules, then create or reconcile the corresponding draft order. Use stable integration identifiers to prevent double creation when a network response is lost."
+    },
+    {
+      "heading": "Define the acceptance tests for your integration",
+      "body": "Provide an example trade account, sample price rules, approval requirements, Shopify plan and any existing ERP interface. Test a quote for two accounts with different prices, a revised quote, an expired acceptance, a failed draft-order request and a retry. Confirm which party owns the final order, payment and dispatch statuses. Estimate the custom development against available platform capabilities before committing to a replacement storefront. A well-defined integration should preserve the merchant's catalogue and established fulfilment operations."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Shopify developer documentation: B2B draft orders",
+      "url": "https://shopify.dev/docs/apps/build/b2b/draft-orders"
+    },
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "atlanta-equipment-rental-maintenance-blackout-booking-system",
+  "title": "Equipment rental booking system development with maintenance blackouts in Atlanta",
+  "description": "Specify a rental availability engine for individual assets, maintenance windows, temporary holds and confirmed bookings.",
+  "market": "US",
+  "area": "Atlanta, Georgia",
+  "industry": "Equipment rental",
+  "service": "Web & App Engineering",
+  "focus": "web-app-engineering",
+  "sections": [
+    {
+      "heading": "What makes an equipment availability calendar reliable?",
+      "body": "An Atlanta equipment rental operator may receive bookings for identical machines at different depots. Define whether a reservation is for a product category, a particular asset or an assembled kit. Availability depends on the requested dates, assigned location, current bookings, planned maintenance and turnaround time. The customer-facing calendar is a view of these records, not the authority for accepting a reservation. The backend must evaluate availability again when a customer confirms."
+    },
+    {
+      "heading": "Prevent overlapping reservations and maintenance windows",
+      "body": "Represent a confirmed rental and a maintenance blackout as time intervals with clear boundary rules. Decide when a temporary hold expires and how pickup, delivery and return buffers affect the interval. PostgreSQL's range-type documentation explains how exclusion constraints can prevent overlapping ranges. For individually assigned assets, a database-level constraint or equivalent transactional control can protect against concurrent reservations. Category-level stock and multi-asset kits require additional capacity and allocation rules."
+    },
+    {
+      "heading": "Keep maintenance and booking statuses distinct",
+      "body": "A returned machine may need inspection before being offered again. Record the return, inspection and release separately. A damaged asset should be unavailable until an authorised staff member clears it, even if its previous booking has ended. If maintenance conflicts with a confirmed future rental, flag the affected order for staff action and communicate an approved alternative to the customer. Do not silently move bookings between depots or promise equipment that has not been allocated."
+    },
+    {
+      "heading": "Acceptance tests for a custom rental system",
+      "body": "Supply the equipment list, depot rules, maintenance process, pricing model and current rental software. Test two customers attempting the same asset concurrently, a maintenance blackout, an expired hold, a late return and a cancelled order. Verify that a payment failure does not produce a confirmed rental. If existing software offers a suitable availability API, a customer-facing integration may be enough. Scope any custom engine around the rules the existing system cannot enforce."
+    }
+  ],
+  "sources": [
+    {
+      "label": "PostgreSQL: Range types and non-overlapping constraints",
+      "url": "https://www.postgresql.org/docs/current/rangetypes.html"
+    },
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "phoenix-subcontractor-document-expiration-portal-development",
+  "title": "Subcontractor document expiration portal development for Phoenix contractors",
+  "description": "Design a construction vendor portal with document versions, expiration tracking, project permissions and exception review.",
+  "market": "US",
+  "area": "Phoenix, Arizona",
+  "industry": "Construction",
+  "service": "CMS & Administration Systems",
+  "focus": "cms-admin-systems",
+  "sections": [
+    {
+      "heading": "What should a subcontractor document portal track?",
+      "body": "A Phoenix general contractor coordinating multiple projects may need to collect insurance certificates, contractual documents and other onboarding records from subcontractors. Define required document categories for each project and supplier type, including who decides whether a record is acceptable. Store the document version, issuer or reference where relevant, applicable company, project association and expiry date if one applies. A missing date should be handled explicitly rather than interpreted as permanent validity."
+    },
+    {
+      "heading": "Build a review and renewal workflow",
+      "body": "Allow a subcontractor to upload a replacement document while keeping the previous approved version available to authorised reviewers. Separate submitted, approved, rejected and expired states. Configure reminders before the expiry date according to the contractor's policy. An uploaded renewal should not automatically approve the vendor or override a reviewer’s decision. Show the project team which requirements are outstanding and give authorised staff an exception process with a recorded reason."
+    },
+    {
+      "heading": "Protect vendor documents and project access",
+      "body": "Apply server-side permission checks to every document request. OWASP's file upload guidance recommends validating uploaded files and isolating storage; restrict accepted types and sizes and scan files before making them available. A subcontractor must not access another company's documents by changing an identifier. Keep private attachments out of public media libraries and search indexes. Store only the records required by the actual onboarding process and set retention with the business."
+    },
+    {
+      "heading": "Specify a useful first release",
+      "body": "Provide the existing document checklist, anonymised sample files, reviewer roles and reminder rules. Test a new vendor, an expired certificate, a rejected renewal, an unauthorised download and a reminder delivery failure. Confirm whether vendor records should be synchronised with an existing construction or accounting platform. The acceptance criteria should describe document status and visibility, not claim that a software approval itself establishes legal compliance. Use the portal to support the contractor's own verification process."
+    }
+  ],
+  "sources": [
+    {
+      "label": "OWASP: File Upload Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "denver-multi-brand-franchise-website-design-system",
+  "title": "Multi-brand franchise website design systems for Denver operators",
+  "description": "Plan reusable accessible website components, brand tokens and location templates for a franchise group operating several brands.",
+  "market": "US",
+  "area": "Denver, Colorado",
+  "industry": "Franchise businesses",
+  "service": "Design Systems",
+  "focus": "design-systems",
+  "sections": [
+    {
+      "heading": "What should a multi-brand design system share?",
+      "body": "A Denver franchise operator with several customer-facing brands can share engineering components without making every brand look identical. Begin with repeated website journeys: find a location, explore a service, view opening hours and contact the appropriate team. Identify which interaction patterns can be shared and which presentation rules differ. Define design tokens for typography, spacing, colors and component states, with controlled brand-level overrides. Keep accessible interaction behavior consistent across themes."
+    },
+    {
+      "heading": "Design components around content and local operations",
+      "body": "Create a location card, service information block, opening-hours component, navigation pattern and enquiry form with explicit content fields. Define how components behave when optional information is absent or a location name is long. Local teams can manage their actual contact information while central administrators maintain the approved component set. Avoid separate visual implementations for every branch. A shared component can support several brands when its content and theme contract are documented."
+    },
+    {
+      "heading": "Validate accessibility across every theme",
+      "body": "W3C's accessibility guidance covers keyboard interaction, labels, focus and contrast. Test each brand's actual token combinations rather than assuming a component that passes in one theme passes in another. Provide visible focus states and meaningful error messages. Check mobile layouts, zoom, long content, keyboard navigation and third-party embeds. Maintain component examples with loading, error, empty and success states so new pages inherit predictable behavior."
+    },
+    {
+      "heading": "Deliver a design system that developers can maintain",
+      "body": "Request the brand assets, existing page inventory, local editing roles and the development stack. A useful engagement includes documented tokens, reusable component code, component examples and migration guidance. Pilot the system on one existing brand and one representative location before rolling it out more widely. Test navigation and content ownership across brands. A design system is a maintained interface contract, not simply a collection of Figma screens; agree how future component changes are reviewed, released and adopted."
+    }
+  ],
+  "sources": [
+    {
+      "label": "W3C: Designing for web accessibility",
+      "url": "https://www.w3.org/WAI/tips/designing/"
+    },
+    {
+      "label": "W3C: Web Content Accessibility Guidelines",
+      "url": "https://www.w3.org/TR/WCAG22/"
+    }
+  ]
+}
 ];

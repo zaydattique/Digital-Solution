@@ -295,9 +295,9 @@ test("guide filters and guided enquiry preserve entered details until provider r
  test.setTimeout(60_000);
  await page.goto("/guides");
  await page.getByLabel("Market",{exact:true}).selectOption("UK");
- await expect(page.locator(".hx-guide-row")).toHaveCount(6);
+ await expect(page.locator(".hx-guide-row")).toHaveCount(9);
  await page.getByLabel("Market",{exact:true}).selectOption("US");
- await expect(page.locator(".hx-guide-row")).toHaveCount(6);
+ await expect(page.locator(".hx-guide-row")).toHaveCount(9);
  await page.goto("/");
  await page.getByRole("button",{name:"Let’s talk"}).click();
  const panel=page.locator("#hx-enquiry-assistant");
