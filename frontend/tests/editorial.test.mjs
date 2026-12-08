@@ -18,7 +18,7 @@ test("reconstructed homepage preserves working inquiry path and CMS hero media",
   assert.match(home,/home\.heroImageUrl/);
   assert.match(home,/getServiceItemHref/);
   assert.match(home,/href="\/book-a-demo"/);
-  assert.match(home,/project\.\$\{index\+1\}/);
+  assert.match(home,/getProjects/);
   assert.doesNotMatch(home,/Digital Solutions|Nunito_Sans/);
 });
 test("editorial service hubs preserve all service detail routes and inquiry context", async () => {
@@ -41,7 +41,7 @@ test("admin editable hero video, legal content and projects have server contract
 test("homepage requires approved project data and removes abstract glow artwork", async () => {
   const home = await read("src/features/home/components/HomePage.tsx");
   assert.match(home, /Built to work\. Engineered to last\./);
-  assert.match(home, /project\.approved/);
+  assert.match(await read("src/features/projects/data.ts"), /approved/);
   assert.doesNotMatch(home, /D Square Clinic|Alooverse|T\.E\.G Cleaning|hx-orbit|hx-cta-glow/);
 });
 

@@ -39,7 +39,7 @@ export function createSiteRouter() {
       const key = req.params.key;
       const payload: unknown = req.body;
       const value: unknown = typeof payload === "object" && payload !== null && "value" in payload ? payload.value : undefined;
-      const editableServiceField = isEditableServiceSetting(key);
+      const editableServiceField = isEditableServiceSetting(key) || /^project[.][123][.](summary|scope|outcome)$/.test(key);
       if ((!SITE_KEYS.includes(key as typeof SITE_KEYS[number]) && !editableServiceField) || typeof value !== "string" || value.length > (key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) {
         res.status(400).json({ success: false, error: { code: "INVALID_SETTING", message: "Invalid site setting" } }); return;
       }

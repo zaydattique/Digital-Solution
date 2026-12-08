@@ -1,0 +1,9 @@
+import { notFound } from "next/navigation";
+import { EditorialPage } from "@/src/components/layout/EditorialPage";
+import { getSiteSettings } from "@/src/lib/site";
+import { pageMetadata } from "@/src/lib/seo";
+import { getProjects } from "@/src/features/projects/data";
+type Props={params:Promise<{slug:string}>};
+async function findProject(slug:string){return getProjects(await getSiteSettings()).find(project=>project.slug===slug);}
+export async function generateMetadata({params}:Props){const project=await findProject((await params).slug);if(!project)return {};return pageMetadata("/portfolio/"+project.slug,project.name+" | Selected project",project.summary||project.discipline+" project by HavocX Agency.");}
+export default async function ProjectPage({params}:Props){const project=await findProject((await params).slug);if(!project)notFound();return <EditorialPage label={"SELECTED WORK / "+project.discipline} title={project.name} intro={project.summary||project.discipline}><section className="hx-subcontainer hx-editorial-body">{project.image&&<div className="hx-project-image"><img src={project.image} alt={project.name+" project preview"} width={1200} height={800}/></div>}<div className="hx-content-split hx-service-item"><h2>Explore the project</h2><div><p>{project.discipline}</p><a className="hx-text-link" href={project.href} target="_blank" rel="noopener noreferrer">Visit project website ↗</a></div></div>{project.scope&&<div className="hx-content-split hx-service-item"><h2>Scope of work</h2><p style={{whiteSpace:"pre-wrap"}}>{project.scope}</p></div>}{project.outcome&&<div className="hx-content-split hx-service-item"><h2>Outcome</h2><p style={{whiteSpace:"pre-wrap"}}>{project.outcome}</p></div>}<a className="hx-text-link" href="/portfolio">All projects ↗</a></section></EditorialPage>;}
