@@ -35,7 +35,7 @@ export const serviceMenuGroups: readonly ServiceGroup[] = [
     description: "Web applications, integrations, reliable infrastructure and quality engineering that support growth.",
     image: "/assets/images/services/menu-development.jpg",
     imagePosition: "center center",
-    services: ["Web & App Engineering", "AI Product Development", "API & Systems Integration", "Cloud & DevOps", "Quality Automation"],
+    services: ["Web & App Engineering", "AI Product Development", "API & Systems Integration", "Cloud & DevOps", "Quality Automation", "Custom Website Development", "Mobile App Development", "Custom Software Development", "SaaS & MVP Development", "E-commerce Development", "CMS & Administration Systems", "CRM & ERP Systems", "Website & Software Maintenance"],
   },
   {
     id: "ai-automation",
@@ -74,6 +74,15 @@ export const SERVICE_ITEM_ROUTES: Record<string, string> = {
   "API & Systems Integration": "/services/development/api-systems-integration",
   "Cloud & DevOps": "/services/development/cloud-devops",
   "Quality Automation": "/services/development/quality-automation",
+
+  "Custom Website Development": "/services/development/custom-website-development",
+  "Mobile App Development": "/services/development/mobile-app-development",
+  "Custom Software Development": "/services/development/custom-software-development",
+  "SaaS & MVP Development": "/services/development/saas-mvp-development",
+  "E-commerce Development": "/services/development/ecommerce-development",
+  "CMS & Administration Systems": "/services/development/cms-admin-systems",
+  "CRM & ERP Systems": "/services/development/crm-erp-development",
+  "Website & Software Maintenance": "/services/development/software-maintenance",
 
   // Design sub-services
   "Product Strategy": "/services/design/product-strategy",

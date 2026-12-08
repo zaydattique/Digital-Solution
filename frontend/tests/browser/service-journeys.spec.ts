@@ -55,7 +55,7 @@ test("contact form displays errors without submitting incomplete data", async ({
 const serviceRoutes = {
   "marketing-seo": ["technical-seo","ai-content-systems","performance-marketing","crm-lifecycle-automation","analytics-attribution"],
   design: ["product-strategy","ux-ui-design","design-systems","rapid-prototyping","conversion-experience-design"],
-  development: ["web-app-engineering","ai-product-development","api-systems-integration","cloud-devops","quality-automation"],
+  development: ["web-app-engineering","ai-product-development","api-systems-integration","cloud-devops","quality-automation","custom-website-development","mobile-app-development","custom-software-development","saas-mvp-development","ecommerce-development","cms-admin-systems","crm-erp-development","software-maintenance"],
   "ai-automation": ["ai-workflow-automation","ai-agents-copilots","process-intelligence","document-intelligence","governance-observability"],
 };
 test("all public marketing routes render with the shared navbar, footer and no page exceptions", async ({ page }) => {
