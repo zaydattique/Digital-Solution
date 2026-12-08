@@ -11,7 +11,7 @@ const roles=["editor","sales"] as const;
 const emailSchema=z.email().trim().toLowerCase().max(254);
 const passwordSchema=z.string().min(16).max(256);
 async function passwordHash(password:string){const salt=randomBytes(16).toString("hex");const key=await derive(password,salt);return salt+":"+key.toString("hex");}
-async function passwordMatches(password:string,encoded:string){const [salt,key]=encoded.split(":");if(!/^[a-f0-9]{32}$/.test(salt||"")||!/^[a-f0-9]{128}$/.test(key||""))return false;return timingSafeEqual(await derive(password,salt),Buffer.from(key,"hex"));}
+async function passwordMatches(password:string,encoded:string){const [salt,key,extra]=encoded.split(":");if(!salt||!key||extra!==undefined||!/^[a-f0-9]{32}$/.test(salt)||!/^[a-f0-9]{128}$/.test(key))return false;return timingSafeEqual(await derive(password,salt),Buffer.from(key,"hex"));}
 export async function sessionIdentity(hash:string){if(!/^[a-f0-9]{64}$/.test(hash))return null;const [row]=await getDatabase().select({email:adminSessions.accountEmail,role:adminAccounts.role,disabled:adminAccounts.disabled}).from(adminSessions).leftJoin(adminAccounts,eq(adminAccounts.email,adminSessions.accountEmail)).where(and(eq(adminSessions.tokenHash,hash),gt(adminSessions.expiresAt,new Date()))).limit(1);if(!row)return null;if(!row.email)return {role:"owner",email:null};if(row.disabled||!roles.some(role=>role===row.role))return null;return {role:row.role,email:row.email};}
 const sessionSchema=z.object({tokenHash:z.string().regex(/^[a-f0-9]{64}$/)}).strict();
 export function createAdminRouter(){
