@@ -15,6 +15,13 @@
       "when": 1792195200000,
       "tag": "0001_havocx_site_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796745600000,
+      "tag": "0002_engineering_defaults",
+      "breakpoints": true
     }
   ]
 }

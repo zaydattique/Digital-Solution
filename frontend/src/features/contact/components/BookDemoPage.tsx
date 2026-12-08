@@ -1,11 +1,13 @@
 "use client";
 
+import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
+import { CountryPhone, formatPhone } from "./CountryPhone";
 import { FormEvent, useState } from "react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
 import { useSite } from "@/src/components/brand/SiteContext";
 import { ApiClientError, submitContactRequest } from "@/src/lib/api/contact";
-import { serviceMenuGroups } from "@/src/features/services/data/services";
+import { engineeringMenuGroups, serviceMenuGroups } from "@/src/features/services/data/services";
 
 
 type BookingForm = {
@@ -26,17 +28,6 @@ const serviceOptions: Record<string, readonly string[]> = Object.fromEntries(
   serviceMenuGroups.map((group) => [group.title, group.services]),
 );
 
-const countryCodes = [
-  { code: "+92", label: "🇵🇰 +92" },
-  { code: "+1", label: "🇺🇸 +1" },
-  { code: "+44", label: "🇬🇧 +44" },
-  { code: "+971", label: "🇦🇪 +971" },
-  { code: "+966", label: "🇸🇦 +966" },
-  { code: "+61", label: "🇦🇺 +61" },
-  { code: "+91", label: "🇮🇳 +91" },
-  { code: "+49", label: "🇩🇪 +49" },
-  { code: "+33", label: "🇫🇷 +33" },
-];
 
 const initialForm: BookingForm = {
   name: "",
@@ -64,7 +55,7 @@ export default function BookDemoPage({
   const site = useSite();
   const contactEmail = site["contact.email"];
   const contactPhones = [site["contact.phone"], site["contact.phoneSecondary"]].filter(Boolean);
-  const [countryCode, setCountryCode] = useState("+92");
+  const [country, setCountry] = useState("GB");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -146,7 +137,7 @@ export default function BookDemoPage({
       await submitContactRequest({
         name: cleanName,
         email: cleanEmail,
-        phone: cleanPhone ? `${countryCode} ${cleanPhone}` : "",
+        phone: formatPhone(country,cleanPhone),
         company: cleanCompany,
         service: form.service,
         subService: form.customService.trim() || form.subService,
@@ -175,11 +166,12 @@ export default function BookDemoPage({
           <p>
             Tell us about the website, application or software system you need. We will review the details and discuss the next practical step.
           </p>
-          <div className="ds-booking-contact-note">
+          {(contactEmail || contactPhones.length > 0) && <div className="ds-booking-contact-note">
             <span>Prefer a direct conversation?</span>
             {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
             {contactPhones.map(phone => <a key={phone} href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>)}
-          </div>
+          </div>}
+          <EngineeringArt kind="document"/>
         </section>
 
         <section className="ds-booking-form-section" aria-labelledby="booking-form-title">
@@ -199,34 +191,7 @@ export default function BookDemoPage({
                 <span className="ds-booking-label">Work email <em aria-hidden="true">*</em></span>
                 <input name="email" type="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" placeholder="you@company.com" maxLength={100} required />
               </label>
-              <label>
-                <span className="ds-booking-label">Phone number (optional)</span>
-                <div className="ds-phone-input-group">
-                  <select
-                    className="ds-phone-country-select"
-                    value={countryCode}
-                    onChange={(e) => setCountryCode(e.target.value)}
-                    aria-label="Country Code"
-                  >
-                    {countryCodes.map((item) => (
-                      <option key={`${item.code}-${item.label}`} value={item.code}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    name="phone"
-                    type="tel"
-                    inputMode="numeric"
-                    pattern="[0-9]{7,14}"
-                    value={form.phone}
-                    onChange={(event) => updateField("phone", event.target.value.replace(/\D/g, ""))}
-                    autoComplete="tel"
-                    placeholder="7-14 digits"
-                    maxLength={14}
-                  />
-                </div>
-              </label>
+              <CountryPhone phone={form.phone} onPhone={value=>updateField("phone",value)} selected={country} onCountry={setCountry}/>
               <label>
                 <span className="ds-booking-label">Company <em aria-hidden="true">*</em></span>
                 <input name="company" value={form.company} onChange={(event) => updateField("company", event.target.value)} autoComplete="organization" placeholder="Company name" maxLength={100} required />
@@ -241,7 +206,7 @@ export default function BookDemoPage({
                 setSubmitted(false);
               }} required>
                 <option value="">Select a service</option>
-                {serviceMenuGroups.map((group) => (
+                {(initialService && !engineeringMenuGroups.some(group=>group.title===initialService) ? serviceMenuGroups.filter(group=>group.title===initialService || engineeringMenuGroups.some(primary=>primary.id===group.id)) : engineeringMenuGroups).map((group) => (
                   <option key={group.id} value={group.title}>{group.title}</option>
                 ))}
                 <option value="Something else">Something else</option>
@@ -258,7 +223,7 @@ export default function BookDemoPage({
                 <span className="ds-booking-label">Focus area <em aria-hidden="true">*</em></span>
                 <select name="subService" value={form.subService} onChange={(event) => updateField("subService", event.target.value)} disabled={!form.service} required>
                   <option value="">{form.service ? "Select a focus area" : "Select a service first"}</option>
-                  {(serviceOptions[form.service] ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
+                  {(serviceOptions[form.service] ?? []).filter(option=>option!=="AI Product Development" || initialSubService===option).map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
               </label>
             )}

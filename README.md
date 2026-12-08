@@ -82,11 +82,11 @@ Public routes include homepage, four service hubs, 28 service detail routes, `/b
 
 For detailed phase history, see [PROJECT_PLAN_SITE_REDESIGN.md](PROJECT_PLAN_SITE_REDESIGN.md), [DESIGN_REDESIGN.md](DESIGN_REDESIGN.md) and [AGENTS.md](AGENTS.md).
 
-### Confirmed service routing (2026-10-17)
+### Service routing
 
 The operator confirmed **frontend** and **backend** names, one public frontend catch-all, internal-only backend and the sole service binding `frontend → backend` through Vercel's generated `BACKEND_URL`. The frontend implements a narrow POST route at `/api/v1/contact`, not a generic API passthrough. Internal settings and media APIs remain accessible only to server functions with the internal binding and authorization.
 
 Self-deployment smoke checks: a valid POST to `https://havocx.agency/api/v1/contact` should reach the internal backend, invalid payloads should return 400, and foreign Origin requests should be rejected. `GET /api/v1/site` and `POST /api/v1/media` on the **public** domain should return 404. `/admin` is a protected frontend server route; internal writes require authorization. The private backend verifies a short-lived signed pseudonymous visitor identifier supplied by the frontend and falls back to the service caller's address for unsigned requests; verify live traffic before assuming per-visitor throttling. Do not claim that the proxy preserves visitor IPs without a verified trusted-forwarding design.
 
-## December engineering overhaul
-Development branch `feat/havocx-industrial-engineering-overhaul` is review-only, not approved for production. The updated design contract supersedes the navy/marketing direction. Existing saved CMS content is retained. Review old stored homepage text and hero media, and explicitly approve genuine project slots after confirming ownership and publication permission. `/admin/enquiries` is a protected, read-only inbox with search and pagination; its backend remains private. No new production database migrations have been applied. Full publishing, account management, analytics and enquiry lifecycle remain pending.
+## Enquiry delivery
+Set `FORMSUBMIT_RECIPIENT` on the frontend to the approved destination email or activated public FormSubmit token. Alternatively configure it in the CMS Contact section. Activate the provider and test receipt before launch. If unset, the existing PostgreSQL-backed contact API remains available when configured. FormSubmit-only submissions are emailed, not written to PostgreSQL. Do not submit confidential files or credentials.

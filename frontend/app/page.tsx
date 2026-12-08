@@ -3,7 +3,7 @@ import { pageMetadata, publishedOrigin, siteOrigin, absoluteUrl } from "@/src/li
 import HomePage from "@/src/features/home/components/HomePage";
 import { getSiteSettings } from "@/src/lib/site";
 
-export async function generateMetadata(): Promise<Metadata> { const settings = await getSiteSettings(); return pageMetadata("/", settings["home.heroTitle"] || "Software Development & Digital Engineering", settings["brand.description"] || "Independent software development and digital engineering. Websites, applications and custom systems built around your business."); }
+export async function generateMetadata(): Promise<Metadata> { const settings = await getSiteSettings(); return pageMetadata("/", "Custom Software, Website & App Development", settings["brand.description"] || "Independent software development and digital engineering. Websites, applications and custom systems built around your business."); }
 
 
 export default async function Home() {
@@ -22,6 +22,7 @@ export default async function Home() {
                   "@id": absoluteUrl("/#organization"),
                   name: settings["brand.name"] || "HavocX Agency",
                   url: siteOrigin,
+                  logo: absoluteUrl("/assets/brand/logo/HavocX_Monogram_Square.png"),
                 },
                 {
                   "@type": "WebSite",
@@ -36,7 +37,7 @@ export default async function Home() {
           }}
         />
       )}
-      <HomePage />
+      <HomePage site={settings} />
     </>
   );
 }

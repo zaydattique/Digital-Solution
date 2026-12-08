@@ -31,7 +31,7 @@ These instructions apply to all changes in this repository.
 - Independent software development and digital engineering agency. Primary services: custom websites, web/mobile apps, SaaS, ecommerce, CMS, CRM/ERP, backend, APIs, cloud and maintenance. Design and technical SEO are complementary. Tagline: Built to work. Engineered to last.
 - Next.js App Router: server components by default; only use client components for stateful user interaction.
 - Manrope is the single approved font family for the website and CMS.
-- Industrial editorial identity: Carbon Black #171916, Warm Paper #F5F3EB, Signal Orange #F34D32, Concrete Grey #92968D, Pure White #FFFFFF. No generic gradients, glass or glow artwork.
+- Industrial editorial identity: Brand Black #0B0B0B, Brand White #FFFFFF, Brand Orange #FF5200; neutral greys for text and dividers only. Approved artwork lives in frontend/public/assets/brand. No generic gradients, glass or glow artwork.
 - Responsive from 320px upward; no horizontal scroll, inaccessible overlay, or broken viewport-height hero.
 - WCAG 2.2 AA intent with actual keyboard, focus, semantic heading, form, reduced-motion and contrast checks.
 - Efficient images and measured performance, not unverified benchmark claims.
@@ -73,7 +73,7 @@ These instructions apply to all changes in this repository.
 - Risks/blockers and rollback
 - Next phase and necessary approvals
 
-## HavocX identity, CMS and Vercel Services (2026-10-17)
+## HavocX identity, CMS and Vercel Services
 - The active public identity is **HavocX Agency**, canonical domain **havocx.agency**. "Digital Solutions" is legacy project history only, not current public branding. Never reintroduce the old logo, email or phone numbers.
 - The uploaded HavocX brand-identity board is a visual **idea**, not permission to fabricate or copy logo assets. Use the admin-controlled approved-logo URL or a text fallback until real artwork is provided.
 - Editable company name, description, contact channels, logo, favicon, OG image, home hero, legal revision and 20 service-detail hero fields are owned by PostgreSQL `site_settings`. Change original public components to use one server-provided SiteProvider, not parallel hardcoded copies.

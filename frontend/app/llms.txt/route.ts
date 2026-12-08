@@ -1,3 +1,6 @@
+import { guides } from "@/src/features/guides/data";
+import { getProjects } from "@/src/features/projects/data";
+import { articles } from "@/src/features/insights/data";
 import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
 import { getSiteSettings } from "@/src/lib/site";
@@ -17,10 +20,28 @@ export async function GET() {
     ]),
     "",
     "## Other public pages",
+    `- [Technical SEO](${absoluteUrl("/services/marketing-seo/technical-seo")})`,
+    `- [Technologies](${absoluteUrl("/technologies")})`,
+    `- [Development guides](${absoluteUrl("/guides")})`,
+    `- [About](${absoluteUrl("/about")})`,
+    `- [Portfolio](${absoluteUrl("/portfolio")})`,
+    `- [Development process](${absoluteUrl("/process")})`,
+    `- [Industries](${absoluteUrl("/industries")})`,
+    `- [Engineering insights](${absoluteUrl("/insights")})`,
     `- [Contact ${brand}](${absoluteUrl("/book-a-demo")})`,
     `- [Working approach](${absoluteUrl("/reviews")})`,
     `- [Privacy policy](${absoluteUrl("/privacy-policy")})`,
     `- [Terms of service](${absoluteUrl("/terms-of-service")})`,
+    "",
+    "## Development guides",
+    ...guides.map(guide=>`- [${guide.title}](${absoluteUrl("/guides/"+guide.slug)}): ${guide.description}`),
+    "## Selected projects",
+    ...getProjects(site).map(project=>`- [${project.name}](${absoluteUrl("/portfolio/"+project.slug)}): ${project.discipline}`),
+    "## Insights",
+    ...articles.map(article=>`- [${article.title}](${absoluteUrl("/insights/"+article.slug)}): ${article.excerpt}`),
+    `- [OpenAPI descriptor](${absoluteUrl("/api/public/openapi.json")})`,
+    `- [Agent discovery catalogue](${absoluteUrl("/.well-known/ai-catalog.json")})`,
+    `- [Machine-readable capabilities](${absoluteUrl("/api/public/capabilities")})`,
     "",
     "The agency develops software for clients; project scope is agreed individually.",
   ];

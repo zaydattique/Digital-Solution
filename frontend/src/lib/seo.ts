@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { brandAssets } from "@/src/components/brand/assets";
 import { getSiteSettings } from "./site";
 
 // A single public origin drives canonicals, structured data, the sitemap and robots.
@@ -16,31 +17,33 @@ function parseSiteOrigin(value: string | undefined): string | undefined {
   }
 }
 export const publishedOrigin = process.env.VERCEL_ENV === "preview" ? undefined : parseSiteOrigin(configured);
-export const siteOrigin = publishedOrigin ?? "https://havocx.agency";
+const previewOrigin = process.env.VERCEL_URL ? parseSiteOrigin(`https://${process.env.VERCEL_URL}`) : undefined;
+export const siteOrigin = publishedOrigin ?? previewOrigin ?? "https://havocx.agency";
 
 export function absoluteUrl(path: string): string {
   return new URL(path.startsWith("/") ? path : `/${path}`, siteOrigin).toString();
 }
 
-export async function pageMetadata(path: string, title: string, description: string): Promise<Metadata> {
+export async function pageMetadata(path: string, title: string, description: string, locale: "en_GB" | "en_US" = "en_US"): Promise<Metadata> {
   const site = await getSiteSettings();
   const brand = site["brand.name"] || "HavocX Agency";
   const displayTitle = title.replace(/Digital Solutions|HavocX Agency/g, brand);
+  const shareImage = site["brand.ogImageUrl"] || brandAssets.socialShare;
   return {
     title: displayTitle,
     description,
     alternates: { canonical: path },
-    robots: publishedOrigin ? { index: true, follow: true } : { index: false, follow: false },
+    robots: publishedOrigin && !(/^\/services\/ai-automation(?:\/|$)/.test(path) || path === "/services/development/ai-product-development" || (/^\/services\/marketing-seo(?:\/|$)/.test(path) && path !== "/services/marketing-seo/technical-seo")) ? { index: true, follow: true } : { index: false, follow: Boolean(publishedOrigin) },
     openGraph: {
-      type: "website",
+      type: path.startsWith("/guides/") || path.startsWith("/insights/") ? "article" : "website",
       url: absoluteUrl(path),
       siteName: brand,
       title: displayTitle,
       description,
-      locale: "en_US",
-      ...(site["brand.ogImageUrl"] ? { images: [site["brand.ogImageUrl"]] } : {}),
+      locale,
+      images: [{url: shareImage, alt: "HavocX Agency — Built to work. Engineered to last.", ...(shareImage === brandAssets.socialShare ? {width:1200,height:630} : {})}],
     },
-    twitter: { card: site["brand.ogImageUrl"] ? "summary_large_image" : "summary", title: displayTitle, description },
+    twitter: { card: "summary_large_image", title: displayTitle, description, images: [shareImage] },
   };
 }
 
@@ -54,7 +57,7 @@ export function serviceStructuredData(path: string, name: string, description: s
         name,
         description,
         url: absoluteUrl(path),
-        provider: { "@type": "Organization", name: companyName, url: siteOrigin },
+        provider: { "@type": "Organization", "@id": absoluteUrl("/#organization"), name: companyName, url: siteOrigin },
       },
       {
         "@type": "BreadcrumbList",

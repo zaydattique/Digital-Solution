@@ -21,7 +21,7 @@ export function AgencyFooter(){
     </div>
     {serviceMenuGroups.map(group=><div className="hx-footer-links" key={group.id}><h3><a href={`/services/${group.id}`}>{group.title}</a></h3>{group.services.map(service=><a href={getServiceItemHref(service,group.id)} key={service}>{service}</a>)}</div>)}
   </div>
-  <nav className="hx-footer-site-links" aria-label="Explore HavocX"><a href="/about">About</a><a href="/services">Services</a><a href="/portfolio">Portfolio</a><a href="/process">Process</a><a href="/technologies">Technologies</a><a href="/industries">Industries</a><a href="/book-a-demo">Contact</a></nav>
+  <nav className="hx-footer-site-links" aria-label="Explore HavocX"><a href="/about">About</a><a href="/services">Services</a><a href="/portfolio">Portfolio</a><a href="/process">Process</a><a href="/technologies">Technologies</a><a href="/industries">Industries</a><a href="/insights">Insights</a><a href="/guides">Guides</a><a href="/reviews">Working approach</a><a href="/services/marketing-seo/technical-seo">Technical SEO</a><a href="/book-a-demo">Contact</a></nav>
   <div className="hx-footer-bottom"><span>© {new Date().getFullYear()} {name}. All rights reserved.</span><div><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Back to top ↑</button></div></div>
  </div></footer>
 }

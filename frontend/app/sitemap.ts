@@ -1,14 +1,22 @@
 import type { MetadataRoute } from "next";
+import { getSiteSettings } from "@/src/lib/site";
+import { getProjects } from "@/src/features/projects/data";
+import { guides } from "@/src/features/guides/data";
+import { articles } from "@/src/features/insights/data";
 import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
-import { serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
+import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!publishedOrigin) return [];
   const paths = [
     "/",
     "/book-a-demo",
-    "/about", "/services", "/portfolio", "/process", "/technologies", "/industries",
+    "/about", "/services", "/portfolio", "/process", "/technologies", "/industries", "/insights",
+    ...getProjects(await getSiteSettings()).map(project=>`/portfolio/${project.slug}`),
+    "/guides", ...guides.map(guide=>`/guides/${guide.slug}`),
+    ...articles.map(article=>`/insights/${article.slug}`),
     "/reviews",
+    "/services/marketing-seo/technical-seo",
     "/privacy-policy",
     "/terms-of-service",
     ...serviceMenuGroups.flatMap((group) => [
