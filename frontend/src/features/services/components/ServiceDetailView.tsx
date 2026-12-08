@@ -1,5 +1,5 @@
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
-import { guides } from "@/src/features/guides/data";
+import { getPublishedGuides } from "@/src/features/guides/published";
 import { ArrowRight, ArrowUpRight, HelpCircle } from "lucide-react";
 import type { ServiceDetail } from "@/src/features/services/types";
 import { ServicePageHeader } from "./ServicePageHeader";
@@ -8,7 +8,7 @@ import { getSiteSettings } from "@/src/lib/site";
 import { getServiceItemHref, serviceMenuGroups, engineeringMenuGroups } from "@/src/features/services/data/services";
 
 export async function ServiceDetailView({detail,heroImage: _heroImage}: {detail:ServiceDetail;heroImage?:string}) {
- const site=await getSiteSettings();
+ const [site,guides]=await Promise.all([getSiteSettings(),getPublishedGuides()]);
  const key=`service.${detail.slug}`;
  const publishedTitle=site[`${key}.title`]||detail.title;
  const publishedHero=site[`${key}.heroSubtitle`]||detail.heroSubtitle||detail.headline;

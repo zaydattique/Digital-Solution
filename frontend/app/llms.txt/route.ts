@@ -1,4 +1,4 @@
-import { guides } from "@/src/features/guides/data";
+import { getPublishedGuides } from "@/src/features/guides/published";
 import { getProjects } from "@/src/features/projects/data";
 import { articles } from "@/src/features/insights/data";
 import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
@@ -6,7 +6,7 @@ import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
 import { getSiteSettings } from "@/src/lib/site";
 
 export async function GET() {
-  const site = await getSiteSettings();
+  const [site,guides]=await Promise.all([getSiteSettings(),getPublishedGuides()]);
   const brand = site["brand.name"] || "HavocX Agency";
   const lines = [
     `# ${brand}`,
