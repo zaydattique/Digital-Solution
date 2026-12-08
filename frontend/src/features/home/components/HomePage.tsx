@@ -17,7 +17,7 @@ export default function HomePage() {
   const heroDescription = site["home.heroDescription"] || "Independent software development and digital engineering. Websites, applications and custom systems built around your business.";
   const heroImage = site["home.heroImageUrl"];
   const heroVideo = site["home.heroVideoUrl"];
-  const projects = [1,2,3].map((number,index) => ({number, approved: site[`project.${index+1}.approved`] === "true", name: site[`project.${index+1}.title`], image: site[`project.${index+1}.imageUrl`], href: site[`project.${index+1}.href`], discipline: site[`project.${index+1}.discipline`]})).filter(project => project.approved && project.name && project.image && project.href && project.discipline);
+  const projects = [1,2,3].map((number,index) => ({number, approved: site[`project.${index+1}.approved`] === "true", name: site[`project.${index+1}.title`], image: site[`project.${index+1}.imageUrl`], href: site[`project.${index+1}.href`], discipline: site[`project.${index+1}.discipline`]})).filter(project => project.approved && project.name && project.href && project.discipline);
   return <div className="hx-editorial" id="top">
     <ServicePageHeader />
     <main>
@@ -35,8 +35,8 @@ export default function HomePage() {
       </section>
       <section className="hx-work hx-container" id="work">
         <div className="hx-section-eyebrow"><span>(02 / SELECTED WORK)</span><span>Ideas made tangible</span></div>
-        <div className="hx-section-title"><h2>Work in <em>practice.</em></h2><p>{projects.length ? "Projects approved for publication." : "Discuss relevant project examples with our team."}</p></div>
-        {projects.length > 0 && <div className="hx-projects">{projects.map((project, index) => <a className={index === 0 ? "hx-project hx-project-featured" : "hx-project"} href={project.href} key={project.number} target="_blank" rel="noopener noreferrer"><div className="hx-project-image"><img src={project.image} alt={project.name + " project preview"} loading="lazy" width={900} height={900} decoding="async" /><span className="hx-project-open"><ArrowUpRight size={24}/></span></div><div className="hx-project-meta"><span>{project.number} / {project.discipline}</span><h3>{project.name}</h3><ArrowUpRight size={22}/></div></a>)}</div>}
+        <div className="hx-section-title"><h2>Work in <em>practice.</em></h2><p>{projects.length ? "Selected websites and digital experiences." : "Discuss relevant project examples with our team."}</p></div>
+        {projects.length > 0 && <div className="hx-projects">{projects.map((project, index) => <a className={index === 0 ? "hx-project hx-project-featured" : "hx-project"} href={project.href} key={project.number} target="_blank" rel="noopener noreferrer"><div className="hx-project-image">{project.image ? <img src={project.image} alt={project.name + " project preview"} loading="lazy" width={900} height={600} decoding="async" /> : <div className="hx-project-wordmark" aria-hidden="true">{project.name}</div>}<span className="hx-project-open"><ArrowUpRight size={24}/></span></div><div className="hx-project-meta"><span>{project.number} / {project.discipline}</span><h3>{project.name}</h3><ArrowUpRight size={22}/></div></a>)}</div>}
         {!projects.length && <a className="hx-text-link" href="/book-a-demo">Discuss your project <ArrowUpRight size={19}/></a>}
         {(heroImage || heroVideo) && <div className="hx-approved-media">{heroVideo ? <video controls preload="none" playsInline poster={heroImage || undefined} src={heroVideo}/> : <img src={heroImage} alt="" loading="lazy"/>}</div>}
       </section>

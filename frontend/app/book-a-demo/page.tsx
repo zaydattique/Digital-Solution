@@ -14,5 +14,7 @@ export default async function BookADemoRoute({ searchParams }: ContactRouteProps
   const params = await searchParams;
   const group = serviceMenuGroups.find((item) => item.id === params.service);
   const focus = group?.services.find((item) => item === params.focus) ?? "";
-  return <BookDemoPage initialService={group?.title ?? ""} initialSubService={focus} />;
+  const recipient = process.env.FORMSUBMIT_RECIPIENT?.trim() || "";
+  const formSubmitRecipient = /^(?:[a-f0-9]{32}|[^\s@/]+@[^\s@/]+\.[^\s@/]+)$/i.test(recipient) ? recipient : "";
+  return <BookDemoPage formSubmitRecipient={formSubmitRecipient} initialService={group?.title ?? ""} initialSubService={focus} />;
 }

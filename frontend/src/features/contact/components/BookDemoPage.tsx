@@ -16,6 +16,8 @@ type BookingForm = {
   service: string;
   subService: string;
   customService: string;
+  budget: string;
+  timeline: string;
   message: string;
 };
 
@@ -44,13 +46,16 @@ const initialForm: BookingForm = {
   service: "",
   subService: "",
   customService: "",
+  budget: "",
+  timeline: "",
   message: "",
 };
 
 export default function BookDemoPage({
   initialService = "",
   initialSubService = "",
-}: { initialService?: string; initialSubService?: string }) {
+  formSubmitRecipient = "",
+}: { initialService?: string; initialSubService?: string; formSubmitRecipient?: string }) {
   const [form, setForm] = useState<BookingForm>(() => ({
     ...initialForm,
     service: initialService,
@@ -100,7 +105,7 @@ export default function BookDemoPage({
     }
 
     const cleanPhone = form.phone.trim();
-    if (!/^\d{7,14}$/.test(cleanPhone)) {
+    if (cleanPhone && !/^\d{7,14}$/.test(cleanPhone)) {
       setError("Please enter a valid phone number (7 to 14 digits).");
       return;
     }
@@ -129,8 +134,8 @@ export default function BookDemoPage({
       setError("Please share a few project details.");
       return;
     }
-    if (cleanMessage.length > 2000) {
-      setError("Project details must be 2000 characters or fewer.");
+    if (cleanMessage.length > 1750) {
+      setError("Project details must be 1750 characters or fewer.");
       return;
     }
 
@@ -141,12 +146,12 @@ export default function BookDemoPage({
       await submitContactRequest({
         name: cleanName,
         email: cleanEmail,
-        phone: `${countryCode} ${cleanPhone}`,
+        phone: cleanPhone ? `${countryCode} ${cleanPhone}` : "",
         company: cleanCompany,
         service: form.service,
         subService: form.customService.trim() || form.subService,
-        message: cleanMessage,
-      });
+        message: [cleanMessage, `Estimated budget: ${form.budget || "Not specified"}`, `Preferred timeline: ${form.timeline || "Not specified"}`].join("\n\n"),
+      }, formSubmitRecipient);
 
       setSubmitted(true);
       setForm(initialForm);
@@ -195,7 +200,7 @@ export default function BookDemoPage({
                 <input name="email" type="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" placeholder="you@company.com" maxLength={100} required />
               </label>
               <label>
-                <span className="ds-booking-label">Phone number <em aria-hidden="true">*</em></span>
+                <span className="ds-booking-label">Phone number (optional)</span>
                 <div className="ds-phone-input-group">
                   <select
                     className="ds-phone-country-select"
@@ -219,7 +224,6 @@ export default function BookDemoPage({
                     autoComplete="tel"
                     placeholder="7-14 digits"
                     maxLength={14}
-                    required
                   />
                 </div>
               </label>
@@ -259,18 +263,22 @@ export default function BookDemoPage({
               </label>
             )}
 
+            <div className="ds-booking-field-grid">
+              <label><span className="ds-booking-label">Estimated budget (optional)</span><select name="budget" value={form.budget} onChange={event=>updateField("budget",event.target.value)}><option value="">Select budget</option><option>Under $1,000</option><option>$1,000–$5,000</option><option>$5,000–$15,000</option><option>$15,000+</option><option>Need guidance</option></select></label>
+              <label><span className="ds-booking-label">Preferred timeline (optional)</span><select name="timeline" value={form.timeline} onChange={event=>updateField("timeline",event.target.value)}><option value="">Select timeline</option><option>Within one month</option><option>1–3 months</option><option>3–6 months</option><option>Flexible</option></select></label>
+            </div>
             <label>
               <span className="ds-booking-label">Project details <em aria-hidden="true">*</em></span>
-              <textarea name="message" value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={6} placeholder="What would you like to improve, launch, or automate?" maxLength={2000} required />
+              <textarea name="message" value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={6} placeholder="What would you like to improve, launch, or automate?" maxLength={1750} required />
             </label>
 
             {error && <p className="ds-booking-form-message ds-booking-form-message--error" role="alert">{error}</p>}
-            {submitted && <p className="ds-booking-form-message ds-booking-form-message--success" role="status">✓ Request received! We will review your details and get back to you shortly.</p>}
+            {submitted && <p className="ds-booking-form-message ds-booking-form-message--success" role="status">Request received! We will review your details and get back to you shortly.</p>}
 
             <button type="submit" className="ds-booking-submit" disabled={loading}>
               {loading ? "Sending…" : <>Send request <span aria-hidden="true">↗</span></>}
             </button>
-            <p className="ds-booking-privacy">Your details are used only to respond to this request.</p>
+            <p className="ds-booking-privacy">Your details are used to respond to this request. {formSubmitRecipient && <>Submissions are processed by FormSubmit. </>}<a href="/privacy-policy">Privacy policy</a>.</p>
           </form>
         </section>
       </main>

@@ -41,7 +41,7 @@ export default async function Admin() {
       </form>
     </section>
     {Object.entries(groups).map(([group, keys]) => <section key={group} id={group.toLowerCase().replaceAll(" ","-")} aria-label={group} style={{ marginTop: 40 }}>
-      <h2>{group}</h2>{group === "Featured projects" && <p>Set approval to true only after confirming HavocX ownership, client permission and screenshot accuracy. All four project fields must be present.</p>}
+      <h2>{group}</h2>{group === "Featured projects" && <p>Existing projects are published by default. Set approval to false to hide a project. Use genuine project artwork or leave the image field empty.</p>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
         {keys.map(key => <form action={saveSetting} key={key} style={{ padding: 18, border: "1px solid #92968D", borderRadius: 12, display: "grid", gap: 12 }}>
           <label htmlFor={key}>{key}</label>
