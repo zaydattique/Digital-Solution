@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, integer } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, integer, jsonb } from "drizzle-orm/pg-core";
 
 export const demoRequests = pgTable("demo_requests", {
   id: serial("id").primaryKey(),
@@ -45,3 +45,5 @@ export const enquiryManagement = pgTable("enquiry_management",{
   notes: text("notes").notNull().default(""),
   updatedAt: timestamp("updated_at",{withTimezone:true}).defaultNow().notNull(),
 });
+
+export const guideContent=pgTable("guide_content",{slug:text("slug").primaryKey(),draft:jsonb("draft").notNull(),published:jsonb("published"),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()});
