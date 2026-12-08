@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, integer, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, integer, jsonb, boolean } from "drizzle-orm/pg-core";
 
 export const demoRequests = pgTable("demo_requests", {
   id: serial("id").primaryKey(),
@@ -21,8 +21,11 @@ export const siteSettings = pgTable("site_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const adminAccounts=pgTable("admin_accounts",{email:text("email").primaryKey(),passwordHash:text("password_hash").notNull(),role:text("role").notNull(),disabled:boolean("disabled").notNull().default(false),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()});
+
 export const adminSessions = pgTable("admin_sessions", {
   tokenHash: text("token_hash").primaryKey(),
+  accountEmail:text("account_email").references(()=>adminAccounts.email,{onDelete:"cascade"}),
   expiresAt: timestamp("expires_at", {withTimezone:true}).notNull(),
   createdAt: timestamp("created_at", {withTimezone:true}).defaultNow().notNull(),
 });

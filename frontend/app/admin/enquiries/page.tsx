@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
 import { backendAddress } from "@/src/lib/site";
-import { isAdminAuthenticated, logOut, saveEnquiry } from "../actions";
+import { requireAdminRole, logOut, saveEnquiry } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Enquiries | HavocX Admin", robots: { index: false, follow: false } };

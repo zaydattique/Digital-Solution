@@ -1,5 +1,4 @@
-import {redirect} from "next/navigation";
-import {isAdminAuthenticated,logOut} from "../actions";
+import {requireAdminRole,logOut} from "../actions";
 import {backendAddress} from "@/src/lib/site";
 export const metadata={title:"Audit log",robots:{index:false,follow:false}};
 type Entry={id:number;action:string;target:string;createdAt:string};
