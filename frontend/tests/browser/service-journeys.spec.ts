@@ -216,8 +216,8 @@ test("contact form accepts valid data and confirms success after the API respond
   await page.locator('input[name="email"]').fill("client@example.com");
   await page.locator('input[name="phone"]').fill("3001234567");
   await page.locator('input[name="company"]').fill("Client Studio");
-  await page.locator('select[name="service"]').selectOption("Marketing & SEO");
-  await page.locator('select[name="subService"]').selectOption("Technical SEO");
+  await page.locator('select[name="service"]').selectOption("Web & Development");
+  await page.locator('select[name="subService"]').selectOption("Custom Website Development");
   await page.locator('textarea[name="message"]').fill("Please review our website redesign proposal.");
   await page.getByRole("button", { name: /Send request/i }).click();
   await expect(page.getByRole("status")).toContainText("Request received");

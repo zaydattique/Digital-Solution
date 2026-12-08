@@ -258,7 +258,7 @@ export default function BookDemoPage({
                 <span className="ds-booking-label">Focus area <em aria-hidden="true">*</em></span>
                 <select name="subService" value={form.subService} onChange={(event) => updateField("subService", event.target.value)} disabled={!form.service} required>
                   <option value="">{form.service ? "Select a focus area" : "Select a service first"}</option>
-                  {(serviceOptions[form.service] ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
+                  {(serviceOptions[form.service] ?? []).filter(option=>option!=="AI Product Development" || initialSubService===option).map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
               </label>
             )}
