@@ -46,7 +46,8 @@ export function createSiteRouter() {
       if (/^project[.][123][.]approved$/.test(key) && !["", "true", "false"].includes(value)) {
         res.status(400).json({ success: false, error: { code: "INVALID_APPROVAL", message: "Use true or false for project approval" } }); return;
       }
-      if (key.endsWith("Url") || key.endsWith(".href") || key.startsWith("social.")) {
+      const builtInBrandAsset = (key === "brand.logoUrl" && /^\/assets\/brand\/web\/logo-horizontal-(dark|light)\.png$/.test(value)) || (key === "brand.faviconUrl" && value === "/assets/brand/favicon/favicon.ico") || (key === "brand.ogImageUrl" && value === "/assets/brand/web/social-share-1200x630.jpg");
+      if (!builtInBrandAsset && (key.endsWith("Url") || key.endsWith(".href") || key.startsWith("social."))) {
         if (value && (!/^https:\/\//.test(value) || (() => { try { return new URL(value).username !== "" || new URL(value).password !== ""; } catch { return true; } })())) {
           res.status(400).json({ success: false, error: { code: "INVALID_URL", message: "Please use an absolute HTTPS URL" } }); return;
         }

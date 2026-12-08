@@ -255,3 +255,17 @@ test("contact aliases route to the existing enquiry form",async({page})=>{
     await expect(page.locator('select[name="timeline"]')).toBeVisible();
   }
 });
+
+
+test("approved brand artwork loads and share cards are declared", async ({page}) => {
+  await page.goto("/");
+  const logo=page.locator(".hx-nav .hx-brand img").first();
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute("src",/\/assets\/brand\/web\/logo-horizontal-dark\.png$/);
+  await expect.poll(()=>logo.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content",/\/assets\/brand\/web\/social-share-1200x630\.jpg$/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content","summary_large_image");
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content",/\/assets\/brand\/web\/social-share-1200x630\.jpg$/);
+  const icon=await page.request.get("/favicon.ico");
+  expect(icon.ok()).toBe(true);
+});

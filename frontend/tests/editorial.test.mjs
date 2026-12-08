@@ -53,3 +53,18 @@ test("FormSubmit remains configurable and rejected responses never count as succ
   assert.match(client,/result\.success !== "true"/);
   assert.match(client,/fetch\("\/api\/v1\/contact"/);
 });
+
+
+test("approved logo, favicon and social artwork are present and connected to metadata", async () => {
+  const [assets, layout, seo, brand, admin] = await Promise.all([read("src/components/brand/assets.ts"),read("app/layout.tsx"),read("src/lib/seo.ts"),read("src/components/brand/Brand.tsx"),read("app/admin/page.tsx")]);
+  for (const file of ["logo/HavocX_Monogram_Square.png","logo/HavocX_Logo_Horizontal.png","web/logo-horizontal-dark.png","web/logo-horizontal-light.png","web/social-share-1200x630.jpg","favicon/favicon.ico","favicon/apple-touch-icon.png","covers/X_Header_1500x500.png","covers/Facebook_Cover_1702x630.png","covers/LinkedIn_Company_Cover_1512x256.png","covers/Instagram_Pinned_Post_1080x1350.png","covers/WhatsApp_Business_Cover_1211x681.png"]) {
+    const bytes=await readFile(path.join(root,"public/assets/brand",file));
+    assert.ok(bytes.length>0,file);
+    assert.ok(assets.includes(file),file);
+  }
+  assert.match(brand,/brandAssets\.logoDark/);
+  assert.match(layout,/brandIcons/);
+  assert.match(layout,/summary_large_image/);
+  assert.match(seo,/images: \[shareImage\]/);
+  assert.match(admin,/brandPackFiles\.map/);
+});
