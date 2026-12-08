@@ -398,3 +398,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #FF5200;outline-offset:3p
 .hx-guide-filters .hx-primary-action{justify-self:start;border:0;cursor:pointer}.hx-guide-filters .hx-primary-action:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 .hx-guide-filters{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}.hx-guide-filters .hx-primary-action{grid-column:1/-1}@media(max-width:700px){.hx-guide-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.hx-guide-filters label:first-child{grid-column:1/-1}}
+
+/* Prioritise the visible mobile viewport; reserve media space and avoid offscreen effects. */
+.hx-project-image picture{display:block;width:100%;height:100%}.hx-project-image img{filter:none}.hx-assistant-wave{animation-delay:2s}.hx-assistant-launch .hx-assistant-wave{will-change:auto}@media(max-width:700px){.hx-editorial .hx-work,.hx-editorial .hx-services,.hx-editorial .hx-process,.hx-editorial .hx-cta,.hx-footer{content-visibility:auto;contain-intrinsic-size:auto 650px}.hx-project-image img{transition:none}.hx-project:hover img{transform:none}.ds-booking-intro .hx-engineering-art{max-width:220px}.ds-booking-intro .hx-engineering-art svg{max-height:100px}.hx-assistant-launch{box-shadow:0 4px 12px #0006}}

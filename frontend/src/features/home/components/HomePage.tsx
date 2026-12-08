@@ -39,7 +39,7 @@ export default function HomePage({site}:{site:Record<string,string>}) {
         <div className="hx-section-title"><h2>Work in <em>practice.</em></h2><p>{projects.length ? "Selected websites and digital experiences." : "Discuss relevant project examples with our team."}</p></div>
         {projects.length > 0 && <ProjectGallery projects={projects}/>}
         {!projects.length && <a className="hx-text-link" href="/book-a-demo">Discuss your project <ArrowUpRight size={19}/></a>}
-        {(heroImage || heroVideo) && <div className="hx-approved-media">{heroVideo ? <video controls preload="none" playsInline poster={heroImage || undefined} src={heroVideo}/> : <img src={heroImage} alt="" loading="lazy"/>}</div>}
+        {(heroImage || heroVideo) && <div className="hx-approved-media">{heroVideo ? <video controls preload="none" playsInline poster={heroImage || undefined} src={heroVideo}/> : <img src={heroImage} alt="" loading="lazy" decoding="async" fetchPriority="low" width={960} height={540}/>}</div>}
       </section>
       <section className="hx-services" id="expertise"><div className="hx-container">
         <div className="hx-section-eyebrow"><span>(03 / EXPERTISE)</span><span>Connected capabilities</span></div>

@@ -9,5 +9,5 @@ export function DeferredEnquiryAssistant({recipient}:{recipient:string}){
  const path=usePathname();const [started,setStarted]=useState(false);
  if(path.startsWith("/admin")||path.startsWith("/checkout")||path.startsWith("/book-a-demo")||path.startsWith("/services/software-tools"))return null;
  if(started)return <Assistant recipient={recipient} initialOpen/>;
- return <aside className="hx-assistant" aria-label="Project enquiry assistant"><button className="hx-assistant-launch" aria-label="Let’s talk" aria-expanded={false} type="button" onClick={()=>setStarted(true)}><img src={brandAssets.monogram} alt="" width={32} height={32}/><Hand className="hx-assistant-wave" size={18} aria-hidden="true"/>Let&apos;s talk</button></aside>;
+ return <aside className="hx-assistant" aria-label="Project enquiry assistant"><button className="hx-assistant-launch" aria-label="Let’s talk" aria-expanded={false} type="button" onClick={()=>setStarted(true)}><img src={brandAssets.appleTouchIcon} alt="" width={32} height={32}/><Hand className="hx-assistant-wave" size={18} aria-hidden="true"/>Let&apos;s talk</button></aside>;
 }

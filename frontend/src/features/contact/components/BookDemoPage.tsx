@@ -166,11 +166,11 @@ export default function BookDemoPage({
           <p>
             Tell us about the website, application or software system you need. We will review the details and discuss the next practical step.
           </p>
-          <div className="ds-booking-contact-note">
+          {(contactEmail || contactPhones.length > 0) && <div className="ds-booking-contact-note">
             <span>Prefer a direct conversation?</span>
             {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
             {contactPhones.map(phone => <a key={phone} href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>)}
-          </div>
+          </div>}
           <EngineeringArt kind="document"/>
         </section>
 
