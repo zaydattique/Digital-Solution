@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { loadEnv } from "../src/config/env.js";
 import { closeDatabase, getDatabase } from "../src/db/client.js";
-import { demoRequests, siteSettings } from "../src/db/schema.js";
+import { demoRequests, siteSettings, adminSessions, enquiryManagement, guideContent } from "../src/db/schema.js";
 import { contactRepository } from "../src/repositories/contact.repository.js";
 import { DefaultContactService } from "../src/services/contact.service.js";
 import { validContactRequest } from "./fixtures.js";
@@ -88,4 +88,38 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
     }
   });
 
+  it("creates and revokes admin sessions and saves enquiry management data",async()=>{
+    const old=process.env.INTERNAL_CMS_TOKEN,token="integration-cms-token-12345678901234567890";
+    process.env.INTERNAL_CMS_TOKEN=token;
+    const db=getDatabase(),hash="c".repeat(64);
+    const [record]=await db.insert(demoRequests).values(validContactRequest).returning();
+    try {
+      const app=createApp({env:loadEnv(),contactService:{submit:vi.fn(async()=>{throw new Error("Not used")})}});
+      await request(app).post("/api/v1/admin/sessions/create").set("X-Admin-Key",token).send({tokenHash:hash}).expect(201);
+      await request(app).post("/api/v1/admin/sessions/check").set("X-Admin-Key",token).send({tokenHash:hash}).expect(200);
+      await request(app).post("/api/v1/admin/sessions/revoke").set("X-Admin-Key",token).send({tokenHash:hash}).expect(200);
+      await request(app).post("/api/v1/admin/sessions/check").set("X-Admin-Key",token).send({tokenHash:hash}).expect(401);
+      await request(app).put("/api/v1/enquiries/"+record.id).set("X-Admin-Key",token).send({status:"qualified",notes:"Integration test"}).expect(200);
+      const [saved]=await db.select().from(enquiryManagement).where(eq(enquiryManagement.enquiryId,record.id));
+      expect(saved.status).toBe("qualified");
+    }finally{await db.delete(adminSessions).where(eq(adminSessions.tokenHash,hash));await db.delete(demoRequests).where(eq(demoRequests.id,record.id));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
+  });
+  it("keeps guide drafts private until explicitly published",async()=>{
+    const old=process.env.INTERNAL_CMS_TOKEN,token="integration-cms-token-12345678901234567890";
+    process.env.INTERNAL_CMS_TOKEN=token;
+    const slug="integration-guide-test";
+    const guide={slug,title:"Integration guide for custom business software",description:"A practical development brief for custom business applications.",market:"UK",area:"London",industry:"Business operations",service:"Custom Software Development",focus:"custom-software-development",sections:[1,2,3].map(i=>({heading:"Section "+i,body:"A practical example of a business requirement for a custom development project."})),sources:[{label:"W3C standards",url:"https://www.w3.org/TR/WCAG22/"}]};
+    try{const app=createApp({env:loadEnv(),contactService:{submit:vi.fn(async()=>{throw new Error("Not used")})}});
+    await request(app).get("/api/v1/guides/admin").expect(401);
+    await request(app).put("/api/v1/guides/"+slug).set("X-Admin-Key",token).send({intent:"draft",guide}).expect(200);
+    const initial=await request(app).get("/api/v1/guides").expect(200);
+    expect(initial.body.data.some((g:{slug:string})=>g.slug===slug)).toBe(false);
+    await request(app).put("/api/v1/guides/"+slug).set("X-Admin-Key",token).send({intent:"publish"}).expect(200);
+    const published=await request(app).get("/api/v1/guides").expect(200);
+    expect(published.body.data.some((g:{slug:string})=>g.slug===slug)).toBe(true);
+    await request(app).put("/api/v1/guides/"+slug).set("X-Admin-Key",token).send({intent:"draft",guide:{...guide,title:"Updated draft title for this guide"}}).expect(200);
+    const unchanged=await request(app).get("/api/v1/guides").expect(200);
+    expect(unchanged.body.data.find((g:{slug:string})=>g.slug===slug).title).toBe(guide.title);
+    }finally{await getDatabase().delete(guideContent).where(eq(guideContent.slug,slug));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
+  });
 });

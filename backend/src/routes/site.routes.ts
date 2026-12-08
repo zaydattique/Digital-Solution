@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Router } from "express";
 import { getDatabase } from "../db/client.js";
-import { siteSettings } from "../db/schema.js";
+import { eq } from "drizzle-orm";
+import { cmsAudit, siteSettings } from "../db/schema.js";
 
 export const SITE_KEYS = [
   "brand.name", "brand.tagline", "brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl",
@@ -58,7 +59,12 @@ export function createSiteRouter() {
       if (key === "contact.email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         res.status(400).json({ success: false, error: { code: "INVALID_EMAIL", message: "Please enter a valid email" } }); return;
       }
-      await getDatabase().insert(siteSettings).values({ key, value }).onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedAt: new Date() } });
+      await getDatabase().transaction(async tx=>{
+        const [prior]=await tx.select().from(siteSettings).where(eq(siteSettings.key,key));
+        await tx.insert(siteSettings).values({ key, value }).onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedAt: new Date() } });
+        const privateField=key==="contact.formSubmitRecipient"||key==="checkout.whatsappNumber";
+        await tx.insert(cmsAudit).values({action:"setting.update",target:key,previous:privateField?null:prior?.value??null,next:privateField?null:value});
+      });
       res.set("Cache-Control", "no-store");
       res.status(200).json({ success: true, data: { key, value } });
     } catch (error) { next(error); }

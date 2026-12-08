@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
 import { getSiteSettings } from "@/src/lib/site";
 import { getProjects } from "@/src/features/projects/data";
-import { guides } from "@/src/features/guides/data";
+import { getPublishedGuides } from "@/src/features/guides/published";
 import { articles } from "@/src/features/insights/data";
 import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
 import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!publishedOrigin) return [];
+  const guides=await getPublishedGuides();
   const paths = [
     "/",
     "/book-a-demo",

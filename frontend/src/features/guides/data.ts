@@ -1,5 +1,5 @@
 export type Guide={slug:string;title:string;description:string;market:"UK"|"US";area:string;industry:string;service:string;focus:string;sections:{heading:string;body:string}[];sources:{label:string;url:string}[]};
-export const guides:Guide[]=[
+const baseGuides:Guide[]=[
 {slug:"london-trades-website-quote-system",title:"Website quote systems for London trades businesses",description:"Plan a website enquiry and quotation workflow for London plumbers, electricians and property maintenance teams, including postcode coverage and mobile forms.",market:"UK",area:"London",industry:"Trades & property services",service:"Custom Website Development",focus:"custom-website-development",sections:[
 {heading:"Define where your team can actually work",body:"A London trades website should help potential customers determine whether a job fits your coverage before they complete an enquiry. Use an editable postcode coverage checker so the team can accept work in the areas it serves. Ask whether the property is residential or commercial, then allow the visitor to describe the work. For central London jobs, capture vehicle access, parking and travel requirements in the quote. Link to Transport for London’s road-charging information rather than hard-coding fees. Show an enquiry reference immediately and confirm the visit only once a staff member has approved the requested slot."},
 {heading:"Build the enquiry around the job",body:"Design the first version around a short mobile form: type of work, postcode, a brief description, name and contact details. Use conditional fields only where they help the estimator. A boiler repair might need different information from a full refurbishment, for example. Offer a call option for urgent work if the business actually provides urgent assistance. GOV.UK's form design guidance is a useful reference for asking questions in manageable steps and making each field purposeful. Let customers review their entries before sending, preserve values after validation errors and avoid collecting identity documents or unrelated personal information. Keep telephone numbers and addresses out of public analytics logs."},
@@ -547,3 +547,79 @@ export const guides:Guide[]=[
   ]
 }
 ];
+
+const projectBriefs:Record<string,[string,string]>={
+  "london-trades-website-quote-system": [
+    "Website quote system: scope of work",
+    "A first release can include a responsive service website, postcode coverage checker, conditional quote form and an enquiry inbox with status updates. Prepare a sample postcode list, job categories and quote routing rules. Test a London postcode inside and outside coverage, an incomplete request and a notification failure."
+  ],
+  "manchester-independent-retail-ecommerce-checkout": [
+    "E-commerce development brief for click-and-collect",
+    "Specify product variants, stock synchronisation, delivery postcode rules and collection instructions. A first release should support one complete delivery order and one collection order from basket through fulfilment. Include a handover for catalogue editing, inventory adjustments and refund handling."
+  ],
+  "new-york-city-restaurant-online-ordering-development": [
+    "Direct restaurant ordering system scope",
+    "Start with one location, a maintained menu, modifier pricing, pickup slots and an order dashboard. Add delivery only when coverage and fees are defined. Acceptance should include an unavailable menu item, a kitchen rejection and a reconciled payment. Identify the POS provider and authorised integration access."
+  ],
+  "austin-texas-b2b-saas-mvp-development": [
+    "B2B SaaS MVP deliverables",
+    "A focused MVP should include the core workflow, organisation onboarding, role-based access and a deployment-ready data model. A trial with a representative business should exercise account invitations, completion of the workflow, exporting records and support escalation. Agree a pilot success measure before adding billing or advanced reporting."
+  ],
+  "uk-commercial-cleaning-client-audit-portal": [
+    "Commercial cleaning audit portal deliverables",
+    "Build a site register, inspection templates, evidence uploads, corrective-action queue and client-specific reports. Include client sign-off and a supervisor view where contracts require them. Accept the release only after two separate customer accounts can view their own reports without accessing each other's records."
+  ],
+  "birmingham-offline-property-inspection-app-development": [
+    "Offline mobile inspection app scope",
+    "The minimum useful inspection app includes an assigned-job cache, locally saved checklists, queued photo uploads and clear sync status. Add a supervisor conflict-review screen for overlapping edits. Test the selected phone models without connectivity and demonstrate one completed inspection after reconnection."
+  ],
+  "bristol-multi-location-cms-publishing-approvals": [
+    "Multi-location website CMS deliverables",
+    "Start with a branch directory, centrally managed service content, branch-specific permissions and an approval queue. Include a version history and a protected preview of changes. Demonstrate a branch opening-hours edit that updates only its assigned page, then publish a global content change across all applicable locations."
+  ],
+  "leeds-headless-cms-migration-redirect-checklist": [
+    "Headless CMS migration deliverables",
+    "Require a URL inventory, content migration map, redirect implementation, validated canonical metadata and a tested enquiry journey. Deliver a production crawl and a post-launch monitoring checklist. Keep the previous deployment available for rollback until the new routing and data have been checked."
+  ],
+  "chicago-wholesale-trade-pricing-erp-portal-development": [
+    "Wholesale ordering and ERP integration scope",
+    "The first release can include company accounts, account-specific price lists, case quantities, purchase order submission and ERP order reconciliation. Include a finance review screen for credit exceptions. Demonstrate two approved trade accounts receiving the correct prices and one retried order that produces a single ERP record."
+  ],
+  "dallas-hvac-equipment-service-history-portal": [
+    "HVAC asset history portal deliverables",
+    "Create a customer and site hierarchy, equipment register, approved maintenance reports and a property-manager search interface. Link reports to stable equipment identifiers and retain the history of replaced units. Test a site-limited user, a retired asset and a repeat report upload."
+  ],
+  "houston-purchase-order-approval-quickbooks-integration": [
+    "Purchase approval integration scope",
+    "Deliver a requisition form, approval matrix, purchase order record, authorised QuickBooks connection and a reconciliation queue. Include explicit mapping for vendors and accounting fields. Demonstrate an approval exception, a retried synchronisation and a financial record corrected through the authorised accounting workflow."
+  ],
+  "new-jersey-warehouse-barcode-stock-reconciliation-software": [
+    "Warehouse cycle counting software deliverables",
+    "Provide a bin and item lookup, barcode count session, discrepancy review and approved inventory adjustment integration. Capture unit conversions and unknown labels as exceptions. Demonstrate an interrupted count, a duplicate scan and a supervisor-approved adjustment using representative stock records."
+  ],
+  "sheffield-digital-job-traveller-machining-software": [
+    "Machining job traveller software scope",
+    "Include job routing, work-centre queues, drawing revisions, operator sign-offs and nonconformity records. Connect the job identifier to the existing ERP when its integration supports it. Demonstrate a held batch, an approved rework operation and a completed traveller with its original inspection history intact."
+  ],
+  "bristol-dental-booking-widget-accessibility-development": [
+    "Dental appointment integration deliverables",
+    "Specify an accessible appointment entry point, integration with the practice's authorised scheduler, labelled controls and clear error states. Include a test plan for keyboard use, narrow screens and failed provider responses. Separate general website enquiries from appointment or clinical records."
+  ],
+  "nottingham-shopify-b2b-quote-approval-workflow": [
+    "B2B quotation and draft order scope",
+    "Deliver company-linked quote requests, versioned proposals, expiry handling and controlled conversion to a Shopify draft order. Test negotiated prices for two companies, a revised quote and a retried conversion. Confirm the merchant's plan and authorised API capabilities before choosing the implementation."
+  ],
+  "atlanta-equipment-rental-maintenance-blackout-booking-system": [
+    "Rental booking engine deliverables",
+    "Build an equipment catalogue, date-based availability service, temporary reservation holds and maintenance blackout management. Test simultaneous reservations, an expired hold, an overdue return and release after inspection. Agree the allocation model and payment-confirmation workflow before enabling real reservations."
+  ],
+  "phoenix-subcontractor-document-expiration-portal-development": [
+    "Contractor document portal scope",
+    "Provide a subcontractor directory, project-specific document requirements, restricted uploads, expiry reminders and a reviewer dashboard. Record each approval against the exact document version. Test a renewal, a rejected submission, a restricted download and an unavailable notification provider."
+  ],
+  "denver-multi-brand-franchise-website-design-system": [
+    "Franchise design system deliverables",
+    "Deliver shared interface components, brand token sets, responsive location templates and documented editing rules. Test two real brand themes, a long branch name and a missing optional field. Include keyboard and contrast checks with the component examples so new locations inherit a consistent interface."
+  ]
+};
+export const guides:Guide[]=baseGuides.map(guide=>{const brief=projectBriefs[guide.slug];return brief?{...guide,sections:[...guide.sections,{heading:brief[0],body:brief[1]}]}:guide;});

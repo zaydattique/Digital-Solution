@@ -44,13 +44,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const siteSettings = await getSiteSettings();
+  const publicSettings=Object.fromEntries(Object.entries(siteSettings).filter(([key])=>!['contact.formSubmitRecipient','checkout.whatsappNumber'].includes(key)));
   return (
     <html lang="en" className="ds-motion-ready">
       <body
         className={`${primaryFont.variable} antialiased`}
         style={{ "--font-primary": "var(--font-manrope)" } as React.CSSProperties}
       >
-        <SiteProvider settings={siteSettings}>{children}<DeferredEnquiryAssistant recipient={resolveFormSubmitRecipient(siteSettings)}/></SiteProvider>
+        <SiteProvider settings={publicSettings}>{children}<DeferredEnquiryAssistant recipient={resolveFormSubmitRecipient(siteSettings)}/></SiteProvider>
       </body>
     </html>
   );

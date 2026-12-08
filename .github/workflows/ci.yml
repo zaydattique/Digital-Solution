@@ -16,6 +16,15 @@ permissions:
   contents: read
 
 jobs:
+  secret-safety:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject tracked environment and private key files
+        run: node scripts/check-secret-files.mjs
+
   backend:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

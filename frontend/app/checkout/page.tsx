@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getSiteSettings } from "@/src/lib/site";
 import { Suspense } from "react";
 import SoftwareCheckoutPage from "@/src/features/services/components/SoftwareCheckoutPage";
 import { softwareTools } from "@/src/features/services/data/softwareToolsData";
@@ -50,7 +51,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutProps) {
   }
   return (
     <Suspense fallback={<main aria-busy="true">Loading checkout...</main>}>
-      <SoftwareCheckoutPage order={order} />
+      <SoftwareCheckoutPage order={order} supportNumber={(await getSiteSettings())["checkout.whatsappNumber"] || ""} />
     </Suspense>
   );
 }
