@@ -33,7 +33,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
   const href = (n: number) => "/admin/enquiries?" + new URLSearchParams({ q, page: String(n),status }).toString();
   return <main className="hx-admin-shell">
     <aside className="hx-admin-sidebar"><a className="hx-admin-wordmark" href="/admin">HavocX / Admin</a><nav aria-label="Administration"><a href="/admin">Overview & content</a><a href="/admin/enquiries" aria-current="page">Enquiries</a></nav><form action={logOut}><button type="submit">Sign out</button></form></aside>
-    <div className="hx-admin-content"><h1>Website enquiries</h1><p>Manage stored project enquiries and internal follow-ups.</p>
+    <div className="hx-admin-content"><h1>Website enquiries</h1><p>Manage stored project enquiries and internal follow-ups.</p><a href="/admin/export/enquiries">Export enquiry records (CSV)</a>
       <form className="hx-admin-enquiry-form" action="/admin/enquiries" method="get"><label htmlFor="q">Search name, email, company or service</label><input id="q" name="q" defaultValue={q} maxLength={100}/><label>Status<select name="status" defaultValue={status}><option value="">All statuses</option>{statuses.map(s=><option key={s}>{s}</option>)}</select></label><button type="submit">Search</button></form>
       {params.saved==="1"&&<p role="status">Enquiry updated.</p>}{!inbox ? <p role="alert">The enquiry service is unavailable. Check the internal service configuration and try again.</p> : <>
         <p>{inbox.total} matching requests</p>

@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { loadEnv } from "../src/config/env.js";
 import { closeDatabase, getDatabase } from "../src/db/client.js";
-import { demoRequests, siteSettings, adminSessions, enquiryManagement, guideContent } from "../src/db/schema.js";
+import { demoRequests, siteSettings, adminSessions, enquiryManagement, guideContent, adminAccounts, cmsAudit } from "../src/db/schema.js";
 import { contactRepository } from "../src/repositories/contact.repository.js";
 import { DefaultContactService } from "../src/services/contact.service.js";
 import { validContactRequest } from "./fixtures.js";
@@ -122,4 +122,20 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
     expect(unchanged.body.data.find((g:{slug:string})=>g.slug===slug).title).toBe(guide.title);
     }finally{await getDatabase().delete(guideContent).where(eq(guideContent.slug,slug));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
   });
+ it("limits staff access and revokes sessions on account disable",async()=>{
+ const old=process.env.INTERNAL_CMS_TOKEN,token="integration-cms-token-12345678901234567890";process.env.INTERNAL_CMS_TOKEN=token;
+ const db=getDatabase(),email="cms-editor-test@example.com",ownerHash="d".repeat(64),editorHash="e".repeat(64),password="integration-password-only-2026";
+ try{const app=createApp({env:loadEnv(),contactService:{submit:vi.fn(async()=>{throw new Error("Not used")})}});
+ await request(app).post("/api/v1/admin/sessions/create").set("X-Admin-Key",token).send({tokenHash:ownerHash}).expect(201);
+ await request(app).post("/api/v1/admin/accounts").set("X-Admin-Key",token).set("X-Admin-Session",ownerHash).send({email,password,role:"editor"}).expect(201);
+ const [stored]=await db.select().from(adminAccounts).where(eq(adminAccounts.email,email));expect(stored.passwordHash).not.toBe(password);
+ await request(app).post("/api/v1/admin/accounts/login").set("X-Admin-Key",token).send({email,password,tokenHash:editorHash}).expect(201);
+ const identity=await request(app).post("/api/v1/admin/sessions/check").set("X-Admin-Key",token).send({tokenHash:editorHash}).expect(200);expect(identity.body.data.role).toBe("editor");
+ for(const path of ["accounts","media","revisions","overview","export/content","export/enquiries"])await request(app).get("/api/v1/admin/"+path).set("X-Admin-Key",token).set("X-Admin-Session",editorHash).expect(403);
+ const list=await request(app).get("/api/v1/admin/accounts").set("X-Admin-Key",token).set("X-Admin-Session",ownerHash).expect(200);expect(list.body.data[0]).not.toHaveProperty("passwordHash");
+ const backup=await request(app).get("/api/v1/admin/export/content").set("X-Admin-Key",token).set("X-Admin-Session",ownerHash).expect(200);expect(backup.body).not.toHaveProperty("accounts");expect(backup.body.settings.some((s:{key:string})=>s.key==="contact.formSubmitRecipient")).toBe(false);
+ await request(app).put("/api/v1/admin/accounts/"+encodeURIComponent(email)).set("X-Admin-Key",token).set("X-Admin-Session",ownerHash).send({intent:"access",disabled:true,role:"editor"}).expect(200);
+ await request(app).post("/api/v1/admin/sessions/check").set("X-Admin-Key",token).send({tokenHash:editorHash}).expect(401);
+ }finally{await db.delete(adminAccounts).where(eq(adminAccounts.email,email));await db.delete(adminSessions).where(eq(adminSessions.tokenHash,ownerHash));await db.delete(cmsAudit).where(eq(cmsAudit.target,email));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
+ });
 });

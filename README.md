@@ -61,13 +61,13 @@ Configure these in the **Vercel project environment**, with per-service secrets 
 
 ### CMS / admin
 
-Go to `/admin/login`. After login, `/admin` allows authorized content editors to update saved site values: agency name, tagline, logo, favicon, OG media, homepage hero copy/image/video, email, phone numbers, social links, legal revision display, and text/media slots of the existing service details. Public pages load the shared PostgreSQL-backed settings through the runtime service binding. Sensitive admin updates are restricted to an authenticated frontend server action and an independent backend API token.
+The owner signs in at `/admin/login` using the environment-protected recovery password. Staff use their individual email and password. Editors prepare guide drafts; sales staff manage enquiries; the owner publishes content, changes settings and manages access. Password changes and access updates revoke staff sessions. Apply additive database migrations before enabling the new administration routes.
 
-**Image and video handling:** The admin upload form validates accepted types and size limits. JPEG/PNG/WebP uploads are transformed through Sharp into compressed **WebP**. MP4/WebM uploads are forwarded to Cloudinary's eager **WebM** transcode. Only a confirmed WebM transformation URL is published. Remote object storage persists assets across serverless deploys. SVG is intentionally rejected. Video conversion and storage depend on Cloudinary account capabilities/credentials and are not represented as live-tested without them.
+**Image and video handling:** The admin upload form validates accepted types and enforces a 4 MB limit for the Vercel request path. JPEG/PNG/WebP uploads are transformed through Sharp into compressed **WebP**. MP4/WebM uploads are forwarded to Cloudinary's eager **WebM** transcode. Only a confirmed WebM transformation URL is published. Remote object storage persists assets across serverless deploys. SVG is intentionally rejected. Video conversion and storage depend on Cloudinary account capabilities/credentials and are not represented as live-tested without them.
 
-The uploaded logo board is inspiration only. **No logo files have been generated, extracted, or added to the repository.** Until a licensed and approved artwork file is uploaded through admin, the site shows an accessible text fallback.
+The original HavocX brand pack is included in the repository and available through the media library.
 
-**Scope caveat:** The admin foundation covers identity, contact, home hero, service heading/lede/summary and hero asset fields. The remaining legacy secondary page copy, full category catalogs, legal article bodies, decorative screenshots and any additional media placements have NOT all been converted to editable CMS data yet. A full editable-content inventory and publishing workflow are still needed before claiming *nothing is hardcoded*.
+**CMS scope:** Guide drafts, publishing, revision recovery, media catalogue, staff accounts and enquiry statuses are available in addition to website settings. Content export includes saved guide records, public settings and media URLs; it does not include passwords, tokens, private contact settings or binary media. Some secondary page content remains source-managed.
 
 ### Verification
 
@@ -80,7 +80,6 @@ GitHub Actions also runs real PostgreSQL migrations/persistence and browser test
 
 Public routes include homepage, four service hubs, 28 service detail routes, `/book-a-demo`, and legal pages. `/checkout` is deliberately unlisted and requires a signed link. The previous software-tools service is not publicly offered.
 
-For detailed phase history, see [PROJECT_PLAN_SITE_REDESIGN.md](PROJECT_PLAN_SITE_REDESIGN.md), [DESIGN_REDESIGN.md](DESIGN_REDESIGN.md) and [AGENTS.md](AGENTS.md).
 
 ### Service routing
 
@@ -90,3 +89,7 @@ Self-deployment smoke checks: a valid POST to `https://havocx.agency/api/v1/cont
 
 ## Enquiry delivery
 Set `FORMSUBMIT_RECIPIENT` on the frontend to the approved destination email or activated public FormSubmit token. Alternatively configure it in the CMS Contact section. Activate the provider and test receipt before launch. If unset, the existing PostgreSQL-backed contact API remains available when configured. FormSubmit-only submissions are emailed, not written to PostgreSQL. Do not submit confidential files or credentials.
+
+### Backup and recovery
+
+Use the CMS content JSON export for editorial recovery and CSV for stored enquiries. Neither replaces an encrypted PostgreSQL backup. Before production migrations, create a managed database snapshot or a verified pg_dump backup outside the repository. Restore into a separate test database first, verify content and account access, and retain the previous deployment for rollback. Back up media through the configured storage provider. Never commit environment values, database dumps or credentials. The owner password and service token are configured through the deployment secret store, not source control.
