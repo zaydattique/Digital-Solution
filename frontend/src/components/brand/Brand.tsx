@@ -14,7 +14,7 @@ export function Brand({ compact = false, light = false }: BrandProps) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logo} alt={name} style={{ height: compact ? 36 : 46, width: "auto", maxWidth: 250, objectFit: "contain" }} />
       ) : (
-        <span style={{ color: light ? "#171916" : "#F5F3EB", fontSize: compact ? 18 : 24, fontWeight: 900, letterSpacing: "-.055em" }}>{name}</span>
+        <span style={{display:"inline-flex",alignItems:"center"}}><svg className="hx-brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path fill="#F34D32" d="M2 3h6v14h9V3h6v34h-6V23H8v14H2zM25 3h7l4 10 4-10v14l-2 3 2 3v14l-4-10-4 10h-7l7-17z"/></svg><span style={{ color: light ? "#171916" : "#F5F3EB", fontSize: compact ? 18 : 24, fontWeight: 900, letterSpacing: "-.055em" }}>{name}</span></span>
       )}
     </span>
   );

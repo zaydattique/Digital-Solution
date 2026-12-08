@@ -66,7 +66,7 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
         <Brand compact />
       </a>
       <nav id="hx-primary-nav" aria-label="Primary navigation" className={menuOpen ? "hx-nav-links is-open" : "hx-nav-links"}>
-        <a href="/#work" onClick={closeMenus}>Work</a>
+        <a href="/portfolio" onClick={closeMenus}>Work</a>
         <div className="hx-nav-dropdown">
           <button
             ref={servicesButtonRef}
@@ -79,6 +79,7 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
             Services <ChevronDown aria-hidden="true" size={15} />
           </button>
           <div id="hx-service-menu" className={servicesOpen ? "hx-mega is-open" : "hx-mega"}>
+            <div className="hx-mega-group"><a className="hx-mega-title" href="/services" onClick={closeMenus}>All services <ArrowUpRight aria-hidden="true" size={15}/></a></div>
             {serviceMenuGroups.map((group) => (
               <div className="hx-mega-group" key={group.id}>
                 <a className="hx-mega-title" href={`/services/${group.id}`} onClick={closeMenus}>
@@ -92,8 +93,8 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
           </div>
         </div>
         {backHref && <a href={backHref} className="hx-context-back" onClick={closeMenus}>{backLabel}</a>}
-        <a href="/#about" onClick={closeMenus}>About</a>
-        <a href="/#approach" onClick={closeMenus}>Process</a>
+        <a href="/about" onClick={closeMenus}>About</a>
+        <a href="/process" onClick={closeMenus}>Process</a>
       </nav>
       <a className="hx-nav-cta" href="/book-a-demo" onClick={closeMenus}>
         Start a project <ArrowUpRight aria-hidden="true" size={18} />

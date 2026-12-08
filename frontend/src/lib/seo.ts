@@ -3,7 +3,7 @@ import { getSiteSettings } from "./site";
 
 // A single public origin drives canonicals, structured data, the sitemap and robots.
 // Indexing stays disabled until the deployment has a verified public domain.
-const configured = process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://havocx.agency";
+const configured = process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL;
 function parseSiteOrigin(value: string | undefined): string | undefined {
   if (!value) return undefined;
   try {
@@ -16,7 +16,7 @@ function parseSiteOrigin(value: string | undefined): string | undefined {
   }
 }
 export const publishedOrigin = process.env.VERCEL_ENV === "preview" ? undefined : parseSiteOrigin(configured);
-export const siteOrigin = publishedOrigin ?? "http://localhost:3000";
+export const siteOrigin = publishedOrigin ?? "https://havocx.agency";
 
 export function absoluteUrl(path: string): string {
   return new URL(path.startsWith("/") ? path : `/${path}`, siteOrigin).toString();
