@@ -79,7 +79,7 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
             Services <ChevronDown aria-hidden="true" size={15} />
           </button>
           <div id="hx-service-menu" className={servicesOpen ? "hx-mega is-open" : "hx-mega"}>
-            <div className="hx-mega-heading"><div><span>CAPABILITIES / HAVOCX</span><p>Find the right development service.</p></div><a href="/services" onClick={closeMenus}>All services <ArrowUpRight aria-hidden="true" size={16}/></a></div>
+            <div className="hx-mega-heading"><div><span>OUR SERVICES</span></div><a href="/services" onClick={closeMenus}>All services <ArrowUpRight aria-hidden="true" size={16}/></a></div>
             {serviceMenuGroups.map((group) => (
               <div className={`hx-mega-group hx-mega-${group.id}`} key={group.id}>
                 <a className="hx-mega-title" href={`/services/${group.id}`} onClick={closeMenus}>

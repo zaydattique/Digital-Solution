@@ -1,3 +1,4 @@
+import { guides } from "@/src/features/guides/data";
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
 import { ArrowUpRight } from "lucide-react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
@@ -24,33 +25,33 @@ export default function HomePage({site}:{site:Record<string,string>}) {
       <section className="hx-hero" aria-labelledby="hx-hero-title">
         <div className="hx-hero-content hx-home-hero-grid"><div className="hx-home-copy">
           <p className="hx-kicker"><span className="hx-kicker-dot" /> Independent software engineering</p>
-          <h1 id="hx-hero-title">{heroTitle}</h1>
+          <h1 id="hx-hero-title">{heroTitle === "Built to work. Engineered to last." ? <>Built to work.<br/><em>Engineered<br className="hx-hero-break"/> to last.</em></> : heroTitle}</h1>
           <p className="hx-home-lead">{heroDescription}</p>
           <div className="hx-hero-actions"><a className="hx-primary-action" href="/book-a-demo">Start a project <ArrowUpRight size={20}/></a><a className="hx-secondary-action" href="/portfolio">Selected work <ArrowUpRight size={18}/></a></div>
         </div><EngineeringArt kind="system"/></div>
-        <div className="hx-hero-bottomline"><span>WEBSITES / APPLICATIONS / SYSTEMS</span><span>SCROLL TO EXPLORE ↓</span></div>
+        <div className="hx-hero-bottomline"><span>WEBSITES / APPLICATIONS / SYSTEMS</span><a href="#expertise">Explore capabilities <span aria-hidden="true">↓</span></a></div>
       </section>
       <section className="hx-intro hx-container" id="about">
-        <div className="hx-section-eyebrow"><span>(01 / THE STUDIO)</span><span>What makes us different</span></div>
+        <div className="hx-section-eyebrow"><span>(01 / THE STUDIO)</span><span>The studio</span></div>
         <div className="hx-intro-grid"><h2>Useful by design.<br /><em>Reliable by engineering.</em></h2><div><p>From customer-facing websites to internal business systems, we build software around real users, operational constraints and long-term maintenance.</p><a className="hx-text-link" href="#expertise">Explore what we do <ArrowUpRight size={19}/></a></div></div>
       </section>
       <section className="hx-work hx-container" id="work">
-        <div className="hx-section-eyebrow"><span>(02 / SELECTED WORK)</span><span>Ideas made tangible</span></div>
+        <div className="hx-section-eyebrow"><span>(02 / SELECTED WORK)</span><span>Portfolio</span></div>
         <div className="hx-section-title"><h2>Work in <em>practice.</em></h2><p>{projects.length ? "Selected websites and digital experiences." : "Discuss relevant project examples with our team."}</p></div>
         {projects.length > 0 && <ProjectGallery projects={projects}/>}
         {!projects.length && <a className="hx-text-link" href="/book-a-demo">Discuss your project <ArrowUpRight size={19}/></a>}
         {(heroImage || heroVideo) && <div className="hx-approved-media">{heroVideo ? <video controls preload="none" playsInline poster={heroImage || undefined} src={heroVideo}/> : <img src={heroImage} alt="" loading="lazy" decoding="async" fetchPriority="low" width={960} height={540}/>}</div>}
       </section>
       <section className="hx-services" id="expertise"><div className="hx-container">
-        <div className="hx-section-eyebrow"><span>(03 / EXPERTISE)</span><span>Connected capabilities</span></div>
+        <div className="hx-section-eyebrow"><span>(03 / EXPERTISE)</span><span>Development and design</span></div>
         <div className="hx-section-title"><h2>What we <em>build.</em></h2><p>Websites, applications, systems and complementary design.</p></div>
-        <div className="hx-service-list">{serviceMenuGroups.map((group, index)=><div className="hx-service-item" key={group.id}><a href={`/services/${group.id}`} className="hx-service-heading"><span className="hx-service-index">0{index + 1}</span><h3>{group.title}</h3><ArrowUpRight size={27}/></a><div className="hx-service-body"><p>{group.description}</p><div className="hx-tags">{group.services.map(s=><a href={getServiceItemHref(s,group.id)} key={s}>{s} ↗</a>)}</div></div></div>)}</div>
+        <div className="hx-service-list">{serviceMenuGroups.map((group, index)=><div className="hx-service-item" key={group.id}><a href={`/services/${group.id}`} className="hx-service-heading"><span className="hx-service-index">0{index + 1}</span><h3>{group.title}</h3><ArrowUpRight size={27}/></a><div className="hx-service-body"><p>{group.description}</p><div className="hx-service-index-list">{group.services.map(s=><a href={getServiceItemHref(s,group.id)} key={s}><span>{s}</span><ArrowUpRight size={16} aria-hidden="true"/></a>)}</div></div></div>)}</div>
       </div></section>
-      <section className="hx-process hx-container" id="approach"><div className="hx-section-eyebrow"><span>(04 / OUR APPROACH)</span><span>How we create</span></div><div className="hx-process-grid"><div><h2>Good work<br />starts with <em>clarity.</em></h2><p>Our process is collaborative, intentional and built around what your business actually needs.</p></div><div className="hx-steps">{principles.map(step=><div className="hx-step" key={step.number}><span>{step.number}</span><div><h3>{step.title}</h3><p>{step.body}</p></div></div>)}</div></div></section>
+      <section className="hx-process hx-container" id="approach"><div className="hx-section-eyebrow"><span>(04 / OUR APPROACH)</span><span>Development process</span></div><div className="hx-process-grid"><div><h2>Good work<br />starts with <em>clarity.</em></h2><p>A clear path from project discovery to launch and ongoing support.</p></div><div className="hx-steps">{principles.map(step=><div className="hx-step" key={step.number}><span>{step.number}</span><div><h3>{step.title}</h3><p>{step.body}</p></div></div>)}</div></div></section>
       <section className="hx-services"><div className="hx-container"><div className="hx-section-eyebrow"><span>(05 / ENGINEERING)</span><span>System foundations</span></div><div className="hx-section-title"><h2>Built on <em>solid foundations.</em></h2><p>Technology choices depend on each project.</p></div><div className="hx-tags"><span>Next.js</span><span>TypeScript</span><span>React</span><span>Node.js</span><span>Express</span><span>PostgreSQL</span></div></div></section>
       <section className="hx-process hx-container"><div className="hx-section-eyebrow"><span>(06 / APPLICATIONS)</span><span>Where software helps</span></div><div className="hx-process-grid"><h2>Designed around<br/><em>real operations.</em></h2><div><p>Online retail, service booking, customer portals, inventory and internal administration are examples of problems custom software can solve.</p><a className="hx-text-link" href="/book-a-demo">Explore your requirements <ArrowUpRight size={19}/></a></div></div></section>
-      <section className="hx-process hx-container"><div className="hx-section-eyebrow"><span>(07 / GUIDES)</span><span>Development resources</span></div><div className="hx-process-grid"><h2>Plan your<br/><em>next build.</em></h2><div><p>Practical guides for UK and US businesses planning websites, commerce and software systems.</p><a className="hx-text-link" href="/guides">Explore development guides <ArrowUpRight size={19}/></a><p><a href="/industries">Explore industries</a> · <a href="/technologies">Engineering technologies</a></p></div></div></section>
-      <section className="hx-cta"><div className="hx-container"><p className="hx-kicker">/ YOUR NEXT CHAPTER</p><h2>Have something<br /><em>in mind?</em></h2><a href="/book-a-demo">Start a conversation <ArrowUpRight size={24}/></a></div></section>
+      <section className="hx-featured-guides"><div className="hx-container"><div className="hx-section-eyebrow"><span>(07 / GUIDES)</span><span>Development resources</span></div><div className="hx-featured-guides-head"><h2>Plan your<br/><em>next build.</em></h2><a className="hx-text-link" href="/guides">All development guides <ArrowUpRight size={19}/></a></div><div className="hx-featured-guide-list">{guides.filter(guide=>["london-trades-website-quote-system","chicago-wholesale-trade-pricing-erp-portal-development","sheffield-digital-job-traveller-machining-software"].includes(guide.slug)).map(guide=><a href={"/guides/"+guide.slug} key={guide.slug}><span>{guide.area} / {guide.industry}</span><h3>{guide.title}</h3><p>{guide.description}</p><ArrowUpRight size={23} aria-hidden="true"/></a>)}</div></div></section>
+
     </main>
     <AgencyFooter />
   </div>;
