@@ -269,3 +269,45 @@ test("approved brand artwork loads and share cards are declared", async ({page})
   const icon=await page.request.get("/favicon.ico");
   expect(icon.ok()).toBe(true);
 });
+
+
+test("responsive navigation keeps service entries usable and country search distinguishes UK and US",async({page})=>{
+ await page.goto("/");
+ for(const width of [320,360,390,768,1024,1366,1920]){
+   await page.setViewportSize({width,height:width<600?640:768});
+   const toggle=page.getByRole("button",{name:"Open navigation"});
+   if(await toggle.isVisible())await toggle.click();
+   await page.getByRole("button",{name:"Services",exact:true}).click();
+   const mega=page.locator("#hx-service-menu");
+   await expect(mega.getByRole("link",{name:"Custom Website Development",exact:true})).toBeVisible();
+   await expect(mega.getByRole("link",{name:"Design & Experience",exact:true})).toBeVisible();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2)).toBe(true);
+   await page.keyboard.press("Escape");
+ }
+ await page.goto("/book-a-demo");
+ await page.getByRole("button",{name:/Country code: United Kingdom/}).click();
+ await page.getByRole("searchbox",{name:"Search countries"}).fill("United States");
+ await page.getByRole("button",{name:"United States +1",exact:true}).click();
+ await expect(page.getByRole("button",{name:/Country code: United States/})).toBeVisible();
+});
+test("guide filters and guided enquiry preserve entered details until provider response",async({page})=>{
+ await page.goto("/guides");
+ await page.getByLabel("Market",{exact:true}).selectOption("UK");
+ await expect(page.locator(".hx-guide-row")).toHaveCount(2);
+ await page.getByLabel("Market",{exact:true}).selectOption("US");
+ await expect(page.locator(".hx-guide-row")).toHaveCount(2);
+ await page.goto("/");
+ await page.getByRole("button",{name:"Let's talk"}).click();
+ const panel=page.locator("#hx-enquiry-assistant");
+ await panel.getByLabel("What would you like to build?").selectOption("Custom Website Development");
+ await panel.getByRole("button",{name:"Continue"}).click();
+ await panel.getByLabel("Tell us about the project").fill("A service company website.");
+ await panel.getByRole("button",{name:"Continue"}).click();
+ await panel.getByLabel("Name",{exact:true}).fill("Test Person");
+ await panel.getByLabel("Email",{exact:true}).fill("test@example.com");
+ await panel.getByLabel("Company",{exact:true}).fill("Example");
+ await page.route("**/api/v1/contact",route=>route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({success:false,error:{message:"Temporary outage"}})}));
+ await panel.getByRole("button",{name:"Send project enquiry"}).click();
+ await expect(panel.getByRole("alert")).toContainText("Temporary outage");
+ await expect(panel.getByLabel("Name",{exact:true})).toHaveValue("Test Person");
+});

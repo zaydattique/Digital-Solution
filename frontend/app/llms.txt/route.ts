@@ -17,6 +17,7 @@ export async function GET() {
     ]),
     "",
     "## Other public pages",
+    `- [Development guides](${absoluteUrl("/guides")})`,
     `- [About](${absoluteUrl("/about")})`,
     `- [Portfolio](${absoluteUrl("/portfolio")})`,
     `- [Development process](${absoluteUrl("/process")})`,
