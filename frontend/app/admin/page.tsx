@@ -19,7 +19,7 @@ const groups = {
 export default async function Admin() {
   if (!await isAdminAuthenticated()) redirect("/admin/login");
   const settings = await getSiteSettings();
-  return <main className="hx-admin-shell"><aside className="hx-admin-sidebar"><a href="/admin" className="hx-admin-wordmark">HavocX / Admin</a><nav aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/enquiries">Enquiries</a><a href="#media">Media uploads</a>{Object.keys(groups).map(group=><a key={group} href={"#"+group.toLowerCase().replaceAll(" ","-")}>{group}</a>)}</nav><a href="/">View website</a></aside><div className="hx-admin-content">
+  return <main className="hx-admin-shell"><aside className="hx-admin-sidebar"><a href="/admin" className="hx-admin-wordmark">HavocX / Admin</a><nav aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/enquiries">Enquiries</a><a href="/admin/audit">Audit log</a><a href="#media">Media uploads</a>{Object.keys(groups).map(group=><a key={group} href={"#"+group.toLowerCase().replaceAll(" ","-")}>{group}</a>)}</nav><a href="/">View website</a></aside><div className="hx-admin-content">
     <header style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
       <div><h1>HavocX content manager</h1><p>Changes are stored in PostgreSQL and shown across the public site.</p></div>
       <form action={logOut}><button type="submit">Sign out</button></form>

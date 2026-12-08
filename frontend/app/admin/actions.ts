@@ -81,3 +81,5 @@ export async function uploadMedia(form: FormData) {
   revalidatePath("/", "layout");
   redirect("/admin?uploaded=1");
 }
+
+export async function saveEnquiry(form:FormData){if(!await isAdminAuthenticated())redirect("/admin/login");const id=Number(form.get("id")),status=form.get("status"),notes=form.get("notes");if(!Number.isSafeInteger(id)||id<1||typeof status!=="string"||typeof notes!=="string"||notes.length>4000)throw new Error("Invalid enquiry");const endpoint=backendAddress("api/v1/enquiries/"+id),token=process.env.INTERNAL_CMS_TOKEN;if(!endpoint||!token)throw new Error("Enquiry service unavailable");const response=await fetch(endpoint,{method:"PUT",headers:{"X-Admin-Key":token,"Content-Type":"application/json"},body:JSON.stringify({status,notes}),cache:"no-store",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("Enquiry could not be updated");revalidatePath("/admin/enquiries");redirect("/admin/enquiries?saved=1");}

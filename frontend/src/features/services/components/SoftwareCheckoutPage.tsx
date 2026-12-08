@@ -51,10 +51,10 @@ function buildMessage(order: Order, paymentMethod: PaymentMethod | "", name: str
   ].join("\n");
 }
 
-export default function SoftwareCheckoutPage({ order }: { order: Order }) {
+export default function SoftwareCheckoutPage({ order, supportNumber: privateSupportNumber = "" }: { order: Order; supportNumber?:string }) {
   const site = useSite();
   const supportEmail = site["contact.email"];
-  const supportNumber = site["checkout.whatsappNumber"] || site["contact.phone"];
+  const supportNumber = privateSupportNumber || site["contact.phone"];
   const agency = site["brand.name"] || "HavocX Agency";
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | "">("");
   const [name, setName] = useState("");
