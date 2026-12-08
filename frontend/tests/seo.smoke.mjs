@@ -69,6 +69,12 @@ try {
   assert.ok(capabilities.services.length>=12);
   assert.equal(capabilities.guides.length,4);
   assert.doesNotMatch(catalogue.body,/FORMSUBMIT|INTERNAL_CMS_TOKEN|adminPassword/i);
+  const apiSpec=await get("/api/public/openapi.json");
+  assert.equal(apiSpec.response.status,200);
+  assert.ok(JSON.parse(apiSpec.body).paths["/api/public/capabilities"].get);
+  const manifest=await get("/.well-known/ai-catalog.json");
+  assert.equal(manifest.response.status,200);
+  assert.equal(JSON.parse(manifest.body).entries[0].url,configured+"/api/public/openapi.json");
   assert.match(robots.body, /Disallow: \/checkout/);
   assert.match(robots.body, /Sitemap: https:\/\/seo-ci\.example\.test\/sitemap\.xml/);
   assert.match(llms.body, /software development/i);

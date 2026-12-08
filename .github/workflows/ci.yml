@@ -117,3 +117,54 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      SITE_URL: "https://seo-ci.example.test"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Audit representative production-build pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start -- --port 39479 > /tmp/havocx-lighthouse-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:39479/ >/dev/null; then break; fi
+            sleep 1
+          done
+          mkdir -p lighthouse-reports
+          for route in home services guides contact; do
+            case "$route" in
+              home) path="/" ;;
+              services) path="/services/development/custom-website-development" ;;
+              guides) path="/guides/london-trades-website-quote-system" ;;
+              contact) path="/book-a-demo" ;;
+            esac
+            for device in mobile desktop; do
+              settings=()
+              if [ "$device" = desktop ]; then settings+=(--preset=desktop); fi
+              npx --yes lighthouse@13.7.0 "http://127.0.0.1:39479$path" "${settings[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path="lighthouse-reports/$route-$device.json" --quiet
+            done
+          done
+          node --input-type=module -e 'import fs from "node:fs"; for(const f of fs.readdirSync("lighthouse-reports")){const r=JSON.parse(fs.readFileSync("lighthouse-reports/"+f)); if(r.runtimeError)throw Error(r.runtimeError.message); console.log(f,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score===null?null:Math.round(v.score*100)]))),JSON.stringify(Object.fromEntries(["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"].map(k=>[k,r.audits[k]?.displayValue]))));}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: frontend/lighthouse-reports
+          if-no-files-found: warn
