@@ -5,6 +5,7 @@ export const brandAssets = {
   logoLight: root + "/web/logo-horizontal-light.png",
   monogram: root + "/logo/HavocX_Monogram_Square.png",
   favicon: root + "/favicon/favicon.ico",
+  faviconSmall: root + "/favicon/favicon-32.png",
   appleTouchIcon: root + "/favicon/apple-touch-icon.png",
   socialShare: root + "/web/social-share-1200x630.jpg",
 } as const;

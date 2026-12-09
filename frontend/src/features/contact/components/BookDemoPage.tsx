@@ -2,9 +2,8 @@
 
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
 import { CountryPhone, formatPhone } from "./CountryPhone";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, type ReactNode } from "react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
-import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
 import { copy } from "@/src/features/content/page-copy";
 import { useSite } from "@/src/components/brand/SiteContext";
 import { ApiClientError, submitContactRequest } from "@/src/lib/api/contact";
@@ -47,7 +46,8 @@ export default function BookDemoPage({
   initialService = "",
   initialSubService = "",
   formSubmitRecipient = "",
-}: { initialService?: string; initialSubService?: string; formSubmitRecipient?: string }) {
+  footer,
+}: { initialService?: string; initialSubService?: string; formSubmitRecipient?: string; footer: ReactNode }) {
   const [form, setForm] = useState<BookingForm>(() => ({
     ...initialForm,
     service: initialService,
@@ -250,7 +250,7 @@ export default function BookDemoPage({
         </section>
       </main>
 
-      <AgencyFooter />
+      {footer}
     </div>
   );
 }

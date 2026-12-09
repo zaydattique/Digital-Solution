@@ -1,3 +1,4 @@
+import {AgencyFooter} from "@/src/components/layout/AgencyFooter";
 import type { Metadata } from "next";
 import { resolveFormSubmitRecipient } from "@/src/lib/formSubmit";
 import { getSiteSettings } from "@/src/lib/site";
@@ -18,5 +19,5 @@ export default async function BookADemoRoute({ searchParams }: ContactRouteProps
   const focus = group?.services.find((item) => item === params.focus) ?? "";
   const site = await getSiteSettings();
   const formSubmitRecipient = resolveFormSubmitRecipient(site);
-  return <BookDemoPage formSubmitRecipient={formSubmitRecipient} initialService={group?.title ?? ""} initialSubService={focus} />;
+  return <BookDemoPage footer={<AgencyFooter/>} formSubmitRecipient={formSubmitRecipient} initialService={group?.title ?? ""} initialSubService={focus} />;
 }
