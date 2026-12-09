@@ -48,6 +48,7 @@ export function createApp(dependencies: AppDependencies = {}): Express {
     },
   }));
   app.use("/api/v1/media", express.raw({ type: ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"], limit: "24mb" }), createMediaRouter());
+  app.use("/api/v1/site",express.json({limit:"64kb"}));
   app.use(express.json({ limit: "32kb" }));
 
   app.get("/", (_request, response) => {

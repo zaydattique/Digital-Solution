@@ -1,0 +1,3 @@
+import type {ServiceDetail} from "@/src/features/services/types";
+type Pair={title:string;desc:string};type Body={deliverables:readonly Pair[];workflowSteps:readonly Pair[];techStack:readonly string[];faq:readonly {question:string;answer:string}[]};
+export function serviceBody(site:Record<string,string>,detail:ServiceDetail):Body{const fallback={deliverables:detail.deliverables,workflowSteps:detail.workflowSteps,techStack:detail.techStack,faq:detail.faq};try{const row=JSON.parse(site["service."+detail.slug+".body"]||"null") as Body|null;if(row&&Array.isArray(row.deliverables)&&row.deliverables.length&&Array.isArray(row.workflowSteps)&&row.workflowSteps.length&&Array.isArray(row.techStack)&&Array.isArray(row.faq))return row;}catch{}return fallback;}

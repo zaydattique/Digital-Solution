@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
 import { Router } from "express";
 import { getDatabase } from "../db/client.js";
 import { eq } from "drizzle-orm";
@@ -42,13 +43,17 @@ export function createSiteRouter() {
       const payload: unknown = req.body;
       const value: unknown = typeof payload === "object" && payload !== null && "value" in payload ? payload.value : undefined;
       const seoSetting = /^seo\.page:\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+){0,2})?$/.test(key) && !/^seo\.page:\/(?:admin|checkout|api|services\/software-tools)(?:\/|$)/.test(key);
-      const editableServiceField = seoSetting || isEditableServiceSetting(key) || /^project[.][123][.](summary|scope|outcome)$/.test(key);
-      if ((!SITE_KEYS.includes(key as typeof SITE_KEYS[number]) && !editableServiceField) || typeof value !== "string" || value.length > (key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) {
+      const serviceBody=/^service\.[a-z0-9-]{3,64}\.body$/.test(key);
+      const pageCopy=/^copy\.(home|about|process|technologies|services|portfolio|industries|insights|guides|reviews|contact|development|design)\.[a-zA-Z0-9]+$/.test(key);
+      const editableServiceField = serviceBody || pageCopy || seoSetting || isEditableServiceSetting(key) || /^project[.][123][.](summary|scope|outcome)$/.test(key);
+      if ((!SITE_KEYS.includes(key as typeof SITE_KEYS[number]) && !editableServiceField) || typeof value !== "string" || value.length > (serviceBody ? 48000 : key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) {
         res.status(400).json({ success: false, error: { code: "INVALID_SETTING", message: "Invalid site setting" } }); return;
       }
       if (/^project[.][123][.]approved$/.test(key) && !["", "true", "false"].includes(value)) {
         res.status(400).json({ success: false, error: { code: "INVALID_APPROVAL", message: "Use true or false for project approval" } }); return;
       }
+      if(serviceBody){const plain=z.string().trim().min(1).max(2500).refine(s=>!/<\/?[a-z][^>]*>/i.test(s));const schema=z.object({deliverables:z.array(z.object({title:plain,desc:plain}).strict()).min(1).max(12),workflowSteps:z.array(z.object({title:plain,desc:plain}).strict()).min(1).max(12),techStack:z.array(z.string().trim().min(1).max(80)).max(24),faq:z.array(z.object({question:plain,answer:plain}).strict()).max(12)}).strict();try{if(!schema.safeParse(JSON.parse(value)).success)throw new Error("Invalid service body");}catch{res.status(400).json({success:false,error:{code:"INVALID_SERVICE_BODY",message:"Invalid service sections"}});return;}}
+      if(pageCopy&&/<\/?[a-z][^>]*>/i.test(value)){res.status(400).json({success:false,error:{code:"INVALID_COPY",message:"Use plain text"}});return;}
       if (key==="navigation.primary"||key==="navigation.footer") {
         const allowed=key==="navigation.primary"?["/portfolio","/services","/about","/process","/guides"]:["/about","/services","/portfolio","/process","/technologies","/industries","/insights","/guides","/reviews","/services/marketing-seo/technical-seo","/book-a-demo"];
         try{const parsed:unknown=JSON.parse(value);if(!Array.isArray(parsed)||parsed.length!==allowed.length||!allowed.every(href=>parsed.filter((link:unknown)=>typeof link==="object"&&link!==null&&"href" in link&&link.href===href).length===1)||!parsed.every((link:unknown)=>typeof link==="object"&&link!==null&&"label" in link&&typeof link.label==="string"&&link.label.trim().length>0&&link.label.length<=40&&!/[<>]/.test(link.label)))throw new Error("Invalid navigation");}
