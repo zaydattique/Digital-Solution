@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArrowLeft, Check, Mail, MessageCircle, Upload, Wallet } from "lucide-react";
-import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
 import { useSite } from "@/src/components/brand/SiteContext";
 import { claimMailSendPermission } from "@/src/lib/mailRateLimit";
 import { ServicePageHeader } from "./ServicePageHeader";
@@ -51,7 +50,7 @@ function buildMessage(order: Order, paymentMethod: PaymentMethod | "", name: str
   ].join("\n");
 }
 
-export default function SoftwareCheckoutPage({ order, supportNumber: privateSupportNumber = "" }: { order: Order; supportNumber?:string }) {
+export default function SoftwareCheckoutPage({ order, supportNumber: privateSupportNumber = "", footer }: { order: Order; supportNumber?:string; footer:ReactNode }) {
   const site = useSite();
   const supportEmail = site["contact.email"];
   const supportNumber = privateSupportNumber || site["contact.phone"];
@@ -217,7 +216,7 @@ export default function SoftwareCheckoutPage({ order, supportNumber: privateSupp
         </section>
       </main>
 
-      <AgencyFooter />
+      {footer}
     </div>
   );
 }
