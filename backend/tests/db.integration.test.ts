@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { loadEnv } from "../src/config/env.js";
 import { closeDatabase, getDatabase } from "../src/db/client.js";
-import { demoRequests, siteSettings, adminSessions, enquiryManagement, guideContent, adminAccounts, cmsAudit } from "../src/db/schema.js";
+import { demoRequests, siteSettings, adminSessions, enquiryManagement, guideContent, adminAccounts, cmsAudit, contentEntries } from "../src/db/schema.js";
 import { contactRepository } from "../src/repositories/contact.repository.js";
 import { DefaultContactService } from "../src/services/contact.service.js";
 import { validContactRequest } from "./fixtures.js";
@@ -137,5 +137,42 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
  await request(app).put("/api/v1/admin/accounts/"+encodeURIComponent(email)).set("X-Admin-Key",token).set("X-Admin-Session",ownerHash).send({intent:"access",disabled:true,role:"editor"}).expect(200);
  await request(app).post("/api/v1/admin/sessions/check").set("X-Admin-Key",token).send({tokenHash:editorHash}).expect(401);
  }finally{await db.delete(adminAccounts).where(eq(adminAccounts.email,email));await db.delete(adminSessions).where(eq(adminSessions.tokenHash,ownerHash));await db.delete(cmsAudit).where(eq(cmsAudit.target,email));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
+ });
+ it("enforces owner content access and keeps drafts private through publish and archive",async()=>{
+ const old=process.env.INTERNAL_CMS_TOKEN,token="integration-cms-token-12345678901234567890";process.env.INTERNAL_CMS_TOKEN=token;
+ const db=getDatabase(),hash="f".repeat(64),slug="integration-project-test",key="project:"+slug;
+ const entry={kind:"project",slug,name:"Example project for isolated integration test",discipline:"Web development",image:"",href:"https://example.com/",summary:"A project used to test the CMS publishing lifecycle.",scope:"",outcome:""};
+ const path="/api/v1/content/project/"+slug;
+ try{
+ const app=createApp({env:loadEnv(),contactService:{submit:vi.fn(async()=>{throw new Error("Not used")})}});
+ await request(app).get("/api/v1/content/admin").expect(401);
+ await request(app).get("/api/v1/content/admin").set("X-Admin-Key",token).expect(403);
+ await request(app).put(path).set("X-Admin-Key",token).send({intent:"archive"}).expect(403);
+ await request(app).post("/api/v1/admin/sessions/create").set("X-Admin-Key",token).send({tokenHash:hash}).expect(201);
+ const authorized=(url:string)=>request(app).put(url).set("X-Admin-Key",token).set("X-Admin-Session",hash);
+ await authorized(path).send({intent:"draft",entry:{...entry,href:"javascript:alert(1)"}}).expect(400);
+ await authorized(path).send({intent:"draft",entry}).expect(200);
+ const draft=await request(app).get("/api/v1/content").expect(200);
+ expect(draft.body.data.some((row:{slug:string})=>row.slug===slug)).toBe(false);
+ await authorized(path).send({intent:"publish"}).expect(200);
+ const published=await request(app).get("/api/v1/content").expect(200);
+ const visible=published.body.data.find((row:{slug:string})=>row.slug===slug);
+ expect(visible.published.name).toBe(entry.name);expect(visible).not.toHaveProperty("draft");
+ await authorized(path).send({intent:"draft",entry:{...entry,name:"Private revision"}}).expect(200);
+ const unchanged=await request(app).get("/api/v1/content").expect(200);
+ expect(unchanged.body.data.find((row:{slug:string})=>row.slug===slug).published.name).toBe(entry.name);
+ await authorized(path).send({intent:"archive"}).expect(200);
+ const archived=await request(app).get("/api/v1/content").expect(200);
+ const hidden=archived.body.data.find((row:{slug:string})=>row.slug===slug);
+ expect(hidden.archived).toBe(true);expect(hidden.published).toBeNull();expect(hidden).not.toHaveProperty("draft");
+ await authorized(path).send({intent:"publish"}).expect(200);
+ const restored=await request(app).get("/api/v1/content").expect(200);
+ expect(restored.body.data.find((row:{slug:string})=>row.slug===slug).published.name).toBe("Private revision");
+ const quote={kind:"testimonial",slug:"integration-consent-test",name:"Integration test record",company:"",quote:"An isolated test quotation, never published without consent.",consent:false};
+ await authorized("/api/v1/content/testimonial/"+quote.slug).send({intent:"draft",entry:quote}).expect(200);
+ await authorized("/api/v1/content/testimonial/"+quote.slug).send({intent:"publish"}).expect(400);
+ await request(app).put("/api/v1/site/navigation.primary").set("X-Admin-Key",token).send({value:JSON.stringify([{href:"javascript:alert(1)",label:"Invalid"}])}).expect(400);
+ await request(app).put("/api/v1/site/"+encodeURIComponent("seo.page:/about")).set("X-Admin-Key",token).send({value:JSON.stringify({title:"<script>Invalid</script>",description:""})}).expect(400);
+ }finally{await db.delete(contentEntries).where(eq(contentEntries.key,key));await db.delete(contentEntries).where(eq(contentEntries.key,"testimonial:integration-consent-test"));await db.delete(cmsAudit).where(eq(cmsAudit.target,key));await db.delete(cmsAudit).where(eq(cmsAudit.target,"testimonial:integration-consent-test"));await db.delete(adminSessions).where(eq(adminSessions.tokenHash,hash));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
  });
 });

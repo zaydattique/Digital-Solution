@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { useSite } from "@/src/components/brand/SiteContext";
+import { navigationLinks } from "@/src/features/content/navigation";
 import { Brand } from "@/src/components/brand/Brand";
 import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 
@@ -11,6 +13,8 @@ type ServicePageHeaderProps = {
 };
 
 export function ServicePageHeader({ backHref, backLabel = "Back to home" }: ServicePageHeaderProps) {
+  const site=useSite();
+  const links=navigationLinks(site,"primary");
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -66,8 +70,7 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
         <Brand compact />
       </a>
       <nav id="hx-primary-nav" aria-label="Primary navigation" className={menuOpen ? "hx-nav-links is-open" : "hx-nav-links"}>
-        <a href="/portfolio" onClick={closeMenus}>Work</a>
-        <div className="hx-nav-dropdown">
+        {links.map(link=>link.href!=="/services"?<a key={link.href} href={link.href} onClick={closeMenus}>{link.label}</a>:<div className="hx-nav-dropdown" key={link.href}>
           <button
             ref={servicesButtonRef}
             type="button"
@@ -76,7 +79,7 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
             aria-controls="hx-service-menu"
             onClick={() => setServicesOpen((current) => !current)}
           >
-            Services <ChevronDown aria-hidden="true" size={15} />
+            {link.label} <ChevronDown aria-hidden="true" size={15} />
           </button>
           <div id="hx-service-menu" className={servicesOpen ? "hx-mega is-open" : "hx-mega"}>
             <div className="hx-mega-heading"><div><span>OUR SERVICES</span></div><a href="/services" onClick={closeMenus}>All services <ArrowUpRight aria-hidden="true" size={16}/></a></div>
@@ -91,11 +94,8 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
               </div>
             ))}
           </div>
-        </div>
+        </div>)}
         {backHref && <a href={backHref} className="hx-context-back" onClick={closeMenus}>{backLabel}</a>}
-        <a href="/about" onClick={closeMenus}>About</a>
-        <a href="/process" onClick={closeMenus}>Process</a>
-        <a href="/guides" onClick={closeMenus}>Guides</a>
         <a className="hx-mobile-contact" href="/book-a-demo" onClick={closeMenus}>Start a project <ArrowUpRight size={18}/></a>
       </nav>
       <a className="hx-nav-cta" href="/book-a-demo" onClick={closeMenus}>

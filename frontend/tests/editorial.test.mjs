@@ -18,7 +18,8 @@ test("reconstructed homepage preserves working inquiry path and CMS hero media",
   assert.match(home,/home\.heroImageUrl/);
   assert.match(home,/getServiceItemHref/);
   assert.match(home,/href="\/book-a-demo"/);
-  assert.match(home,/getProjects/);
+  assert.match(home,/ProjectGallery/);
+  assert.match(await read("src/features/content/collections.ts"),/getProjects/);
   assert.doesNotMatch(home,/Digital Solutions|Nunito_Sans/);
 });
 test("editorial service hubs preserve all service detail routes and inquiry context", async () => {
@@ -33,7 +34,7 @@ test("admin editable hero video, legal content and projects have server contract
     assert.ok(defaults.includes(key),key);
     assert.ok(admin.includes(key),key);
   }
-  assert.match(admin,/Featured projects/);
+  assert.match(admin,/Portfolio &amp; case studies/);
   assert.match(legal,/legal\.privacyBody/);
   assert.match(legal,/legal\.termsBody/);
 });

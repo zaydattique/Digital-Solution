@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { brandAssets } from "@/src/components/brand/assets";
+import { readSeoOverride } from "@/src/features/content/navigation";
 import { getSiteSettings } from "./site";
 
 // A single public origin drives canonicals, structured data, the sitemap and robots.
@@ -27,6 +28,9 @@ export function absoluteUrl(path: string): string {
 export async function pageMetadata(path: string, title: string, description: string, locale: "en_GB" | "en_US" = "en_US"): Promise<Metadata> {
   const site = await getSiteSettings();
   const brand = site["brand.name"] || "HavocX Agency";
+  const custom=readSeoOverride(site,path);
+  title=custom.title||title;
+  description=custom.description||description;
   const displayTitle = title.replace(/Digital Solutions|HavocX Agency/g, brand);
   const shareImage = site["brand.ogImageUrl"] || brandAssets.socialShare;
   return {
