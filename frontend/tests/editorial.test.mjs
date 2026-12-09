@@ -34,7 +34,7 @@ test("admin editable hero video, legal content and projects have server contract
     assert.ok(defaults.includes(key),key);
     assert.ok(admin.includes(key),key);
   }
-  assert.match(admin,/Featured projects/);
+  assert.match(admin,/Portfolio &amp; case studies/);
   assert.match(legal,/legal\.privacyBody/);
   assert.match(legal,/legal\.termsBody/);
 });

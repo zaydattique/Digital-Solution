@@ -8,8 +8,6 @@ const groups = {
   "Brand": ["brand.name", "brand.tagline", "brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl", "brand.description"],
   "Footer text": ["footer.heading", "footer.ctaLabel"],
   "Homepage": ["home.heroTitle", "home.heroDescription", "home.heroImageUrl", "home.heroVideoUrl"],
-  "Featured projects": ["project.1.approved","project.2.approved","project.3.approved","project.1.title","project.1.imageUrl","project.1.href","project.1.discipline","project.2.title","project.2.imageUrl","project.2.href","project.2.discipline","project.3.title","project.3.imageUrl","project.3.href","project.3.discipline"],
-  "Case studies": [1,2,3].flatMap(id=>[`project.${id}.summary`,`project.${id}.scope`,`project.${id}.outcome`]),
   "Contact": ["contact.email", "contact.phone", "contact.phoneSecondary", "contact.formSubmitRecipient"],
   "Legal pages": ["legal.lastUpdated", "legal.privacyBody", "legal.termsBody"],
   "Private checkout contacts": ["checkout.whatsappNumber"],
@@ -46,7 +44,7 @@ export default async function Admin() {
       </form>
     </section>
     {Object.entries(groups).map(([group, keys]) => <section key={group} id={group.toLowerCase().replaceAll(" ","-")} aria-label={group} style={{ marginTop: 40 }}>
-      <h2>{group}</h2>{group === "Contact" && <p>For FormSubmit, set the approved email or activated form token. The environment setting takes precedence. Email delivery must be activated and tested separately.</p>}{group === "Featured projects" && <p>Existing projects are published by default. Set approval to false to hide a project. Use genuine project artwork or leave the image field empty.</p>}
+      <h2>{group}</h2>{group === "Contact" && <p>For FormSubmit, set the approved email or activated form token. The environment setting takes precedence. Email delivery must be activated and tested separately.</p>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
         {keys.map(key => <form action={saveSetting} key={key} style={{ padding: 18, border: "1px solid #9A9A9A", borderRadius: 12, display: "grid", gap: 12 }}>
           <label htmlFor={key}>{key}</label>

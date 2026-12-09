@@ -11,7 +11,7 @@ export const defaultIndustries:IndustryEntry[]=[
 {kind:"industry",slug:"local-services",title:"Local service businesses",description:"Service information, enquiry forms, scheduling, customer portals and quotation workflows."},
 {kind:"industry",slug:"internal-operations",title:"Internal operations",description:"CRM, inventory, administrative approvals and reporting across teams."}
 ];
-export async function getDefaultContent():Promise<ContentEntry[]>{const projects=getProjects(await getSiteSettings()).map(({id,...p}):ProjectEntry=>({...p,kind:"project"}));return [...projects,...articles.map((a):ArticleEntry=>({...a,kind:"article"})),...defaultIndustries];}
+export async function getDefaultContent():Promise<ContentEntry[]>{const projects=getProjects(await getSiteSettings()).map((p):ProjectEntry=>({kind:"project",slug:p.slug,name:p.name,discipline:p.discipline,image:p.image,href:p.href,summary:p.summary,scope:p.scope,outcome:p.outcome}));return [...projects,...articles.map((a):ArticleEntry=>({...a,kind:"article"})),...defaultIndustries];}
 export async function getPublishedProjects():Promise<Project[]>{const [site,rows]=await Promise.all([getSiteSettings(),getPublishedContent()]);const defaults=getProjects(site).map(({id,...p}):ProjectEntry=>({...p,kind:"project"}));return mergeContent<ProjectEntry>("project",defaults,rows).map((p,index)=>({...p,id:index+1}));}
 export async function getPublishedArticles(){return mergeContent<ArticleEntry>("article",articles.map(a=>({...a,kind:"article"})),await getPublishedContent());}
 export async function getPublishedIndustries(){return mergeContent<IndustryEntry>("industry",defaultIndustries,await getPublishedContent());}
