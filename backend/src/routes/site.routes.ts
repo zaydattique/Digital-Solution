@@ -6,6 +6,7 @@ import { cmsAudit, siteSettings } from "../db/schema.js";
 
 export const SITE_KEYS = [
   "brand.name", "brand.tagline", "brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl",
+  "navigation.primary", "navigation.footer", "footer.heading", "footer.ctaLabel",
   "brand.description", "home.heroTitle", "home.heroDescription", "home.heroImageUrl", "home.heroVideoUrl",
   "contact.email", "contact.phone", "contact.phoneSecondary", "contact.formSubmitRecipient",
   "project.1.approved", "project.2.approved", "project.3.approved", "project.1.title", "project.1.imageUrl", "project.1.href", "project.1.discipline", "project.2.title", "project.2.imageUrl", "project.2.href", "project.2.discipline", "project.3.title", "project.3.imageUrl", "project.3.href", "project.3.discipline",
@@ -40,13 +41,20 @@ export function createSiteRouter() {
       const key = req.params.key;
       const payload: unknown = req.body;
       const value: unknown = typeof payload === "object" && payload !== null && "value" in payload ? payload.value : undefined;
-      const editableServiceField = isEditableServiceSetting(key) || /^project[.][123][.](summary|scope|outcome)$/.test(key);
+      const seoSetting = /^seo\.page:\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+){0,2})?$/.test(key) && !/^seo\.page:\/(?:admin|checkout|api|services\/software-tools)(?:\/|$)/.test(key);
+      const editableServiceField = seoSetting || isEditableServiceSetting(key) || /^project[.][123][.](summary|scope|outcome)$/.test(key);
       if ((!SITE_KEYS.includes(key as typeof SITE_KEYS[number]) && !editableServiceField) || typeof value !== "string" || value.length > (key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) {
         res.status(400).json({ success: false, error: { code: "INVALID_SETTING", message: "Invalid site setting" } }); return;
       }
       if (/^project[.][123][.]approved$/.test(key) && !["", "true", "false"].includes(value)) {
         res.status(400).json({ success: false, error: { code: "INVALID_APPROVAL", message: "Use true or false for project approval" } }); return;
       }
+      if (key==="navigation.primary"||key==="navigation.footer") {
+        const allowed=key==="navigation.primary"?["/portfolio","/services","/about","/process","/guides"]:["/about","/services","/portfolio","/process","/technologies","/industries","/insights","/guides","/reviews","/services/marketing-seo/technical-seo","/book-a-demo"];
+        try{const parsed:unknown=JSON.parse(value);if(!Array.isArray(parsed)||parsed.length!==allowed.length||!allowed.every(href=>parsed.filter((link:unknown)=>typeof link==="object"&&link!==null&&"href" in link&&link.href===href).length===1)||!parsed.every((link:unknown)=>typeof link==="object"&&link!==null&&"label" in link&&typeof link.label==="string"&&link.label.trim().length>0&&link.label.length<=40&&!/[<>]/.test(link.label)))throw new Error("Invalid navigation");}
+        catch{res.status(400).json({success:false,error:{code:"INVALID_NAVIGATION",message:"Use each required public route once with a valid label."}});return;}
+      }
+      if(seoSetting){try{const parsed:unknown=JSON.parse(value);if(typeof parsed!=="object"||parsed===null||!("title" in parsed)||!("description" in parsed)||typeof parsed.title!=="string"||typeof parsed.description!=="string"||parsed.title.length>75||parsed.description.length>180||/[<>]/.test(parsed.title+parsed.description))throw new Error("Invalid metadata");}catch{res.status(400).json({success:false,error:{code:"INVALID_SEO",message:"Invalid page title or description."}});return;}}
       const builtInBrandAsset = (key === "brand.logoUrl" && /^\/assets\/brand\/web\/logo-horizontal-(dark|light)\.png$/.test(value)) || (key === "brand.faviconUrl" && value === "/assets/brand/favicon/favicon.ico") || (key === "brand.ogImageUrl" && value === "/assets/brand/web/social-share-1200x630.jpg");
       if (!builtInBrandAsset && (key.endsWith("Url") || key.endsWith(".href") || key.startsWith("social."))) {
         if (value && (!/^https:\/\//.test(value) || (() => { try { return new URL(value).username !== "" || new URL(value).password !== ""; } catch { return true; } })())) {

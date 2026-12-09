@@ -37,9 +37,8 @@ export async function logOut(){
  (await cookies()).set(COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/admin",maxAge:0});
  redirect("/admin/login");
 }
-export async function saveSetting(form: FormData) {
+async function persistSetting(key: FormDataEntryValue|null, value: FormDataEntryValue|null) {
   await requireAdminRole("owner");
-  const key = form.get("key"), value = form.get("value");
   if (typeof key !== "string" || typeof value !== "string" || value.length > (key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) throw new Error("Invalid setting");
   const endpoint = backendAddress(`api/v1/site/${encodeURIComponent(key)}`);
   const token = process.env.INTERNAL_CMS_TOKEN;
@@ -51,8 +50,8 @@ export async function saveSetting(form: FormData) {
   if (!response.ok) throw new Error("Unable to save content. Please check the field value.");
   updateTag("public-site-settings");
   revalidatePath("/", "layout");
-  redirect("/admin?saved=1");
 }
+export async function saveSetting(form:FormData){await persistSetting(form.get("key"),form.get("value"));redirect("/admin?saved=1");}
 
 export async function uploadMedia(form: FormData) {
   await requireAdminRole("owner");
@@ -132,3 +131,6 @@ export async function saveContentRecord(form:FormData){
  await contentRequest(kind+"/"+slug,"PUT",payload);
  updateTag("published-content");revalidatePath("/","layout");redirect("/admin/content?kind="+kind+"&slug="+slug+"&saved="+intent);
 }
+
+export async function saveNavigation(form:FormData){const group=form.get("group");if(group!=="primary"&&group!=="footer")throw new Error("Invalid navigation group");const links=form.getAll("href").map((href,i)=>({href:String(href),label:String(form.getAll("label")[i]||"").trim(),order:Number(form.getAll("order")[i])})).sort((a,b)=>a.order-b.order).map(({href,label})=>({href,label}));await persistSetting("navigation."+group,JSON.stringify(links));redirect("/admin/navigation?saved=1");}
+export async function saveSeoRecord(form:FormData){const path=String(form.get("path")||"");if(!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+){0,2})?$/.test(path))throw new Error("Invalid page path");await persistSetting("seo.page:"+path,JSON.stringify({title:String(form.get("title")||"").trim(),description:String(form.get("description")||"").trim()}));redirect("/admin/seo?path="+encodeURIComponent(path)+"&saved=1");}
