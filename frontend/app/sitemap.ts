@@ -1,19 +1,17 @@
 import type { MetadataRoute } from "next";
-import { getSiteSettings } from "@/src/lib/site";
-import { getProjects } from "@/src/features/projects/data";
+import { getPublishedProjects, getPublishedArticles } from "@/src/features/content/collections";
 import { getPublishedGuides } from "@/src/features/guides/published";
-import { articles } from "@/src/features/insights/data";
 import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
 import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!publishedOrigin) return [];
-  const guides=await getPublishedGuides();
+  const [guides,projects,articles]=await Promise.all([getPublishedGuides(),getPublishedProjects(),getPublishedArticles()]);
   const paths = [
     "/",
     "/book-a-demo",
     "/about", "/services", "/portfolio", "/process", "/technologies", "/industries", "/insights",
-    ...getProjects(await getSiteSettings()).map(project=>`/portfolio/${project.slug}`),
+    ...projects.map(project=>`/portfolio/${project.slug}`),
     "/guides", ...guides.map(guide=>`/guides/${guide.slug}`),
     ...articles.map(article=>`/insights/${article.slug}`),
     "/reviews",

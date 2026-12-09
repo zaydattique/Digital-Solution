@@ -1,3 +1,4 @@
+import { getPublishedProjects, getPublishedFaqs } from "@/src/features/content/collections";
 import type { Metadata } from "next";
 import { pageMetadata, publishedOrigin, siteOrigin, absoluteUrl } from "@/src/lib/seo";
 import { getPublishedGuides } from "@/src/features/guides/published";
@@ -8,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> { const settings = a
 
 
 export default async function Home() {
-  const [settings,guides] = await Promise.all([getSiteSettings(),getPublishedGuides()]);
+  const [settings,guides,projects,faqs] = await Promise.all([getSiteSettings(),getPublishedGuides(),getPublishedProjects(),getPublishedFaqs()]);
   return (
     <>
       {publishedOrigin && (
@@ -38,7 +39,7 @@ export default async function Home() {
           }}
         />
       )}
-      <HomePage site={settings} guides={guides} />
+      <HomePage site={settings} guides={guides} projects={projects} faqs={faqs} />
     </>
   );
 }

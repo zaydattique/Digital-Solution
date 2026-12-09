@@ -1,12 +1,11 @@
 import { getPublishedGuides } from "@/src/features/guides/published";
-import { getProjects } from "@/src/features/projects/data";
-import { articles } from "@/src/features/insights/data";
+import { getPublishedProjects, getPublishedArticles } from "@/src/features/content/collections";
 import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
 import { getSiteSettings } from "@/src/lib/site";
 
 export async function GET() {
-  const [site,guides]=await Promise.all([getSiteSettings(),getPublishedGuides()]);
+  const [site,guides,projects,articles]=await Promise.all([getSiteSettings(),getPublishedGuides(),getPublishedProjects(),getPublishedArticles()]);
   const brand = site["brand.name"] || "HavocX Agency";
   const lines = [
     `# ${brand}`,
@@ -36,7 +35,7 @@ export async function GET() {
     "## Development guides",
     ...guides.map(guide=>`- [${guide.title}](${absoluteUrl("/guides/"+guide.slug)}): ${guide.description}`),
     "## Selected projects",
-    ...getProjects(site).map(project=>`- [${project.name}](${absoluteUrl("/portfolio/"+project.slug)}): ${project.discipline}`),
+    ...projects.map(project=>`- [${project.name}](${absoluteUrl("/portfolio/"+project.slug)}): ${project.discipline}`),
     "## Insights",
     ...articles.map(article=>`- [${article.title}](${absoluteUrl("/insights/"+article.slug)}): ${article.excerpt}`),
     `- [OpenAPI descriptor](${absoluteUrl("/api/public/openapi.json")})`,

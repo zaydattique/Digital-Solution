@@ -1,3 +1,4 @@
+import { getPublishedTestimonials } from "@/src/features/content/collections";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/src/lib/seo";
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
@@ -28,10 +29,12 @@ const deliveryApproach = [
  * Keep the existing /reviews URL reachable. Customer testimonials are intentionally
  * not displayed until independently verified and cleared for publication.
  */
-export default function ClientReviewsPage() {
+export default async function ClientReviewsPage() {
+ const testimonials=await getPublishedTestimonials();
  return <div className="hx-subpage"><ServicePageHeader/><main>
   <section className="hx-subhero"><div className="hx-subcontainer"><div className="hx-hero-grid"><div className="hx-hero-copy"><span className="hx-subeyebrow">/ OUR APPROACH</span><h1>Practical work.<br/>Clear expectations.</h1><p>Every project starts with your business needs. We connect creative strategy, design and engineering around a defined scope.</p></div><EngineeringArt kind="process"/></div><div className="hx-subhero-meta"><span>HOW WE WORK</span><span>HAVOCX AGENCY</span></div></div></section>
   <section className="hx-subcontainer hx-capability-list"><div className="hx-subsection-head"><span>(01 / PROCESS)</span><h2>How we <em>work.</em></h2></div>{deliveryApproach.map((step,index)=><article className="hx-capability" key={step.title}><span>0{index+1}</span><div><h3>{step.title}</h3><p>{step.description}</p></div><ArrowUpRight size={28}/></article>)}</section>
+  {testimonials.length>0&&<section className="hx-subcontainer hx-editorial-body"><h2>Client feedback</h2><div className="hx-cms-people">{testimonials.map(item=><figure key={item.slug}><blockquote>{item.quote}</blockquote><figcaption>{item.name}{item.company&&", "+item.company}</figcaption></figure>)}</div></section>}
   <section className="hx-subcta"><div className="hx-subcontainer"><span>/ LET&apos;S COLLABORATE</span><h2>Make your next<br/>idea count.</h2><p>Explore our services or tell us what you are planning.</p><a href="/book-a-demo">Discuss your project <ArrowUpRight size={21}/></a><nav aria-label="Service categories" className="hx-tags" style={{justifyContent:"start",marginTop:36}}>{serviceMenuGroups.map(group=><a href={`/services/${group.id}`} key={group.id}>{group.title} ↗</a>)}</nav></div></section>
  </main><AgencyFooter/></div>;
 }

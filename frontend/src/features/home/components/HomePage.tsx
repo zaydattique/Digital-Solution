@@ -4,7 +4,8 @@ import { ArrowUpRight } from "lucide-react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
 import { ProjectGallery } from "@/src/features/projects/ProjectGallery";
-import { getProjects } from "@/src/features/projects/data";
+import type { Project } from "@/src/features/projects/data";
+import type { FaqEntry } from "@/src/features/content/types";
 import { getServiceItemHref, engineeringMenuGroups as serviceMenuGroups } from "@/src/features/services/data/services";
 
 const principles = [
@@ -13,12 +14,11 @@ const principles = [
   { number: "03", title: "Design & build", body: "Develop in reviewable increments and test critical workflows." },
   { number: "04", title: "Evolve", body: "Plan deployment, handover, monitoring and maintenance." },
 ];
-export default function HomePage({site,guides}:{site:Record<string,string>;guides:Guide[]}) {
+export default function HomePage({site,guides,projects,faqs}:{site:Record<string,string>;guides:Guide[];projects:Project[];faqs:FaqEntry[]}) {
   const heroTitle = site["home.heroTitle"] || "Built to work. Engineered to last.";
   const heroDescription = site["home.heroDescription"] || "Independent software development and digital engineering. Websites, applications and custom systems built around your business.";
   const heroImage = site["home.heroImageUrl"];
   const heroVideo = site["home.heroVideoUrl"];
-  const projects = getProjects(site);
   return <div className="hx-editorial" id="top">
     <ServicePageHeader />
     <main>
@@ -52,6 +52,7 @@ export default function HomePage({site,guides}:{site:Record<string,string>;guide
       <section className="hx-process hx-container"><div className="hx-section-eyebrow"><span>(06 / APPLICATIONS)</span><span>Where software helps</span></div><div className="hx-process-grid"><h2>Designed around<br/><em>real operations.</em></h2><div><p>Online retail, service booking, customer portals, inventory and internal administration are examples of problems custom software can solve.</p><a className="hx-text-link" href="/book-a-demo">Explore your requirements <ArrowUpRight size={19}/></a></div></div></section>
       <section className="hx-featured-guides"><div className="hx-container"><div className="hx-section-eyebrow"><span>(07 / GUIDES)</span><span>Development resources</span></div><div className="hx-featured-guides-head"><h2>Plan your<br/><em>next build.</em></h2><a className="hx-text-link" href="/guides">All development guides <ArrowUpRight size={19}/></a></div><div className="hx-featured-guide-list">{guides.filter(guide=>["london-trades-website-quote-system","chicago-wholesale-trade-pricing-erp-portal-development","sheffield-digital-job-traveller-machining-software"].includes(guide.slug)).map(guide=><a href={"/guides/"+guide.slug} key={guide.slug}><span>{guide.area} / {guide.industry}</span><h3>{guide.title}</h3><p>{guide.description}</p><ArrowUpRight size={23} aria-hidden="true"/></a>)}</div></div></section>
 
+      {faqs.length>0&&<section className="hx-subcontainer hx-editorial-body" id="faqs"><h2>Frequently asked questions</h2><div className="hx-cms-faqs">{faqs.map(faq=><details key={faq.slug}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div></section>}
     </main>
     <AgencyFooter />
   </div>;
