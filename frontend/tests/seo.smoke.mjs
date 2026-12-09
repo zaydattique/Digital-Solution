@@ -48,6 +48,7 @@ try {
   assert.ok(publicUrls.length >= 35, "Core pages, engineering service details, insights and guides must be included");
   assert.doesNotMatch(sitemap.body,/ai-automation|ai-product-development|ai-content-systems|performance-marketing/);
   assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,18);
+  const ard=await get("/.well-known/ard.json");assert.equal(ard.response.status,200);const manifest=JSON.parse(ard.body);assert.ok(manifest.entries.every(entry=>Array.isArray(entry.representativeQueries)&&entry.representativeQueries.length>=2));assert.ok(home.response.headers.get("link")?.includes('rel="ard"'));
   const discovered = new Set(["/"]);
   const outgoing = new Map();
   const titles=new Set(), descriptions=new Set();
