@@ -35,7 +35,7 @@ export default async function DesignDetailPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceStructuredData(`/services/design/${slug}`, service.title, service.heroSubtitle || service.shortDescription || service.title, "/services/design", settings["brand.name"] || "HavocX Agency")).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceStructuredData(`/services/design/${slug}`, settings[`service.${slug}.title`] || service.title, settings[`service.${slug}.heroSubtitle`] || service.heroSubtitle || service.shortDescription || service.title, "/services/design", settings["brand.name"] || "HavocX Agency")).replace(/</g, "\\u003c") }}
       />
       <ServiceDetailView detail={service} heroImage="/assets/images/services/menu-design.jpg" />
     </>

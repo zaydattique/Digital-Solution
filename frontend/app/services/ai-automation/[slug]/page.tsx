@@ -35,7 +35,7 @@ export default async function AIAutomationDetailPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceStructuredData(`/services/ai-automation/${slug}`, service.title, service.heroSubtitle || service.shortDescription || service.title, "/services/ai-automation", settings["brand.name"] || "HavocX Agency")).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceStructuredData(`/services/ai-automation/${slug}`, settings[`service.${slug}.title`] || service.title, settings[`service.${slug}.heroSubtitle`] || service.heroSubtitle || service.shortDescription || service.title, "/services/ai-automation", settings["brand.name"] || "HavocX Agency")).replace(/</g, "\\u003c") }}
       />
       <ServiceDetailView detail={service} heroImage="/assets/images/services/menu-ai-automation.jpg" />
     </>

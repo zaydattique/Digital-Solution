@@ -26,10 +26,10 @@ export function verifyAdminKey(value: string | undefined): boolean {
 
 export function createSiteRouter() {
   const router = Router();
-  router.get("/", async (_req, res, next) => {
+  router.get("/", async (req, res, next) => {
     try {
       const rows = await getDatabase().select().from(siteSettings);
-      const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
+      const privateKeys=new Set(["contact.formSubmitRecipient","checkout.whatsappNumber"]);const includePrivate=verifyAdminKey(req.get("X-Admin-Key"));const values = Object.fromEntries(rows.filter(row=>includePrivate||!privateKeys.has(row.key)).map(({ key, value }) => [key, value]));
       res.set("Cache-Control", "no-store");
       res.status(200).json({ success: true, data: values });
     } catch (error) { next(error); }
@@ -46,7 +46,7 @@ export function createSiteRouter() {
       const serviceBody=/^service\.[a-z0-9-]{3,64}\.body$/.test(key);
       const pageCopy=/^copy\.(home|about|process|technologies|services|portfolio|industries|insights|guides|reviews|contact|development|design)\.[a-zA-Z0-9]+$/.test(key);
       const editableServiceField = serviceBody || pageCopy || seoSetting || isEditableServiceSetting(key) || /^project[.][123][.](summary|scope|outcome)$/.test(key);
-      if ((!SITE_KEYS.includes(key as typeof SITE_KEYS[number]) && !editableServiceField) || typeof value !== "string" || value.length > (serviceBody ? 48000 : key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) {
+      if ((!SITE_KEYS.includes(key as typeof SITE_KEYS[number]) && !editableServiceField) || typeof value !== "string" || value.length > (serviceBody ? 48000 : key==="redirect.rules" ? 10000 : key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) {
         res.status(400).json({ success: false, error: { code: "INVALID_SETTING", message: "Invalid site setting" } }); return;
       }
       if (/^project[.][123][.]approved$/.test(key) && !["", "true", "false"].includes(value)) {
