@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { Router } from "express";
 import sharp from "sharp";
+import {getDatabase} from "../db/client.js";
+import {mediaAssets,cmsAudit} from "../db/schema.js";
 import { verifyAdminKey } from "./site.routes.js";
 
 type CloudinaryResponse = {
@@ -66,6 +68,7 @@ export function createMediaRouter() {
       if (!url || !url.startsWith("https://") || (video && !url.includes(".webm")) || (image && !url.includes(".webp"))) {
         throw new Error("Verified WebP/WebM output was not returned by the media provider");
       }
+      await getDatabase().transaction(async tx=>{await tx.insert(mediaAssets).values({url,format:video?"webm":"webp",bytes:bytes.length}).onConflictDoNothing();await tx.insert(cmsAudit).values({action:"media.upload",target:url});});
       res.set("Cache-Control", "no-store");
       res.status(201).json({ success: true, data: { url, format: video ? "webm" : "webp", bytes: bytes.length } });
     } catch {

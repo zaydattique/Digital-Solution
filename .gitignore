@@ -55,3 +55,10 @@ set-secrets.cjs
 *.keystore
 .dev.vars*
 **/secrets.local.*
+
+# Local backups and exports contain confidential business data.
+*.dump
+*.backup
+*.sql.gz
+havocx-content-backup*.json
+havocx-enquiries*.csv

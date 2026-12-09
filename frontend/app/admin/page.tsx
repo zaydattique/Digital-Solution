@@ -1,8 +1,7 @@
-import { redirect } from "next/navigation";
 import { brandPackFiles } from "@/src/components/brand/assets";
 import { getSiteSettings } from "@/src/lib/site";
 import { SERVICE_ITEM_ROUTES } from "@/src/features/services/data/services";
-import { isAdminAuthenticated, logOut, saveSetting, uploadMedia } from "./actions";
+import { requireAdminRole, logOut, saveSetting, uploadMedia, getAdminOverview } from "./actions";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Content Admin | HavocX", robots: { index: false, follow: false } };
 const groups = {
@@ -17,17 +16,19 @@ const groups = {
   "Service page copy and images": [...new Set(Object.values(SERVICE_ITEM_ROUTES).map((route) => route.split("/").pop()).filter((slug): slug is string => Boolean(slug)))].flatMap((slug) => [`service.${slug}.title`, `service.${slug}.heroSubtitle`, `service.${slug}.shortDescription`, `service.${slug}.imageUrl`]),
 };
 export default async function Admin() {
-  if (!await isAdminAuthenticated()) redirect("/admin/login");
+  await requireAdminRole("owner");
   const settings = await getSiteSettings();
-  return <main className="hx-admin-shell"><aside className="hx-admin-sidebar"><a href="/admin" className="hx-admin-wordmark">HavocX / Admin</a><nav aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/enquiries">Enquiries</a><a href="/admin/audit">Audit log</a><a href="/admin/guides">Development guides</a><a href="#media">Media uploads</a>{Object.keys(groups).map(group=><a key={group} href={"#"+group.toLowerCase().replaceAll(" ","-")}>{group}</a>)}</nav><a href="/">View website</a></aside><div className="hx-admin-content">
+  let overview:Awaited<ReturnType<typeof getAdminOverview>>|null=null;try{overview=await getAdminOverview();}catch{}
+  return <main className="hx-admin-shell"><aside className="hx-admin-sidebar"><a href="/admin" className="hx-admin-wordmark">HavocX / Admin</a><nav aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/enquiries">Enquiries</a><a href="/admin/audit">Audit log</a><a href="/admin/accounts">Accounts</a><a href="/admin/guides">Development guides</a><a href="/admin/media">Media library</a><a href="/admin/revisions">Revision history</a><a href="#media">Media uploads</a>{Object.keys(groups).map(group=><a key={group} href={"#"+group.toLowerCase().replaceAll(" ","-")}>{group}</a>)}</nav><a href="/">View website</a></aside><div className="hx-admin-content">
     <header style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
       <div><h1>HavocX content manager</h1><p>Changes are stored in PostgreSQL and shown across the public site.</p></div>
       <form action={logOut}><button type="submit">Sign out</button></form>
     </header>
+    <section aria-label="CMS overview"><h2>Operations overview</h2>{overview?<div className="hx-admin-brand-grid">{[["Stored enquiries",overview.enquiries.reduce((sum,row)=>sum+row.count,0)],["New enquiries",overview.enquiries.find(row=>row.status==="new")?.count??0],["CMS guide records",overview.guideRecords],["Uploaded media",overview.mediaAssets],["Active staff accounts",overview.activeStaff]].map(([label,value])=><div key={label}><h3>{value}</h3><p>{label}</p></div>)}</div>:<p role="status">Database overview unavailable.</p>}<p><a href="/admin/export/content">Download content backup (JSON)</a></p><p><a href="/admin/export/enquiries">Download enquiry records (CSV)</a></p></section>
     <section aria-labelledby="brand-pack-title" className="hx-admin-brand-pack"><h2 id="brand-pack-title">Approved brand assets</h2><p>Original logo, favicon, profile and platform artwork. Download the correct file for the intended platform.</p><div className="hx-admin-brand-grid">{brandPackFiles.map(asset=><a href={asset.url} download key={asset.url}><span className="hx-admin-brand-thumbnail">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={asset.url} alt="" loading="lazy"/></span><span>{asset.label}</span><small>Download ↓</small></a>)}</div></section>
     <section id="media" aria-label="Media uploads" style={{ marginTop: 40, padding: 20, border: "1px solid #9A9A9A", borderRadius: 14 }}>
       <h2>Upload approved brand and campaign media</h2>
-      <p>JPEG/PNG/WebP images become compressed WebP. MP4/WebM videos are converted to WebM by the configured media provider. You must own the upload rights. Maximum 8 MB images or 24 MB videos.</p>
+      <p>JPEG/PNG/WebP images become compressed WebP. MP4/WebM videos are converted to WebM by the configured media provider. You must own the upload rights. Maximum 4 MB per upload.</p>
       <form action={uploadMedia} style={{ display: "grid", gap: 14, maxWidth: 560 }}>
         <label htmlFor="media-slot">Asset placement</label>
         <select id="media-slot" name="key" required style={{ color: "#0B0B0B", padding: 12 }}>

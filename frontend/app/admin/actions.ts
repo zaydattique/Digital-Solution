@@ -13,20 +13,23 @@ async function sessionRequest(path:string,body:Record<string,string>={}){
  if(!endpoint||!token||token.length<32)return null;
  try{return await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Key":token},body:JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(5000)});}catch{return null;}
 }
-export async function isAdminAuthenticated(){
+export async function getAdminRole(){
  const session=(await cookies()).get(COOKIE)?.value;
- if(!session||!/^[a-f0-9]{64}$/.test(session))return false;
- return (await sessionRequest("sessions/check",{tokenHash:digest(session)}))?.ok===true;
+ if(!session||!/^[a-f0-9]{64}$/.test(session))return null;
+ const response=await sessionRequest("sessions/check",{tokenHash:digest(session)});if(!response?.ok)return null;const result=await response.json() as {data?:{role?:string}};const role=result.data?.role;return role==="owner"||role==="editor"||role==="sales"?role:null;
 }
+export async function isAdminAuthenticated(){return (await getAdminRole())!==null;}
+export async function requireAdminRole(...roles:string[]){const role=await getAdminRole();if(!role)redirect("/admin/login");if(!roles.includes(role))redirect(role==="editor"?"/admin/guides":role==="sales"?"/admin/enquiries":"/admin");return role;}
 export async function logIn(form:FormData){
  const gate=await sessionRequest("attempt");
  if(!gate?.ok)redirect("/admin/login?error=unavailable");
- const password=form.get("password"),expected=process.env.ADMIN_PASSWORD;
- if(typeof password!=="string"||password.length>1024||!expected||expected.length<16||!timingSafeEqual(Buffer.from(digest(password),"hex"),Buffer.from(digest(expected),"hex")))redirect("/admin/login?error=invalid");
- const token=randomBytes(32).toString("hex");
- if(!(await sessionRequest("sessions/create",{tokenHash:digest(token)}))?.ok)redirect("/admin/login?error=unavailable");
+ const password=form.get("password"),expected=process.env.ADMIN_PASSWORD,email=String(form.get("email")||"").trim().toLowerCase();
+ const token=randomBytes(32).toString("hex");let role="owner";
+ if(typeof password!=="string"||password.length>256)redirect("/admin/login?error=invalid");
+ if(email){const response=await sessionRequest("accounts/login",{email,password,tokenHash:digest(token)});if(!response?.ok)redirect("/admin/login?error=invalid");role=(await response.json()).data.role;}
+ else{if(!expected||expected.length<16||!timingSafeEqual(Buffer.from(digest(password),"hex"),Buffer.from(digest(expected),"hex")))redirect("/admin/login?error=invalid");if(!(await sessionRequest("sessions/create",{tokenHash:digest(token)}))?.ok)redirect("/admin/login?error=unavailable");}
  (await cookies()).set(COOKIE,token,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/admin",maxAge:14400});
- redirect("/admin");
+ redirect(role==="editor"?"/admin/guides":role==="sales"?"/admin/enquiries":"/admin");
 }
 export async function logOut(){
  const session=(await cookies()).get(COOKIE)?.value;
@@ -35,7 +38,7 @@ export async function logOut(){
  redirect("/admin/login");
 }
 export async function saveSetting(form: FormData) {
-  if (!await isAdminAuthenticated()) redirect("/admin/login");
+  await requireAdminRole("owner");
   const key = form.get("key"), value = form.get("value");
   if (typeof key !== "string" || typeof value !== "string" || value.length > (key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) throw new Error("Invalid setting");
   const endpoint = backendAddress(`api/v1/site/${encodeURIComponent(key)}`);
@@ -52,14 +55,14 @@ export async function saveSetting(form: FormData) {
 }
 
 export async function uploadMedia(form: FormData) {
-  if (!await isAdminAuthenticated()) redirect("/admin/login");
+  await requireAdminRole("owner");
   const key = form.get("key"), file = form.get("file");
   const allowed = ["brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl", "home.heroImageUrl", "home.heroVideoUrl"];
-  if (typeof key !== "string" || (!allowed.includes(key) && !/^service[.][a-z0-9-]{3,64}[.]imageUrl$/.test(key)) || !(file instanceof File)) throw new Error("Invalid upload");
+  if (typeof key !== "string" || (key !== "library" && !allowed.includes(key) && !/^service[.][a-z0-9-]{3,64}[.]imageUrl$/.test(key)) || !(file instanceof File)) throw new Error("Invalid upload");
   const mime = file.type;
   const image = ["image/jpeg", "image/png", "image/webp"].includes(mime);
   const video = ["video/mp4", "video/webm"].includes(mime);
-  if ((!image && !video) || (video && key !== "home.heroVideoUrl") || (image && key === "home.heroVideoUrl") || file.size > (image ? 8 : 24) * 1024 * 1024) {
+  if ((!image && !video) || (video && key !== "home.heroVideoUrl" && key !== "library") || (image && key === "home.heroVideoUrl") || file.size > 4 * 1024 * 1024) {
     throw new Error("Unsupported or oversized media");
   }
   const endpoint = backendAddress("api/v1/media");
@@ -73,6 +76,7 @@ export async function uploadMedia(form: FormData) {
   const result = await uploaded.json() as { data?: { url?: string } };
   const url = result.data?.url;
   if (!url || !url.startsWith("https://")) throw new Error("Media provider did not return a secure URL");
+  if(key==="library")redirect("/admin/media?uploaded=1");
   const saved = await fetch(backendAddress(`api/v1/site/${encodeURIComponent(key)}`)!, {
     method: "PUT", headers: { "X-Admin-Key": token, "Content-Type": "application/json" },
     body: JSON.stringify({ value: url }), cache: "no-store",
@@ -83,6 +87,27 @@ export async function uploadMedia(form: FormData) {
   redirect("/admin?uploaded=1");
 }
 
-export async function saveEnquiry(form:FormData){if(!await isAdminAuthenticated())redirect("/admin/login");const id=Number(form.get("id")),status=form.get("status"),notes=form.get("notes");if(!Number.isSafeInteger(id)||id<1||typeof status!=="string"||typeof notes!=="string"||notes.length>4000)throw new Error("Invalid enquiry");const endpoint=backendAddress("api/v1/enquiries/"+id),token=process.env.INTERNAL_CMS_TOKEN;if(!endpoint||!token)throw new Error("Enquiry service unavailable");const response=await fetch(endpoint,{method:"PUT",headers:{"X-Admin-Key":token,"Content-Type":"application/json"},body:JSON.stringify({status,notes}),cache:"no-store",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("Enquiry could not be updated");revalidatePath("/admin/enquiries");redirect("/admin/enquiries?saved=1");}
+export async function saveEnquiry(form:FormData){await requireAdminRole("owner","sales");const id=Number(form.get("id")),status=form.get("status"),notes=form.get("notes");if(!Number.isSafeInteger(id)||id<1||typeof status!=="string"||typeof notes!=="string"||notes.length>4000)throw new Error("Invalid enquiry");const endpoint=backendAddress("api/v1/enquiries/"+id),token=process.env.INTERNAL_CMS_TOKEN;if(!endpoint||!token)throw new Error("Enquiry service unavailable");const response=await fetch(endpoint,{method:"PUT",headers:{"X-Admin-Key":token,"Content-Type":"application/json"},body:JSON.stringify({status,notes}),cache:"no-store",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("Enquiry could not be updated");revalidatePath("/admin/enquiries");redirect("/admin/enquiries?saved=1");}
 
-export async function saveGuide(form:FormData){if(!await isAdminAuthenticated())redirect("/admin/login");const slug=String(form.get("slug")||"");if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>110)throw new Error("Invalid guide slug");const intent=form.get("intent");const endpoint=backendAddress("api/v1/guides/"+slug),token=process.env.INTERNAL_CMS_TOKEN;if(!endpoint||!token)throw new Error("Content service unavailable");const request= intent==="publish"?{intent:"publish"}:{intent:"draft",guide:{slug,title:form.get("title"),description:form.get("description"),market:form.get("market"),area:form.get("area"),industry:form.get("industry"),service:form.get("service"),focus:SERVICE_ITEM_ROUTES[String(form.get("service")||"")]?.split("/").pop()||"",sections:JSON.parse(String(form.get("sections")||"[]")),sources:JSON.parse(String(form.get("sources")||"[]"))}};const response=await fetch(endpoint,{method:"PUT",headers:{"X-Admin-Key":token,"Content-Type":"application/json"},body:JSON.stringify(request),cache:"no-store",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("Guide update failed. Check the guide fields and sources.");updateTag("published-guides");revalidatePath("/","layout");redirect("/admin/guides?slug="+encodeURIComponent(slug)+"&saved="+(intent==="publish"?"published":"draft"));}
+export async function saveGuide(form:FormData){await requireAdminRole(...(form.get("intent")==="publish"?["owner"]:["owner","editor"]));const slug=String(form.get("slug")||"");if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>110)throw new Error("Invalid guide slug");const intent=form.get("intent");const endpoint=backendAddress("api/v1/guides/"+slug),token=process.env.INTERNAL_CMS_TOKEN;if(!endpoint||!token)throw new Error("Content service unavailable");const request= intent==="publish"?{intent:"publish"}:{intent:"draft",guide:{slug,title:form.get("title"),description:form.get("description"),market:form.get("market"),area:form.get("area"),industry:form.get("industry"),service:form.get("service"),focus:SERVICE_ITEM_ROUTES[String(form.get("service")||"")]?.split("/").pop()||"",sections:form.getAll("sectionHeading").map((heading,i)=>({heading:String(heading).trim(),body:String(form.getAll("sectionBody")[i]||"").trim()})).filter(section=>section.heading||section.body),sources:form.getAll("sourceLabel").map((label,i)=>({label:String(label).trim(),url:String(form.getAll("sourceUrl")[i]||"").trim()})).filter(source=>source.label||source.url)}};const response=await fetch(endpoint,{method:"PUT",headers:{"X-Admin-Key":token,"Content-Type":"application/json"},body:JSON.stringify(request),cache:"no-store",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("Guide update failed. Check the guide fields and sources.");updateTag("published-guides");revalidatePath("/","layout");redirect("/admin/guides?slug="+encodeURIComponent(slug)+"&saved="+(intent==="publish"?"published":"draft"));}
+
+async function accountRequest(method:string,path:string,body?:object){
+ await requireAdminRole("owner");
+ const session=(await cookies()).get(COOKIE)?.value,token=process.env.INTERNAL_CMS_TOKEN,url=backendAddress("api/v1/admin/accounts"+path);
+ if(!session||!token||!url)throw new Error("Account service unavailable");
+ const response=await fetch(url,{method,headers:{"X-Admin-Key":token,"X-Admin-Session":digest(session),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{}),cache:"no-store",signal:AbortSignal.timeout(10000)});
+ if(!response.ok)throw new Error("Account operation failed. Check the supplied details.");
+ return response.json();
+}
+export async function listAdminAccounts(){return (await accountRequest("GET","")).data as {email:string;role:string;disabled:boolean;createdAt:string}[];}
+export async function createAdminAccount(form:FormData){await accountRequest("POST","",{email:form.get("email"),password:form.get("password"),role:form.get("role")});redirect("/admin/accounts?saved=1");}
+export async function updateAdminAccount(form:FormData){const email=String(form.get("email")||"");const intent=form.get("intent");await accountRequest("PUT","/"+encodeURIComponent(email),intent==="password"?{intent,password:form.get("password")}:{intent:"access",disabled:form.get("disabled")==="true",role:form.get("role")});redirect("/admin/accounts?saved=1");}
+
+async function operationsRequest(path:string,method="GET"){await requireAdminRole("owner");const session=(await cookies()).get(COOKIE)?.value,token=process.env.INTERNAL_CMS_TOKEN,url=backendAddress("api/v1/admin/"+path);if(!session||!token||!url)throw new Error("Operations service unavailable");const response=await fetch(url,{method,headers:{"X-Admin-Key":token,"X-Admin-Session":digest(session)},cache:"no-store",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("Operation failed");return response.json();}
+export async function listMediaAssets(){return (await operationsRequest("media")).data as {id:number;url:string;format:string;bytes:number;createdAt:string}[];}
+export async function listRevisions(){return (await operationsRequest("revisions")).data as {id:number;action:string;target:string;previous:string;createdAt:string}[];}
+export async function restoreGuideRevision(form:FormData){const id=Number(form.get("id"));if(!Number.isSafeInteger(id)||id<1)throw new Error("Invalid revision");await operationsRequest("revisions/"+id+"/restore","POST");redirect("/admin/revisions?restored=1");}
+export async function restoreSettingRevision(form:FormData){const id=Number(form.get("id"));const revisions=await listRevisions();const revision=revisions.find(row=>row.id===id&&row.action==="setting.update");if(!revision||["contact.formSubmitRecipient","checkout.whatsappNumber"].includes(revision.target))throw new Error("Revision unavailable");const data=new FormData();data.set("key",revision.target);data.set("value",revision.previous);await saveSetting(data);}
+
+export async function getAdminOverview(){return (await operationsRequest("overview")).data as {enquiries:{status:string;count:number}[];guideRecords:number;mediaAssets:number;activeStaff:number};}
+export async function fetchAdminExport(kind:string){await requireAdminRole(...(kind==="enquiries"?["owner","sales"]:["owner"]));if(!["enquiries","content"].includes(kind))throw new Error("Unknown export");const session=(await cookies()).get(COOKIE)?.value,token=process.env.INTERNAL_CMS_TOKEN,url=backendAddress("api/v1/admin/export/"+kind);if(!session||!token||!url)throw new Error("Export unavailable");const response=await fetch(url,{headers:{"X-Admin-Key":token,"X-Admin-Session":digest(session)},cache:"no-store",signal:AbortSignal.timeout(15000)});if(!response.ok)throw new Error("Export failed");return await response.text();}
