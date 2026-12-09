@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
+import {pageCopyDefaults} from "@/src/features/content/page-copy-defaults";
 import { SERVICE_ITEM_ROUTES } from "@/src/features/services/data/services";
 import { backendAddress } from "@/src/lib/site";
 
@@ -39,7 +40,7 @@ export async function logOut(){
 }
 async function persistSetting(key: FormDataEntryValue|null, value: FormDataEntryValue|null) {
   await requireAdminRole("owner");
-  if (typeof key !== "string" || typeof value !== "string" || value.length > (key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) throw new Error("Invalid setting");
+  if (typeof key !== "string" || typeof value !== "string" || value.length > (/^service\.[a-z0-9-]{3,64}\.body$/.test(key) ? 48000 : key==="redirect.rules" ? 10000 : key.startsWith("legal.") && key.endsWith("Body") ? 12000 : 3000)) throw new Error("Invalid setting");
   const endpoint = backendAddress(`api/v1/site/${encodeURIComponent(key)}`);
   const token = process.env.INTERNAL_CMS_TOKEN;
   if (!endpoint || !token) throw new Error("Site content service is not configured");
@@ -134,3 +135,10 @@ export async function saveContentRecord(form:FormData){
 
 export async function saveNavigation(form:FormData){const group=form.get("group");if(group!=="primary"&&group!=="footer")throw new Error("Invalid navigation group");const links=form.getAll("href").map((href,i)=>({href:String(href),label:String(form.getAll("label")[i]||"").trim(),order:Number(form.getAll("order")[i])})).sort((a,b)=>a.order-b.order).map(({href,label})=>({href,label}));await persistSetting("navigation."+group,JSON.stringify(links));redirect("/admin/navigation?saved=1");}
 export async function saveSeoRecord(form:FormData){const path=String(form.get("path")||"");if(!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+){0,2})?$/.test(path))throw new Error("Invalid page path");await persistSetting("seo.page:"+path,JSON.stringify({title:String(form.get("title")||"").trim(),description:String(form.get("description")||"").trim()}));redirect("/admin/seo?path="+encodeURIComponent(path)+"&saved=1");}
+
+export async function saveServiceBody(form:FormData){await requireAdminRole("owner");const slug=String(form.get("slug")||"");if(!/^[a-z0-9-]{3,64}$/.test(slug))throw new Error("Invalid service");const pairs=(name:string)=>form.getAll(name+"Title").map((title,i)=>({title:String(title).trim(),desc:String(form.getAll(name+"Body")[i]||"").trim()})).filter(row=>row.title||row.desc);const faq=form.getAll("question").map((q,i)=>({question:String(q).trim(),answer:String(form.getAll("answer")[i]||"").trim()})).filter(row=>row.question||row.answer);await persistSetting("service."+slug+".body",JSON.stringify({deliverables:pairs("deliverable"),workflowSteps:pairs("workflow"),techStack:String(form.get("techStack")||"").split("\n").map(x=>x.trim()).filter(Boolean),faq}));redirect("/admin/services?slug="+encodeURIComponent(slug)+"&saved=1");}
+export async function savePageCopy(form:FormData){await requireAdminRole("owner");const group=String(form.get("group")||""),field=String(form.get("field")||"");if(!Object.hasOwn(pageCopyDefaults,group)||!Object.hasOwn(pageCopyDefaults[group],field))throw new Error("Invalid page field");await persistSetting("copy."+group+"."+field,form.get("value"));redirect("/admin/pages?group="+group+"&saved=1");}
+
+export async function saveRedirectRules(form:FormData){await requireAdminRole("owner");const sources=form.getAll("source"),destinations=form.getAll("destination"),statuses=form.getAll("status");const rules=sources.map((source,i)=>({source:String(source).trim(),destination:String(destinations[i]||""),permanent:statuses[i]!=="temporary"})).filter(row=>row.source);await persistSetting("redirect.rules",JSON.stringify(rules));redirect("/admin/redirects?saved=1");}
+
+export async function saveServiceField(form:FormData){await requireAdminRole("owner");const slug=String(form.get("slug")||""),field=String(form.get("field")||"");if(!/^[a-z0-9-]{3,64}$/.test(slug)||!["title","heroSubtitle","shortDescription","imageUrl"].includes(field))throw new Error("Invalid service field");await persistSetting("service."+slug+"."+field,form.get("value"));redirect("/admin/services?slug="+encodeURIComponent(slug)+"&saved=1");}

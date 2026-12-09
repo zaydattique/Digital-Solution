@@ -175,4 +175,23 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
  await request(app).put("/api/v1/site/"+encodeURIComponent("seo.page:/about")).set("X-Admin-Key",token).send({value:JSON.stringify({title:"<script>Invalid</script>",description:""})}).expect(400);
  }finally{await db.delete(contentEntries).where(eq(contentEntries.key,key));await db.delete(contentEntries).where(eq(contentEntries.key,"testimonial:integration-consent-test"));await db.delete(cmsAudit).where(eq(cmsAudit.target,key));await db.delete(cmsAudit).where(eq(cmsAudit.target,"testimonial:integration-consent-test"));await db.delete(adminSessions).where(eq(adminSessions.tokenHash,hash));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
  });
+ it("validates service body, page copy, and retired URL rules; hides private settings from public reads",async()=>{
+ const old=process.env.INTERNAL_CMS_TOKEN,token="integration-cms-token-12345678901234567890";process.env.INTERNAL_CMS_TOKEN=token;
+ const db=getDatabase(),keys=["service.custom-website-development.body","copy.home.studioTitle","redirect.rules","contact.formSubmitRecipient"];
+ const app=createApp({env:loadEnv(),contactService:{submit:vi.fn(async()=>{throw new Error("Not used")})}});
+ const set=(key:string,value:string)=>request(app).put("/api/v1/site/"+encodeURIComponent(key)).set("X-Admin-Key",token).send({value});
+ try{
+ const body={deliverables:[{title:"Integration test deliverable",desc:"A valid content record."}],workflowSteps:[{title:"Test",desc:"Test the workflow."}],techStack:["Next.js"],faq:[]};
+ await set(keys[0],JSON.stringify({...body,deliverables:[]})).expect(400);
+ await set(keys[0],JSON.stringify(body)).expect(200);
+ await set(keys[1],"<script>invalid</script>").expect(400);
+ await set(keys[1],"Integration test homepage text").expect(200);
+ await set(keys[2],JSON.stringify([{source:"/admin/login",destination:"/services",permanent:true}])).expect(400);
+ await set(keys[2],JSON.stringify([{source:"/retired-test",destination:"https://example.com",permanent:true}])).expect(400);
+ await set(keys[2],JSON.stringify([{source:"/retired-test",destination:"/services",permanent:true}])).expect(200);
+ await set(keys[3],"integration-private@example.com").expect(200);
+ const visible=await request(app).get("/api/v1/site").expect(200);expect(visible.body.data).not.toHaveProperty(keys[3]);expect(JSON.parse(visible.body.data[keys[0]])).toEqual(body);
+ const privateView=await request(app).get("/api/v1/site").set("X-Admin-Key",token).expect(200);expect(privateView.body.data[keys[3]]).toBe("integration-private@example.com");
+ }finally{for(const key of keys){await db.delete(siteSettings).where(eq(siteSettings.key,key));await db.delete(cmsAudit).where(eq(cmsAudit.target,key));}if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
+ });
 });

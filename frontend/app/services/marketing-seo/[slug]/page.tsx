@@ -1,3 +1,4 @@
+import { redirectRetiredPath } from "@/src/features/content/redirect-server";
 import type { Metadata } from "next";
 import { pageMetadata, serviceStructuredData } from "@/src/lib/seo";
 import { getSiteSettings } from "@/src/lib/site";
@@ -27,6 +28,7 @@ export default async function MarketingSeoSubServicePage({ params }: PageProps) 
   const detail = marketingSeoSubServices[slug];
 
   if (!detail) {
+    await redirectRetiredPath("/services/marketing-seo/"+slug);
     notFound();
   }
 
@@ -35,7 +37,7 @@ export default async function MarketingSeoSubServicePage({ params }: PageProps) 
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceStructuredData(`/services/marketing-seo/${slug}`, detail.title, detail.description || detail.headline || detail.title, "/services/marketing-seo", settings["brand.name"] || "HavocX Agency")).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceStructuredData(`/services/marketing-seo/${slug}`, settings[`service.${slug}.title`] || detail.title, settings[`service.${slug}.heroSubtitle`] || detail.description || detail.headline || detail.title, "/services/marketing-seo", settings["brand.name"] || "HavocX Agency")).replace(/</g, "\\u003c") }}
       />
       <ServiceDetailView detail={detail} heroImage="/assets/images/services/menu-marketing-seo.jpg" />
     </>

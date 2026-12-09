@@ -44,7 +44,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const siteSettings = await getSiteSettings();
-  const publicSettings=Object.fromEntries(Object.entries(siteSettings).filter(([key])=>!['contact.formSubmitRecipient','checkout.whatsappNumber'].includes(key)));
+  const publicSettings=Object.fromEntries(Object.entries(siteSettings).filter(([key])=>!['contact.formSubmitRecipient','checkout.whatsappNumber'].includes(key)&&(/^(brand|contact|social|navigation|footer)\./.test(key)||key.startsWith('copy.contact.'))));
   return (
     <html lang="en" className="ds-motion-ready">
       <body

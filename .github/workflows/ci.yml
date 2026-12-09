@@ -177,3 +177,69 @@ jobs:
           name: lighthouse-reports
           path: frontend/lighthouse-reports
           if-no-files-found: warn
+
+  cms-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: havocx_cms_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d havocx_cms_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI: "1"
+      DATABASE_SSL_MODE: disable
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/havocx_cms_test
+      RESEND_API_KEY: re_ci_placeholder
+      ADMIN_EMAIL: admin@example.com
+      CORS_ORIGINS: http://127.0.0.1:39480
+      SITE_URL: https://seo-ci.example.test
+      BACKEND_URL: http://127.0.0.1:4000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - name: Generate isolated test credentials
+        run: |
+          set -e
+          token=$(openssl rand -hex 32)
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$token"
+          echo "::add-mask::$password"
+          echo "INTERNAL_CMS_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend
+      - run: npm run db:migrate --prefix backend
+      - run: npm run build --prefix backend
+      - run: npm run build --prefix frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Test authenticated CMS and real database publication
+        run: |
+          set -euo pipefail
+          npm run start --prefix backend > /tmp/havocx-cms-backend.log 2>&1 &
+          backend=$!
+          trap 'kill "$backend" || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4000/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4000/api/health >/dev/null
+          cd frontend
+          npx playwright test --config=playwright.cms.config.ts

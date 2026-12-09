@@ -55,7 +55,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const endpoint = backendAddress("api/v1/site");
   if (!endpoint) return defaultSiteSettings;
   try {
-    const response = await fetch(endpoint, { next: { revalidate: 60, tags: ["public-site-settings"] }, signal: AbortSignal.timeout(3500) });
+    const token=process.env.INTERNAL_CMS_TOKEN;const response = await fetch(endpoint, { ...(token&&token.length>=32?{headers:{"X-Admin-Key":token}}:{}), next: { revalidate: 60, tags: ["public-site-settings"] }, signal: AbortSignal.timeout(3500) });
     if (!response.ok) return defaultSiteSettings;
     const data: unknown = await response.json();
     if (typeof data !== "object" || data === null || !("data" in data) || typeof data.data !== "object" || data.data === null) return defaultSiteSettings;
