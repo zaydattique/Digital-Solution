@@ -1,3 +1,4 @@
+import { redirectRetiredPath } from "@/src/features/content/redirect-server";
 import type { Metadata } from "next";
 import { pageMetadata, serviceStructuredData } from "@/src/lib/seo";
 import { getSiteSettings } from "@/src/lib/site";
@@ -25,6 +26,7 @@ export default async function AIAutomationDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const service = aiAutomationServices.find((s) => s.slug === slug);
   if (!service) {
+    await redirectRetiredPath("/services/ai-automation/"+slug);
     notFound();
   }
 

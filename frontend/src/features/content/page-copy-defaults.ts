@@ -106,4 +106,11 @@ export const pageCopyDefaults:Record<string,Record<string,string>>={
     "intro": "Every project starts with your business needs. We connect creative strategy, design and engineering around a defined scope.",
     "sectionTitle": "How we work."
   }
+,
+"contact":{
+  "title": "Tell us about your next project.",
+  "intro": "Tell us about the website, application or software system you need. We will review the details and discuss the next practical step.",
+  "formTitle": "Share a little context.",
+  "formIntro": "Share your contact details and a short project brief. Required fields are marked."
+}
 };

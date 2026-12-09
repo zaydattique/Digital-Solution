@@ -7,7 +7,7 @@ import { cmsAudit, siteSettings } from "../db/schema.js";
 
 export const SITE_KEYS = [
   "brand.name", "brand.tagline", "brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl",
-  "navigation.primary", "navigation.footer", "footer.heading", "footer.ctaLabel",
+  "redirect.rules", "navigation.primary", "navigation.footer", "footer.heading", "footer.ctaLabel",
   "brand.description", "home.heroTitle", "home.heroDescription", "home.heroImageUrl", "home.heroVideoUrl",
   "contact.email", "contact.phone", "contact.phoneSecondary", "contact.formSubmitRecipient",
   "project.1.approved", "project.2.approved", "project.3.approved", "project.1.title", "project.1.imageUrl", "project.1.href", "project.1.discipline", "project.2.title", "project.2.imageUrl", "project.2.href", "project.2.discipline", "project.3.title", "project.3.imageUrl", "project.3.href", "project.3.discipline",
@@ -52,6 +52,7 @@ export function createSiteRouter() {
       if (/^project[.][123][.]approved$/.test(key) && !["", "true", "false"].includes(value)) {
         res.status(400).json({ success: false, error: { code: "INVALID_APPROVAL", message: "Use true or false for project approval" } }); return;
       }
+      if(key==="redirect.rules"){const path=z.string().max(180).regex(/^\/[a-z0-9-]+(?:\/[a-z0-9-]+){0,5}$/).refine(s=>!/^\/(admin|api|checkout|assets|_next|services\/software-tools)(\/|$)/.test(s));const allowed=["/","/about","/services","/services/development","/services/design","/services/marketing-seo/technical-seo","/portfolio","/process","/technologies","/industries","/insights","/guides","/reviews","/book-a-demo","/privacy-policy","/terms-of-service"];const schema=z.array(z.object({source:path,destination:z.string().refine(s=>allowed.includes(s)),permanent:z.boolean()}).strict()).max(30);try{const result=schema.safeParse(JSON.parse(value));if(!result.success||new Set(result.data.map(row=>row.source)).size!==result.data.length||result.data.some(row=>allowed.includes(row.source)))throw new Error("Invalid redirect");}catch{res.status(400).json({success:false,error:{code:"INVALID_REDIRECT",message:"Use a unique retired path and a supported public destination."}});return;}}
       if(serviceBody){const plain=z.string().trim().min(1).max(2500).refine(s=>!/<\/?[a-z][^>]*>/i.test(s));const schema=z.object({deliverables:z.array(z.object({title:plain,desc:plain}).strict()).min(1).max(12),workflowSteps:z.array(z.object({title:plain,desc:plain}).strict()).min(1).max(12),techStack:z.array(z.string().trim().min(1).max(80)).max(24),faq:z.array(z.object({question:plain,answer:plain}).strict()).max(12)}).strict();try{if(!schema.safeParse(JSON.parse(value)).success)throw new Error("Invalid service body");}catch{res.status(400).json({success:false,error:{code:"INVALID_SERVICE_BODY",message:"Invalid service sections"}});return;}}
       if(pageCopy&&/<\/?[a-z][^>]*>/i.test(value)){res.status(400).json({success:false,error:{code:"INVALID_COPY",message:"Use plain text"}});return;}
       if (key==="navigation.primary"||key==="navigation.footer") {

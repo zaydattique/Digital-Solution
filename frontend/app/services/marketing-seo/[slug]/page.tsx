@@ -1,3 +1,4 @@
+import { redirectRetiredPath } from "@/src/features/content/redirect-server";
 import type { Metadata } from "next";
 import { pageMetadata, serviceStructuredData } from "@/src/lib/seo";
 import { getSiteSettings } from "@/src/lib/site";
@@ -27,6 +28,7 @@ export default async function MarketingSeoSubServicePage({ params }: PageProps) 
   const detail = marketingSeoSubServices[slug];
 
   if (!detail) {
+    await redirectRetiredPath("/services/marketing-seo/"+slug);
     notFound();
   }
 

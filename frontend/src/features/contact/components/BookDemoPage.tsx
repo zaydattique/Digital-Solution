@@ -5,6 +5,7 @@ import { CountryPhone, formatPhone } from "./CountryPhone";
 import { FormEvent, useState } from "react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
 import { AgencyFooter } from "@/src/components/layout/AgencyFooter";
+import { copy } from "@/src/features/content/page-copy";
 import { useSite } from "@/src/components/brand/SiteContext";
 import { ApiClientError, submitContactRequest } from "@/src/lib/api/contact";
 import { engineeringMenuGroups, serviceMenuGroups } from "@/src/features/services/data/services";
@@ -53,6 +54,7 @@ export default function BookDemoPage({
     subService: initialSubService,
   }));
   const site = useSite();
+  const c=(field:string,fallback:string)=>copy(site,"contact",field,fallback);
   const contactEmail = site["contact.email"];
   const contactPhones = [site["contact.phone"], site["contact.phoneSecondary"]].filter(Boolean);
   const [country, setCountry] = useState("GB");
@@ -162,9 +164,9 @@ export default function BookDemoPage({
       <main className="ds-booking-main">
         <section className="ds-booking-intro" aria-labelledby="booking-title">
           <span className="ds-booking-kicker">Contact our team</span>
-          <h1 id="booking-title">Tell us about your next project.</h1>
+          <h1 id="booking-title">{c("title","Tell us about your next project.")}</h1>
           <p>
-            Tell us about the website, application or software system you need. We will review the details and discuss the next practical step.
+            {c("intro","Tell us about the website, application or software system you need. We will review the details and discuss the next practical step.")}
           </p>
           {(contactEmail || contactPhones.length > 0) && <div className="ds-booking-contact-note">
             <span>Prefer a direct conversation?</span>
@@ -177,8 +179,8 @@ export default function BookDemoPage({
         <section className="ds-booking-form-section" aria-labelledby="booking-form-title">
           <div className="ds-booking-form-heading">
             <span className="ds-booking-kicker">Start a conversation</span>
-            <h2 id="booking-form-title">Share a little context.</h2>
-            <p>Share your contact details and a short project brief. Required fields are marked.</p>
+            <h2 id="booking-form-title">{c("formTitle","Share a little context.")}</h2>
+            <p>{c("formIntro","Share your contact details and a short project brief. Required fields are marked.")}</p>
           </div>
 
           <form className="ds-booking-form" onSubmit={handleSubmit} noValidate>
