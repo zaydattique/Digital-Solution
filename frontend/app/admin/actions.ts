@@ -111,3 +111,24 @@ export async function restoreSettingRevision(form:FormData){const id=Number(form
 
 export async function getAdminOverview(){return (await operationsRequest("overview")).data as {enquiries:{status:string;count:number}[];guideRecords:number;mediaAssets:number;activeStaff:number};}
 export async function fetchAdminExport(kind:string){await requireAdminRole(...(kind==="enquiries"?["owner","sales"]:["owner"]));if(!["enquiries","content"].includes(kind))throw new Error("Unknown export");const session=(await cookies()).get(COOKIE)?.value,token=process.env.INTERNAL_CMS_TOKEN,url=backendAddress("api/v1/admin/export/"+kind);if(!session||!token||!url)throw new Error("Export unavailable");const response=await fetch(url,{headers:{"X-Admin-Key":token,"X-Admin-Session":digest(session)},cache:"no-store",signal:AbortSignal.timeout(15000)});if(!response.ok)throw new Error("Export failed");return await response.text();}
+
+async function contentRequest(path:string,method="GET",body?:object){await requireAdminRole("owner");const session=(await cookies()).get(COOKIE)?.value,token=process.env.INTERNAL_CMS_TOKEN,url=backendAddress("api/v1/content/"+path);if(!session||!token||!url)throw new Error("Content service unavailable");const response=await fetch(url,{method,headers:{"X-Admin-Key":token,"X-Admin-Session":digest(session),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{}),cache:"no-store",signal:AbortSignal.timeout(8000)});if(!response.ok)throw new Error("Content operation failed. Check the fields and permissions.");return response.json();}
+export async function listContentRecords(){return (await contentRequest("admin")).data as import("@/src/features/content/types").ContentRow[];}
+export async function saveContentRecord(form:FormData){
+ await requireAdminRole("owner");
+ const kind=String(form.get("kind")||""),slug=String(form.get("slug")||""),intent=String(form.get("intent")||"");
+ if(!["project","article","industry","team","testimonial","faq"].includes(kind)||! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>100)throw new Error("Invalid content identifier");
+ const read=(key:string)=>String(form.get(key)||"").trim();
+ let payload:object={intent};
+ if(intent==="draft"){const common={kind,slug};let fields:object;
+ switch(kind){case "project":fields={name:read("name"),discipline:read("discipline"),image:read("image"),href:read("href"),summary:read("summary"),scope:read("scope"),outcome:read("outcome")};break;
+ case "article":fields={title:read("title"),excerpt:read("excerpt"),sections:form.getAll("heading").map((heading,i)=>({heading:String(heading).trim(),body:String(form.getAll("body")[i]||"").trim()})).filter(section=>section.heading||section.body)};break;
+ case "industry":fields={title:read("title"),description:read("description")};break;
+ case "team":fields={name:read("name"),role:read("role"),bio:read("bio"),image:read("image")};break;
+ case "testimonial":fields={name:read("name"),company:read("company"),quote:read("quote"),consent:form.get("consent")==="on"};break;
+ default:fields={question:read("question"),answer:read("answer")};}
+ payload={intent,entry:{...common,...fields}};
+ }else if(!["publish","archive","discard"].includes(intent))throw new Error("Invalid content action");
+ await contentRequest(kind+"/"+slug,"PUT",payload);
+ updateTag("published-content");revalidatePath("/","layout");redirect("/admin/content?kind="+kind+"&slug="+slug+"&saved="+intent);
+}

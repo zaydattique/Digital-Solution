@@ -1,0 +1,1 @@
+CREATE TABLE "content_entries" ("key" text PRIMARY KEY NOT NULL,"kind" text NOT NULL,"slug" text NOT NULL,"draft" jsonb,"published" jsonb,"archived" boolean DEFAULT false NOT NULL,"updated_at" timestamp with time zone DEFAULT now() NOT NULL);
