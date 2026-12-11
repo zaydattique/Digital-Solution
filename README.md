@@ -8,6 +8,8 @@ Next.js App Router frontend, private Express API, PostgreSQL with Drizzle migrat
 
 ## Production VPS setup
 
+For a new installation, clone the approved release into /opt/havocx, install the system requirements in step 2, and run `sudo bash /opt/havocx/scripts/deploy-vps.sh --configure`. The guided setup creates an isolated database, service user and protected environment files, accepts the verified phone and SMTP password locally, and starts private services. It refuses existing HavocX configuration. Skip manual provisioning in steps 2–5 when using this option. Complete DNS, Nginx/HTTPS and functional verification in steps 1, 6 and 7. Retrieve the generated owner password securely on the VPS with `sudo grep ^ADMIN_PASSWORD= /etc/havocx/frontend.env`; do not paste it into chats or source control.
+
 Use an isolated non-root system account, a dedicated PostgreSQL database and loopback-only app ports. The supplied units assume Ubuntu, Node.js 22.13+ installed system-wide at /usr/bin/node, npm at /usr/bin/npm, Nginx, PostgreSQL, msmtp, Certbot and the checkout at /opt/havocx. Do not overwrite existing virtual hosts or applications. Back up any existing database before migrations.
 
 1. Point the apex A record to the confirmed VPS public IP. Preserve the mailbox MX, SPF, DKIM and DMARC records. Add www only if configured separately. Enable IMAP/SMTP access in Spacemail.
