@@ -32,8 +32,8 @@ export const defaultSiteSettings: SiteSettings = {
   "project.3.discipline": "Service business / Website",
   "project.3.imageUrl": "",
   "project.3.href": "https://tegcarpetfurniturecleaning.com/",
-  "contact.email": "",
-  "contact.phone": "",
+  "contact.email": "manan@havocxagency.site",
+  "contact.phone": process.env.CONTACT_PHONE?.trim() || "",
   "contact.phoneSecondary": "",
   "legal.lastUpdated": "",
   "legal.privacyBody": "",
@@ -42,7 +42,7 @@ export const defaultSiteSettings: SiteSettings = {
   "social.linkedin": "",
   "social.instagram": "",
   "social.facebook": "",
-  "social.website": "https://havocx.agency",
+  "social.website": "https://havocxagency.site",
 };
 
 export function backendAddress(path: string): string | null {
@@ -62,6 +62,9 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     const settings = { ...defaultSiteSettings, ...(data.data as SiteSettings) };
     // Empty legacy settings must not hide the approved built-in brand assets.
     for (const key of ["brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl"]) if (!settings[key]?.trim()) settings[key] = defaultSiteSettings[key];
+    if(!settings["contact.email"]?.trim())settings["contact.email"]=defaultSiteSettings["contact.email"];
+    if(!settings["social.website"]?.trim()||settings["social.website"]==="https://havocx.agency")settings["social.website"]=defaultSiteSettings["social.website"];
+    if(!settings["contact.phone"]?.trim())settings["contact.phone"]=defaultSiteSettings["contact.phone"];
     return settings;
   } catch { return defaultSiteSettings; }
 });

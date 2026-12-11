@@ -8,7 +8,7 @@ export const testEnv: AppEnv = {
   DATABASE_SSL_MODE: "disable",
   RESEND_API_KEY: "re_test",
   ADMIN_EMAIL: "admin@example.com",
-  EMAIL_FROM: "Digital Solutions <onboarding@resend.dev>",
+  EMAIL_FROM: "HavocX Agency <onboarding@resend.dev>",
   CORS_ORIGINS: "http://localhost:3000",
   CONTACT_RATE_LIMIT_WINDOW_MS: 600_000,
   CONTACT_RATE_LIMIT_MAX: 100,

@@ -1,3 +1,4 @@
+import {AgencyFooter} from "@/src/components/layout/AgencyFooter";
 import type { Metadata } from "next";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getSiteSettings } from "@/src/lib/site";
@@ -51,7 +52,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutProps) {
   }
   return (
     <Suspense fallback={<main aria-busy="true">Loading checkout...</main>}>
-      <SoftwareCheckoutPage order={order} supportNumber={(await getSiteSettings())["checkout.whatsappNumber"] || ""} />
+      <SoftwareCheckoutPage footer={<AgencyFooter/>} order={order} supportNumber={(await getSiteSettings())["checkout.whatsappNumber"] || ""} />
     </Suspense>
   );
 }

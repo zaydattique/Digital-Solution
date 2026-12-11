@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
 
+export const dynamic="force-dynamic";
 export default function robots(): MetadataRoute.Robots {
   // Staging and unconfigured deployments should not be accidentally indexed.
   if (!publishedOrigin) return { rules: { userAgent: "*", disallow: "/" } };

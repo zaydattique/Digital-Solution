@@ -1,4 +1,6 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import {mkdir,writeFile,unlink} from "node:fs/promises";
+import {join} from "node:path";
 import { Router } from "express";
 import sharp from "sharp";
 import {getDatabase} from "../db/client.js";
@@ -27,7 +29,8 @@ export function createMediaRouter() {
       res.status(413).json({ success: false, error: { code: "INVALID_MEDIA_SIZE", message: "Invalid file size." } }); return;
     }
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME, apiKey = process.env.CLOUDINARY_API_KEY, secret = process.env.CLOUDINARY_API_SECRET;
-    if (!cloudName || !/^[a-zA-Z0-9_-]+$/.test(cloudName) || !apiKey || !secret) {
+    const localImage=image&&process.env.DEPLOYMENT_MODE==="vps"&&Boolean(process.env.MEDIA_STORAGE_DIR);
+    if (!localImage&&(!cloudName || !/^[a-zA-Z0-9_-]+$/.test(cloudName) || !apiKey || !secret)) {
       res.status(503).json({ success: false, error: { code: "MEDIA_STORAGE_UNCONFIGURED", message: "Media storage is not configured." } }); return;
     }
     try {
@@ -43,6 +46,8 @@ export function createMediaRouter() {
         const isWebm = mime === "video/webm" && bytes.subarray(0, 4).toString("hex") === "1a45dfa3";
         if (!isMp4 && !isWebm) throw new Error("Invalid video container");
       }
+      if(localImage){const directory=process.env.MEDIA_STORAGE_DIR!,origin=new URL(process.env.SITE_URL||"");if(origin.protocol!=="https:"||origin.pathname!=="/")throw new Error("Invalid media origin");const filename=randomUUID()+".webp",file=join(directory,filename);await mkdir(directory,{recursive:true,mode:0o750});await writeFile(file,bytes,{flag:"wx",mode:0o640});const url=new URL("/media/"+filename,origin).toString();try{await getDatabase().transaction(async tx=>{await tx.insert(mediaAssets).values({url,format:"webp",bytes:bytes.length});await tx.insert(cmsAudit).values({action:"media.upload",target:url});});}catch(error){await unlink(file).catch(()=>{});throw error;}res.set("Cache-Control","no-store").status(201).json({success:true,data:{url,format:"webp",bytes:bytes.length}});return;}
+      if(!cloudName||!apiKey||!secret)throw new Error("Media provider unavailable");
       const timestamp = String(Math.floor(Date.now() / 1000));
       const params = [
         "folder=havocx-agency",

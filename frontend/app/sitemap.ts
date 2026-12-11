@@ -4,6 +4,7 @@ import { getPublishedGuides } from "@/src/features/guides/published";
 import { absoluteUrl, publishedOrigin } from "@/src/lib/seo";
 import { engineeringMenuGroups as serviceMenuGroups, getServiceItemHref } from "@/src/features/services/data/services";
 
+export const dynamic="force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!publishedOrigin) return [];
   const [guides,projects,articles]=await Promise.all([getPublishedGuides(),getPublishedProjects(),getPublishedArticles()]);

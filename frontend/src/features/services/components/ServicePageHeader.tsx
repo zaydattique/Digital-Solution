@@ -27,6 +27,7 @@ export function ServicePageHeader({ backHref, backLabel = "Back to home" }: Serv
   };
 
   useEffect(() => {
+    if(!menuOpen&&!servicesOpen)return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && (menuOpen || servicesOpen)) {
         event.preventDefault();

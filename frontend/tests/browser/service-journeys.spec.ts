@@ -331,3 +331,17 @@ test("published guides use a compact reading layout without review notices",asyn
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2)).toBe(true);
   }
 });
+
+
+test("all canonical sitemap pages fit narrow and tablet layouts",async({page,browserName},testInfo)=>{
+ test.skip(browserName!=="chromium"||testInfo.project.name!=="desktop-chromium","Dedicated viewport matrix runs once");
+ test.setTimeout(240000);
+ const response=await page.request.get("/sitemap.xml");expect(response.ok()).toBeTruthy();const xml=await response.text();const paths=[...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>new URL(match[1]).pathname))];expect(paths.length).toBeGreaterThan(35);
+ const widths=[320,390,768,1024];
+ for(const path of paths){await page.setViewportSize({width:390,height:844});const result=await page.goto(path,{waitUntil:"domcontentloaded"});expect.soft(result?.status(),path).toBe(200);await expect.soft(page.locator("h1").first(),path).toBeVisible();for(const width of widths){await page.setViewportSize({width,height:width===320?568:width===390?844:900});const state=await page.evaluate(()=>{const h=document.querySelector("h1")!;const r=h.getBoundingClientRect();return {overflow:document.documentElement.scrollWidth>window.innerWidth+2,headingFits:r.left>=-2&&r.right<=window.innerWidth+2,headingVisible:r.height>0};});expect.soft(state.overflow,path+" at "+width).toBe(false);expect.soft(state.headingFits,path+" heading at "+width).toBe(true);expect.soft(state.headingVisible,path+" visibility at "+width).toBe(true);}}
+});
+
+test("capture representative mobile and desktop layouts for visual review",async({page,browserName},testInfo)=>{
+ test.skip(browserName!=="chromium"||testInfo.project.name!=="desktop-chromium","Capture one browser");test.setTimeout(120000);
+ for(const [label,path] of [["home","/"],["service","/services/development/custom-website-development"],["portfolio","/portfolio"],["guide","/guides/london-trades-website-quote-system"],["contact","/book-a-demo"]]){for(const width of [390,1440]){await page.setViewportSize({width,height:width===390?844:900});await page.goto(path,{waitUntil:"domcontentloaded"});await page.locator("h1").first().waitFor();await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:testInfo.outputPath("responsive-"+label+"-"+width+".png"),animations:"disabled",fullPage:false});}}
+});

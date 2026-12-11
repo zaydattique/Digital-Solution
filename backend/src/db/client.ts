@@ -10,7 +10,7 @@ export function getDatabase() {
   if (!queryClient || !database) {
     const env = getEnv();
     queryClient = postgres(env.DATABASE_URL, {
-      max: 1,
+      max: env.DEPLOYMENT_MODE==="vps"?5:1,
       ssl: env.DATABASE_SSL_MODE === "disable" ? false : "require",
       prepare: false,
       connect_timeout: 10,

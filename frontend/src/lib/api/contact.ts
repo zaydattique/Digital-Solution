@@ -38,24 +38,11 @@ function getErrorMessage(payload: ApiErrorResponse): string {
   return payload.error?.message ?? "Something went wrong. Please try again or email us directly.";
 }
 
-export async function submitContactRequest(payload: ContactRequest, formSubmitRecipient = ""): Promise<ContactSuccessResponse> {
+export async function submitContactRequest(payload: ContactRequest): Promise<ContactSuccessResponse> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 15_000);
+  const timeout = window.setTimeout(() => controller.abort(), 20_000);
 
   try {
-    if (formSubmitRecipient) {
-      // Only an operator-configured address or activated token can be used.
-      const response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(formSubmitRecipient), {
-        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...payload, _subject: "HavocX project enquiry", _template: "table" }),
-        signal: controller.signal,
-      });
-      const result = await response.json().catch(() => null) as { success?: boolean | string; message?: string } | null;
-      if (!response.ok || !result || (result.success !== true && result.success !== "true") || /activat|confirm your email|captcha/i.test(result.message ?? "")) {
-        throw new ApiClientError("The enquiry service could not accept your request. Please try again or contact us directly.", response.status);
-      }
-      return { success: true, data: { message: "Request received" } };
-    }
     const response = await fetch("/api/v1/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - main
-      - "fix/phase-5-*"
-      - "test/phase-7-*"
-      - "refactor/single-stylesheet"
-      - "feat/havocx-vercel-services-admin-foundation"
   pull_request:
     branches:
       - main
@@ -39,7 +35,7 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --omit=dev --audit-level=moderate
       - run: npm run check
 
   frontend:
@@ -60,7 +56,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --omit=dev --audit-level=moderate
       - run: npm run check
       - run: node tests/seo.smoke.mjs
 
@@ -71,13 +67,13 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_DB: digital_solutions_test
+          POSTGRES_DB: havocx_test
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d digital_solutions_test"
+          --health-cmd "pg_isready -U postgres -d havocx_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -88,7 +84,7 @@ jobs:
       NODE_ENV: test
       RUN_DB_INTEGRATION: "1"
       DATABASE_SSL_MODE: disable
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/digital_solutions_test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/havocx_test
       RESEND_API_KEY: re_ci_placeholder
       ADMIN_EMAIL: admin@example.com
       EMAIL_FROM: HavocX Agency <onboarding@resend.dev>
@@ -126,6 +122,12 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-review-screenshots
+          path: frontend/test-results/**/responsive-*.png
+          if-no-files-found: warn
 
   lighthouse:
     runs-on: ubuntu-24.04
@@ -157,12 +159,15 @@ jobs:
             sleep 1
           done
           mkdir -p lighthouse-reports
-          for route in home services guides contact; do
+          for route in home services guides contact portfolio about industries; do
             case "$route" in
               home) path="/" ;;
               services) path="/services/development/custom-website-development" ;;
               guides) path="/guides/london-trades-website-quote-system" ;;
               contact) path="/book-a-demo" ;;
+              portfolio) path="/portfolio" ;;
+              about) path="/about" ;;
+              industries) path="/industries" ;;
             esac
             for device in mobile desktop; do
               settings=()
@@ -170,7 +175,7 @@ jobs:
               npx --yes lighthouse@13.7.0 "http://127.0.0.1:39479$path" "${settings[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path="lighthouse-reports/$route-$device.json" --quiet
             done
           done
-          node --input-type=module -e 'import fs from "node:fs"; for(const f of fs.readdirSync("lighthouse-reports")){const r=JSON.parse(fs.readFileSync("lighthouse-reports/"+f)); if(r.runtimeError)throw Error(r.runtimeError.message); console.log(f,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score===null?null:Math.round(v.score*100)]))),JSON.stringify(Object.fromEntries(["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"].map(k=>[k,r.audits[k]?.displayValue]))));}'
+          node --input-type=module -e 'import fs from "node:fs"; for(const f of fs.readdirSync("lighthouse-reports")){const r=JSON.parse(fs.readFileSync("lighthouse-reports/"+f)); if(r.runtimeError)throw Error(r.runtimeError.message); console.log(f,"diagnostics",JSON.stringify({mainThreadMs:r.audits["mainthread-work-breakdown"]?.numericValue,scriptMs:r.audits["bootup-time"]?.numericValue,totalBytes:r.audits["total-byte-weight"]?.numericValue,requests:r.audits["network-requests"]?.details?.items?.length,agentic:Object.values(r.categories["agentic-browsing"]?.auditRefs??[]).filter(a=>r.audits[a.id]?.score!==null&&r.audits[a.id]?.score<1).map(a=>({id:a.id,score:r.audits[a.id]?.score}))})); console.log(f,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score===null?null:Math.round(v.score*100)]))),JSON.stringify(Object.fromEntries(["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"].map(k=>[k,r.audits[k]?.displayValue]))));}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

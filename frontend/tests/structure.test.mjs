@@ -217,3 +217,6 @@ test("retired vx styling and 404 skin cannot silently return", async () => {
   assert.doesNotMatch(notFound, /Digital Solutions/);
   assert.ok(admin.includes("^service[.][a-z0-9-]{3,64}[.]imageUrl$"));
 });
+
+
+test("static footer links are server rendered with small interactive islands",async()=>{const footer=await readFile(path.join(root,"src/components/layout/AgencyFooter.tsx"),"utf8");const actions=await readFile(path.join(root,"src/components/layout/FooterActions.tsx"),"utf8");const contact=await readFile(path.join(root,"app/book-a-demo/page.tsx"),"utf8");assert.doesNotMatch(footer,/"use client"|useState|useEffect/);assert.match(footer,/await getSiteSettings\(\)/);assert.match(actions,/"use client"/);assert.match(contact,/footer=\{<AgencyFooter\s*\/>\}/);});

@@ -23,13 +23,15 @@ export class DefaultContactService implements ContactService {
     // Persist before notifying. A notification cannot substitute for a saved lead.
     const record = await this.repository.create(payload);
     let notificationSent = false;
+    const acknowledgement=this.notifications.sendAcknowledgement?.(payload).catch(()=>logger.error("Customer acknowledgement failed"));
     try {
       await this.notifications.sendContactNotification(payload);
       notificationSent = true;
-    } catch (emailError) {
-      logger.error("Contact notification email failed", { error: emailError });
+    } catch {
+      logger.error("Contact notification email failed");
     }
 
+    await acknowledgement;
     return { record, notificationSent };
   }
 }
