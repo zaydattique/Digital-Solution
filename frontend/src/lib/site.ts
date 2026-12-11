@@ -33,7 +33,7 @@ export const defaultSiteSettings: SiteSettings = {
   "project.3.imageUrl": "",
   "project.3.href": "https://tegcarpetfurniturecleaning.com/",
   "contact.email": "manan@havocxagency.site",
-  "contact.phone": "",
+  "contact.phone": process.env.CONTACT_PHONE?.trim() || "",
   "contact.phoneSecondary": "",
   "legal.lastUpdated": "",
   "legal.privacyBody": "",
@@ -64,7 +64,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     for (const key of ["brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl"]) if (!settings[key]?.trim()) settings[key] = defaultSiteSettings[key];
     if(!settings["contact.email"]?.trim())settings["contact.email"]=defaultSiteSettings["contact.email"];
     if(!settings["social.website"]?.trim()||settings["social.website"]==="https://havocx.agency")settings["social.website"]=defaultSiteSettings["social.website"];
-    if(process.env.CONTACT_PHONE?.trim())settings["contact.phone"]=process.env.CONTACT_PHONE.trim();
+    if(!settings["contact.phone"]?.trim())settings["contact.phone"]=defaultSiteSettings["contact.phone"];
     return settings;
   } catch { return defaultSiteSettings; }
 });

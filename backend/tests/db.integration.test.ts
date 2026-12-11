@@ -1,10 +1,10 @@
 import request from "supertest";
-import { eq } from "drizzle-orm";
+import { eq,like } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { loadEnv } from "../src/config/env.js";
 import { closeDatabase, getDatabase } from "../src/db/client.js";
-import { demoRequests, siteSettings, adminSessions, enquiryManagement, guideContent, adminAccounts, cmsAudit, contentEntries } from "../src/db/schema.js";
+import { demoRequests, siteSettings, adminSessions, enquiryManagement, guideContent, adminAccounts, cmsAudit, contentEntries, adminLoginAttempts } from "../src/db/schema.js";
 import { contactRepository } from "../src/repositories/contact.repository.js";
 import { DefaultContactService } from "../src/services/contact.service.js";
 import { validContactRequest } from "./fixtures.js";
@@ -194,4 +194,11 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
  const privateView=await request(app).get("/api/v1/site").set("X-Admin-Key",token).expect(200);expect(privateView.body.data[keys[3]]).toBe("integration-private@example.com");
  }finally{for(const key of keys){await db.delete(siteSettings).where(eq(siteSettings.key,key));await db.delete(cmsAudit).where(eq(cmsAudit.target,key));}if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
  });
+  it("uses a database-backed production VPS quota across application instances",async()=>{
+    const env={...loadEnv(),NODE_ENV:"production" as const,DEPLOYMENT_MODE:"vps" as const,INTERNAL_CMS_TOKEN:"integration-contact-token-12345678901234567890",CONTACT_RATE_LIMIT_MAX:2,CONTACT_RATE_LIMIT_WINDOW_MS:600000};
+    const notifications={sendContactNotification:vi.fn(async()=>{}),sendAcknowledgement:vi.fn(async()=>{})};
+    const service=new DefaultContactService(contactRepository,notifications),email="vps-rate-integration@example.com",payload={...validContactRequest,email};
+    try{await request(createApp({env,contactService:service})).post("/api/v1/contact").send(payload).expect(201);await request(createApp({env,contactService:service})).post("/api/v1/contact").send(payload).expect(201);await request(createApp({env,contactService:service})).post("/api/v1/contact").send(payload).expect(429);expect(notifications.sendContactNotification).toHaveBeenCalledTimes(2);expect(notifications.sendAcknowledgement).toHaveBeenCalledTimes(2);expect(await getDatabase().select().from(demoRequests).where(eq(demoRequests.email,email))).toHaveLength(2);}
+    finally{await getDatabase().delete(demoRequests).where(eq(demoRequests.email,email));await getDatabase().delete(adminLoginAttempts).where(like(adminLoginAttempts.bucket,"contact:%"));}
+  });
 });

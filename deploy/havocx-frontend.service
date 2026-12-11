@@ -1,0 +1,22 @@
+[Unit]
+Description=HavocX web application
+After=network-online.target havocx-backend.service
+Requires=havocx-backend.service
+
+[Service]
+Type=simple
+User=havocx
+Group=havocx
+WorkingDirectory=/opt/havocx/frontend
+EnvironmentFile=/etc/havocx/frontend.env
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4311
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/havocx/frontend/.next/cache
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
