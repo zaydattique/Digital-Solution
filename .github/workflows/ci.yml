@@ -248,3 +248,28 @@ jobs:
           curl -fsS http://127.0.0.1:4000/api/health >/dev/null
           cd frontend
           npx playwright test --config=playwright.cms.config.ts
+
+  dependency-lock-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Resolve reviewed Next.js security update without running package scripts
+        run: |
+          cp package-lock.json /tmp/havocx-old-lock.json
+          npm install --package-lock-only --ignore-scripts --save-exact next@16.5.1 eslint-config-next@16.5.1
+          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync("/tmp/havocx-old-lock.json")), b=JSON.parse(fs.readFileSync("package-lock.json")); for(const k of new Set([...Object.keys(a.packages),...Object.keys(b.packages)])){if(JSON.stringify(a.packages[k])!==JSON.stringify(b.packages[k]))console.log("LOCK_CHANGE "+JSON.stringify([k,b.packages[k]??null]));}'
+          npm audit --omit=dev --audit-level=moderate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reviewed-dependency-lock
+          path: |
+            frontend/package.json
+            frontend/package-lock.json
