@@ -7,7 +7,7 @@ const env = getEnv();
 const app = createApp({ env });
 
 if (!process.env.VERCEL) {
-  const server = app.listen(env.PORT, () => {
+  const server = app.listen(env.PORT, env.BIND_HOST??"0.0.0.0", () => {
     logger.info("API server started", { port: env.PORT, environment: env.NODE_ENV });
   });
 

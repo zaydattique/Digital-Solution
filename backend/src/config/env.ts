@@ -8,7 +8,10 @@ const envSchema = z.object({
     (value) => value.startsWith("postgres://") || value.startsWith("postgresql://"),
     "DATABASE_URL must be a PostgreSQL URL",
   ),
-  RESEND_API_KEY: z.string().min(1, "RESEND_API_KEY is required"),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_TRANSPORT: z.enum(["resend","msmtp"]).optional(),
+  DEPLOYMENT_MODE: z.enum(["vps","serverless"]).optional(),
+  BIND_HOST: z.string().optional(),
   DATABASE_SSL_MODE: z.enum(["require", "disable"]).default("require"),
   ADMIN_EMAIL: z.email(),
   EMAIL_FROM: z.string().min(3).default("HavocX Agency <onboarding@resend.dev>"),
@@ -32,10 +35,14 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     throw new Error(`Invalid environment configuration: ${[...new Set(keys)].join(", ")}`);
   }
 
-  if (result.data.NODE_ENV === "production" && result.data.DATABASE_SSL_MODE === "disable") {
+  if (result.data.NODE_ENV === "production" && result.data.DATABASE_SSL_MODE === "disable" && !(result.data.DEPLOYMENT_MODE==="vps" && ["127.0.0.1","localhost","[::1]"].includes(new URL(result.data.DATABASE_URL).hostname))) {
     throw new Error("Database TLS cannot be disabled in production.");
   }
 
+  if ((result.data.EMAIL_TRANSPORT??"resend")==="resend"&&!result.data.RESEND_API_KEY)throw new Error("RESEND_API_KEY is required for Resend transport");
+  if(result.data.EMAIL_TRANSPORT==="msmtp"&&result.data.DEPLOYMENT_MODE!=="vps")throw new Error("msmtp transport requires VPS deployment");
+  if(result.data.EMAIL_TRANSPORT==="msmtp"&&!z.email().safeParse(result.data.EMAIL_FROM).success)throw new Error("EMAIL_FROM must be a mailbox address for msmtp");
+  if(result.data.DEPLOYMENT_MODE==="vps"&&result.data.NODE_ENV==="production"&&(!result.data.INTERNAL_CMS_TOKEN||result.data.BIND_HOST!=="127.0.0.1"))throw new Error("VPS production requires a private loopback binding and CMS token");
   if (Boolean(result.data.UPSTASH_REDIS_REST_URL) !== Boolean(result.data.UPSTASH_REDIS_REST_TOKEN)) {
     throw new Error("UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be configured together.");
   }

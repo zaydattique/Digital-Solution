@@ -2,6 +2,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import type { AppEnv } from "../config/env.js";
+import {getDatabase} from "../db/client.js";
+import {adminLoginAttempts} from "../db/schema.js";
+import {and,like,lte,sql} from "drizzle-orm";
 import { logger } from "../utils/logger.js";
 
 const reject = (response: Parameters<RequestHandler>[1]) => response.status(429).json({
@@ -40,6 +43,7 @@ export function createContactRateLimit(env: AppEnv): RequestHandler {
 
   if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
     if (env.NODE_ENV !== "production") return localLimiter;
+    if(env.DEPLOYMENT_MODE==="vps"&&env.INTERNAL_CMS_TOKEN){const secret=env.INTERNAL_CMS_TOKEN;return async(request,response,next)=>{try{const db=getDatabase(),now=new Date(),windowId=Math.floor(now.getTime()/env.CONTACT_RATE_LIMIT_WINDOW_MS),hash=createHmac("sha256",secret).update(visitorIdentity(request,secret)).digest("hex"),bucket="contact:"+windowId+":"+hash;const expiresAt=new Date((windowId+1)*env.CONTACT_RATE_LIMIT_WINDOW_MS);const [row]=await db.transaction(async tx=>{await tx.delete(adminLoginAttempts).where(and(like(adminLoginAttempts.bucket,"contact:%"),lte(adminLoginAttempts.expiresAt,now)));return tx.insert(adminLoginAttempts).values({bucket,count:1,expiresAt}).onConflictDoUpdate({target:adminLoginAttempts.bucket,set:{count:sql`${adminLoginAttempts.count}+1`}}).returning();});if(!row||row.count>env.CONTACT_RATE_LIMIT_MAX){reject(response);return;}next();}catch{response.status(503).json({success:false,error:{code:"RATE_LIMIT_UNAVAILABLE",message:"Contact requests are temporarily unavailable."}});}};}
     return (_request, response) => {
       // Fail closed in production rather than silently falling back to per-instance quotas.
       response.status(503).json({
@@ -59,7 +63,7 @@ export function createContactRateLimit(env: AppEnv): RequestHandler {
       const windowId = Math.floor(Date.now() / windowMs);
       // Keyed hash means client IP addresses are not stored in Redis as raw text.
       const visitorHash = createHmac("sha256", token).update(visitorIdentity(request, env.INTERNAL_CMS_TOKEN)).digest("hex");
-      const key = `ds:contact:rate:${windowId}:${visitorHash}`;
+      const key = `havocx:contact:rate:${windowId}:${visitorHash}`;
       const result = await fetch(endpoint, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
