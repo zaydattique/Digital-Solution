@@ -45,6 +45,8 @@ try {
   assert.doesNotMatch(sitemap.body, /<loc>[^<]*\/(?:checkout|services\/software-tools(?:\/[^<]*)?)<\/loc>/);
   // Discover canonical URLs from the actual rendered XML, never from a duplicate route list.
   const publicUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
+  assert.equal(new Set(publicUrls.map(url=>url.href)).size,publicUrls.length,"No duplicate sitemap entries");
+  assert.ok(publicUrls.every(url=>!url.pathname.startsWith("/admin")&&!url.pathname.startsWith("/api/")&&!url.search&&!url.hash),"Only public canonical pages belong in sitemap");
   assert.ok(publicUrls.length >= 35, "Core pages, engineering service details, insights and guides must be included");
   assert.doesNotMatch(sitemap.body,/ai-automation|ai-product-development|ai-content-systems|performance-marketing/);
   assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,18);

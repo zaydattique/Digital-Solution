@@ -1,11 +1,11 @@
 export type Guide={slug:string;title:string;description:string;market:"UK"|"US";area:string;industry:string;service:string;focus:string;sections:{heading:string;body:string}[];sources:{label:string;url:string}[]};
 const baseGuides:Guide[]=[
-{slug:"london-trades-website-quote-system",title:"Website quote systems for London trades businesses",description:"Plan a website enquiry and quotation workflow for London plumbers, electricians and property maintenance teams, including postcode coverage and mobile forms.",market:"UK",area:"London",industry:"Trades & property services",service:"Custom Website Development",focus:"custom-website-development",sections:[
+{slug:"london-trades-website-quote-system",title:"Website design for tradesmen: quote forms and enquiries in London",description:"Plan a website enquiry and quotation workflow for London plumbers, electricians and property maintenance teams, including postcode coverage and mobile forms.",market:"UK",area:"London",industry:"Trades & property services",service:"Custom Website Development",focus:"custom-website-development",sections:[
 {heading:"Define where your team can actually work",body:"A London trades website should help potential customers determine whether a job fits your coverage before they complete an enquiry. Use an editable postcode coverage checker so the team can accept work in the areas it serves. Ask whether the property is residential or commercial, then allow the visitor to describe the work. For central London jobs, capture vehicle access, parking and travel requirements in the quote. Link to Transport for London’s road-charging information rather than hard-coding fees. Show an enquiry reference immediately and confirm the visit only once a staff member has approved the requested slot."},
 {heading:"Build the enquiry around the job",body:"Design the first version around a short mobile form: type of work, postcode, a brief description, name and contact details. Use conditional fields only where they help the estimator. A boiler repair might need different information from a full refurbishment, for example. Offer a call option for urgent work if the business actually provides urgent assistance. GOV.UK's form design guidance is a useful reference for asking questions in manageable steps and making each field purposeful. Let customers review their entries before sending, preserve values after validation errors and avoid collecting identity documents or unrelated personal information. Keep telephone numbers and addresses out of public analytics logs."},
 {heading:"Connect enquiries to the quotation workflow",body:"The server should validate the submitted fields and record a reference before showing a confirmation. Store a status such as new, reviewing, site visit required or quoted, so staff can distinguish an incoming request from an agreed job. A notification can include the reference and a secure admin link. If a CRM or scheduling tool is already used, map its available APIs, exports and webhooks into the integration specification. Test duplicate submissions, unavailable notification services, invalid postcodes, keyboard operation and small screens. A shared enquiry reference connects the website, estimator and customer correspondence."}
 ],sources:[{label:"GOV.UK Service Manual: structuring forms",url:"https://www.gov.uk/service-manual/design/form-structure"},{label:"Transport for London: road user charging",url:"https://tfl.gov.uk/modes/driving/pay-to-drive-in-london"}]},
-{slug:"manchester-independent-retail-ecommerce-checkout",title:"E-commerce checkout development for Manchester independent retailers",description:"Scope a Manchester retail website around local collection, UK delivery, product stock and reliable online ordering.",market:"UK",area:"Manchester",industry:"Retail & e-commerce",service:"E-commerce Development",focus:"ecommerce-development",sections:[
+{slug:"manchester-independent-retail-ecommerce-checkout",title:"E-commerce website development in Manchester: checkout and stock",description:"Scope a Manchester retail website around local collection, UK delivery, product stock and reliable online ordering.",market:"UK",area:"Manchester",industry:"Retail & e-commerce",service:"E-commerce Development",focus:"ecommerce-development",sections:[
 {heading:"Separate collection from nationwide delivery",body:"Manchester’s city-centre Retail Core includes independent traders alongside international retailers. For a local shop, offer both nationwide delivery and click-and-collect when those fulfilment options suit its operations. Treat these as separate fulfilment choices, each with its own stock rules, cut-off times, customer instructions and price. Start with the product catalogue: variations, SKU identifiers, photographs, prices and stock quantities. Decide whether stock is shared across the shop and online store, or allocated separately. If an item is sold in the physical shop while someone is checking out online, the system needs a rule for reserving or rechecking availability. Publish the shop’s collection address, opening hours and the confirmed pickup instructions with each order."},
 {heading:"Make the total understandable before payment",body:"For UK online sales, GOV.UK provides guidance about information a seller should display, including available payment and delivery options. Make payment methods, delivery charges and the final total visible before the order is placed. A customer selecting collection should not be forced to enter an unnecessary delivery address. A delivery customer should be able to enter their postcode, see eligible options and understand the total before paying. Use a payment provider's hosted or securely integrated checkout instead of building a database of raw card details. Treat payment callbacks as authoritative only after validating their signatures and reconciling the amount and order identifier. Show a pending state when payment is not yet confirmed."},
 {heading:"Test the entire order lifecycle",body:"Test checkout through to fulfilment and confirmation. Create a test order for local collection, one for delivery, one for insufficient stock and one with a failed payment. Verify that order records, confirmation emails, stock changes and staff views agree. Test partial fulfilment, cancellations and refunds according to the merchant's actual policies. If migrating from an existing platform, inventory product variants and redirects before changing URLs. Decide who owns the catalogue, customer support and fulfilment operations after launch. Use these scenarios as the acceptance criteria for the online store."}
@@ -23,7 +23,7 @@ const baseGuides:Guide[]=[
 ,
 {
   "slug": "uk-commercial-cleaning-client-audit-portal",
-  "title": "Custom client audit portals for commercial cleaning companies in the UK",
+  "title": "Commercial cleaning inspection software: custom client audit portals",
   "description": "Specify a cleaning client portal for site inspections, photographic evidence, corrective actions and contract reporting.",
   "market": "UK",
   "area": "West Midlands",
@@ -137,7 +137,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "leeds-headless-cms-migration-redirect-checklist",
-  "title": "Headless CMS migration and redirect planning for Leeds websites",
+  "title": "Website redesign SEO checklist: headless CMS migration in Leeds",
   "description": "A technical migration specification for Leeds businesses replacing an existing website without losing valuable URLs, content or enquiry functionality.",
   "market": "UK",
   "area": "Leeds",
@@ -281,7 +281,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "new-jersey-warehouse-barcode-stock-reconciliation-software",
-  "title": "Barcode stock reconciliation software development for New Jersey warehouses",
+  "title": "Warehouse inventory software development: barcode stock reconciliation",
   "description": "A development brief for warehouse teams that need scan-based cycle counts, discrepancy review and inventory integration.",
   "market": "US",
   "area": "New Jersey",
@@ -358,7 +358,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "bristol-dental-booking-widget-accessibility-development",
-  "title": "Accessible dental booking widget development for Bristol practices",
+  "title": "Dental website development: accessible online appointment booking",
   "description": "Specify an accessible appointment booking journey for dental practice websites, including keyboard navigation, error states and third-party booking integration.",
   "market": "UK",
   "area": "Bristol",
@@ -396,7 +396,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "nottingham-shopify-b2b-quote-approval-workflow",
-  "title": "Shopify B2B quote approval workflow development for Nottingham suppliers",
+  "title": "Shopify B2B development: quote approvals and draft orders",
   "description": "Plan account-based quotation, buyer approval and draft order integration for a trade supplier using Shopify.",
   "market": "UK",
   "area": "Nottingham",
@@ -434,7 +434,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "atlanta-equipment-rental-maintenance-blackout-booking-system",
-  "title": "Equipment rental booking system development with maintenance blackouts in Atlanta",
+  "title": "Equipment rental booking system development: availability and maintenance",
   "description": "Specify a rental availability engine for individual assets, maintenance windows, temporary holds and confirmed bookings.",
   "market": "US",
   "area": "Atlanta, Georgia",

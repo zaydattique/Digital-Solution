@@ -38,7 +38,7 @@ export function AdminShell({role,active,children}:{role:Role;active:string;child
   return <div className="hx-admin-shell">
     <aside className="hx-admin-sidebar">
       <a className="hx-admin-wordmark" href={role==="owner"?"/admin":role==="editor"?"/admin/guides":"/admin/enquiries"}>
-        <img src={brandAssets.logoDark} alt="HavocX Agency" width={142} height={42}/><span>ADMINISTRATION</span>
+        <img src={brandAssets.logoDark} alt="HavocX Agency" width={142}/><span>ADMINISTRATION</span>
       </a>
       <nav aria-label="Administration">
         {navigation.map(group=><section key={group.label}><h2>{group.label}</h2>{group.items.map(item=><a href={item.href} key={item.href} aria-current={item.href===active?"page":undefined}>{item.label}</a>)}</section>)}

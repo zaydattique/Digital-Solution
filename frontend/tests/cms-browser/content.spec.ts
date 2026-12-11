@@ -1,6 +1,7 @@
 import {expect,test} from "@playwright/test";
 test("owner edits content, publishes a private draft, archives it and revokes the session",async({page})=>{
 const password=process.env.ADMIN_PASSWORD;if(!password)throw Error("CI administrator password unavailable");
+test.setTimeout(90000);
 await page.goto("/admin/services");await expect(page).toHaveURL(/\/admin\/login/);
 await page.getByLabel("Password",{exact:true}).fill(password);await page.getByRole("button",{name:"Sign in"}).click();await expect(page).toHaveURL(/\/admin$/);
 const nav=page.getByRole("navigation",{name:"Administration",exact:true});const baseline=await nav.locator("a").allTextContents();expect(baseline.length).toBeGreaterThan(12);

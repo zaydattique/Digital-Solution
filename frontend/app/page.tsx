@@ -25,6 +25,9 @@ export default async function Home() {
                   name: settings["brand.name"] || "HavocX Agency",
                   url: siteOrigin,
                   logo: absoluteUrl("/assets/brand/logo/HavocX_Monogram_Square.png"),
+                  ...(settings["contact.email"] ? {email:settings["contact.email"]}:{}),
+                  ...(settings["contact.phone"] ? {telephone:settings["contact.phone"]}:{}),
+                  ...([settings["social.linkedin"],settings["social.instagram"],settings["social.facebook"]].filter(url=>url&&/^https:\/\//.test(url)).length?{sameAs:[settings["social.linkedin"],settings["social.instagram"],settings["social.facebook"]].filter(url=>url&&/^https:\/\//.test(url))}:{}),
                 },
                 {
                   "@type": "WebSite",

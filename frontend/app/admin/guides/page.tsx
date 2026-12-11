@@ -6,7 +6,7 @@ import {engineeringMenuGroups} from "@/src/features/services/data/services";
 export const metadata={title:"Guide editor",robots:{index:false,follow:false}};
 type RecordRow={slug:string;draft:Guide;published:Guide|null};
 export default async function GuideAdmin({searchParams}:{searchParams:Promise<{slug?:string;saved?:string}>}){
- const role=const role=await requireAdminRole("owner","editor");const params=await searchParams;
+ const role=await requireAdminRole("owner","editor");const params=await searchParams;
  let rows:RecordRow[]|null=null;try{const url=backendAddress("api/v1/guides/admin"),token=process.env.INTERNAL_CMS_TOKEN;if(url&&token){const response=await fetch(url,{headers:{"X-Admin-Key":token},cache:"no-store",signal:AbortSignal.timeout(5000)});if(response.ok)rows=(await response.json()).data;}}catch{}
  const all=new Map(guides.map(g=>[g.slug,g]));for(const row of rows||[])all.set(row.slug,row.draft);
  const selected=typeof params.slug==="string"?params.slug:guides[0].slug;
