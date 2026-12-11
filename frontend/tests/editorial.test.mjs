@@ -46,14 +46,11 @@ test("homepage requires approved project data and removes abstract glow artwork"
   assert.doesNotMatch(home, /D Square Clinic|Alooverse|T\.E\.G Cleaning|hx-orbit|hx-cta-glow/);
 });
 
-test("FormSubmit remains configurable and rejected responses never count as success", async()=>{
+test("all public enquiries use the persistent contact endpoint", async()=>{
   const client=await read("src/lib/api/contact.ts");
-  const page=await read("app/book-a-demo/page.tsx");
-  assert.match(page,/resolveFormSubmitRecipient/);
-  assert.match(await read("src/lib/formSubmit.ts"),/FORMSUBMIT_RECIPIENT/);
-  assert.match(client,/formsubmit\.co\/ajax/);
-  assert.match(client,/result\.success !== "true"/);
+  assert.doesNotMatch(client,/formsubmit\.co|formSubmitRecipient/);
   assert.match(client,/fetch\("\/api\/v1\/contact"/);
+  assert.match(client,/result\.success !== true/);
 });
 
 

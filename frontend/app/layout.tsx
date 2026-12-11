@@ -5,7 +5,6 @@ import { siteOrigin } from "@/src/lib/seo";
 import { brandAssets, brandIcons } from "@/src/components/brand/assets";
 import { getSiteSettings } from "@/src/lib/site";
 import { DeferredEnquiryAssistant } from "@/src/features/contact/components/DeferredEnquiryAssistant";
-import { resolveFormSubmitRecipient } from "@/src/lib/formSubmit";
 import { SiteProvider } from "@/src/components/brand/SiteContext";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +50,7 @@ export default async function RootLayout({
         className={`${primaryFont.variable} antialiased`}
         style={{ "--font-primary": "var(--font-manrope)" } as React.CSSProperties}
       >
-        <SiteProvider settings={publicSettings}>{children}<DeferredEnquiryAssistant recipient={resolveFormSubmitRecipient(siteSettings)}/></SiteProvider>
+        <SiteProvider settings={publicSettings}>{children}<DeferredEnquiryAssistant/></SiteProvider>
       </body>
     </html>
   );

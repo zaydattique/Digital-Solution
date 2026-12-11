@@ -8,7 +8,7 @@ const groups = {
   "Brand": ["brand.name", "brand.tagline", "brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl", "brand.description"],
   "Footer text": ["footer.heading", "footer.ctaLabel"],
   "Homepage": ["home.heroTitle", "home.heroDescription", "home.heroImageUrl", "home.heroVideoUrl"],
-  "Contact": ["contact.email", "contact.phone", "contact.phoneSecondary", "contact.formSubmitRecipient"],
+  "Contact": ["contact.email", "contact.phone", "contact.phoneSecondary"],
   "Legal pages": ["legal.lastUpdated", "legal.privacyBody", "legal.termsBody"],
   "Private checkout contacts": ["checkout.whatsappNumber"],
   "Social profiles": ["social.linkedin", "social.instagram", "social.facebook", "social.website"],
@@ -44,7 +44,7 @@ export default async function Admin() {
       </form>
     </section>
     {Object.entries(groups).map(([group, keys]) => <section key={group} id={group.toLowerCase().replaceAll(" ","-")} aria-label={group} style={{ marginTop: 40 }}>
-      <h2>{group}</h2>{group === "Contact" && <p>For FormSubmit, set the approved email or activated form token. The environment setting takes precedence. Email delivery must be activated and tested separately.</p>}
+      <h2>{group}</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
         {keys.map(key => <form action={saveSetting} key={key} style={{ padding: 18, border: "1px solid #9A9A9A", borderRadius: 12, display: "grid", gap: 12 }}>
           <label htmlFor={key}>{key}</label>

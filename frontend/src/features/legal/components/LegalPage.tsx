@@ -65,7 +65,7 @@ function PrivacyContent({ company }: { company: string }) {
       </section>
       <section>
         <h2>4. Sharing and security</h2>
-        <p>Contact and project enquiry forms may be processed by FormSubmit when configured to deliver enquiries by email. Do not include confidential credentials or sensitive personal information in a project brief. We do not sell or rent your personal information. We may share it with trusted service providers only when required to operate our business or deliver services to you. We use reasonable organisational and technical safeguards to protect your information.</p>
+        <p>Project enquiries are stored securely and notifications are sent through our configured email service. Do not include confidential credentials or sensitive personal information in a project brief. We do not sell or rent your personal information. We may share it with trusted service providers only when required to operate our business or deliver services to you. We use reasonable organisational and technical safeguards to protect your information.</p>
       </section>
       <section>
         <h2>5. Data retention</h2>

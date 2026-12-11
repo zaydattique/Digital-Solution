@@ -45,9 +45,8 @@ const initialForm: BookingForm = {
 export default function BookDemoPage({
   initialService = "",
   initialSubService = "",
-  formSubmitRecipient = "",
   footer,
-}: { initialService?: string; initialSubService?: string; formSubmitRecipient?: string; footer: ReactNode }) {
+}: { initialService?: string; initialSubService?: string; footer: ReactNode }) {
   const [form, setForm] = useState<BookingForm>(() => ({
     ...initialForm,
     service: initialService,
@@ -144,7 +143,7 @@ export default function BookDemoPage({
         service: form.service,
         subService: form.customService.trim() || form.subService,
         message: [cleanMessage, `Estimated budget: ${form.budget || "Not specified"}`, `Preferred timeline: ${form.timeline || "Not specified"}`].join("\n\n"),
-      }, formSubmitRecipient);
+      });
 
       setSubmitted(true);
       setForm(initialForm);
@@ -245,7 +244,7 @@ export default function BookDemoPage({
             <button type="submit" className="ds-booking-submit" disabled={loading}>
               {loading ? "Sending…" : <>Send request <span aria-hidden="true">↗</span></>}
             </button>
-            <p className="ds-booking-privacy">Your details are used to respond to this request. {formSubmitRecipient && <>Submissions are processed by FormSubmit. </>}<a href="/privacy-policy">Privacy policy</a>.</p>
+            <p className="ds-booking-privacy">Your details are used to respond to this request. <a href="/privacy-policy">Privacy policy</a>.</p>
           </form>
         </section>
       </main>

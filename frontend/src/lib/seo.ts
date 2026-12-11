@@ -19,7 +19,7 @@ function parseSiteOrigin(value: string | undefined): string | undefined {
 }
 export const publishedOrigin = process.env.VERCEL_ENV === "preview" ? undefined : parseSiteOrigin(configured);
 const previewOrigin = process.env.VERCEL_URL ? parseSiteOrigin(`https://${process.env.VERCEL_URL}`) : undefined;
-export const siteOrigin = publishedOrigin ?? previewOrigin ?? "https://havocx.agency";
+export const siteOrigin = publishedOrigin ?? previewOrigin ?? "https://havocxagency.site";
 
 export function absoluteUrl(path: string): string {
   return new URL(path.startsWith("/") ? path : `/${path}`, siteOrigin).toString();
