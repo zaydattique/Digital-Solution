@@ -44,7 +44,7 @@ export default async function Admin() {
     {Object.entries(groups).map(([group, keys]) => <details className="hx-admin-disclosure" key={group} id={group.toLowerCase().replaceAll(" ","-")}>
       <summary>{group}</summary>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 16 }}>
-        {keys.map(key => <form action={saveSetting} key={key} style={{ padding: 18, border: "1px solid #9A9A9A", borderRadius: 12, display: "grid", gap: 12 }}>
+        {keys.map(key => <form action={saveSetting} key={key} style={{ padding: 18, border: "1px solid #9A9A9A", borderRadius: 3, display: "grid", gap: 12 }}>
           <label htmlFor={key}>{key.split(".").slice(1).join(" / ").replace(/([a-z])([A-Z])/g,"$1 $2").replaceAll("-"," ").replace(/^./,c=>c.toUpperCase())}</label>
           <input type="hidden" name="key" value={key} />
           <textarea id={key} name="value" defaultValue={settings[key] ?? ""} rows={key.endsWith("Body") ? 14 : key.includes("Description") ? 4 : 2} maxLength={key.endsWith("Body") ? 12000 : 3000} style={{ padding: 10, color: "#0B0B0B", width: "100%" }} />

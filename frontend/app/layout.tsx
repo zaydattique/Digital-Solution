@@ -47,7 +47,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className="ds-motion-ready">
       <body
-        className={`${primaryFont.variable} antialiased`}
+        className={`${primaryFont.className} ${primaryFont.variable} antialiased`}
         style={{ "--font-primary": "var(--font-manrope)" } as React.CSSProperties}
       >
         <SiteProvider settings={publicSettings}>{children}<DeferredEnquiryAssistant/></SiteProvider>
