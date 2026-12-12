@@ -47,12 +47,15 @@ export default function BookDemoPage({
   initialSubService = "",
   initialSource = "",
   initialMarket = "UK",
+  initialMessage = "",
+  initialTool,
   footer,
-}: { initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; footer: ReactNode }) {
+}: { initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; initialMessage?:string; initialTool?:"spreadsheet-assessment"; footer: ReactNode }) {
   const [form, setForm] = useState<BookingForm>(() => ({
     ...initialForm,
     service: initialService,
     subService: initialSubService,
+    message: initialMessage,
   }));
   const site = useSite();
   const c=(field:string,fallback:string)=>copy(site,"contact",field,fallback);
@@ -147,7 +150,7 @@ export default function BookDemoPage({
         service: form.service,
         subService: form.customService.trim() || form.subService,
         message: cleanMessage,
-        context: {channel:"quote",country,currency,budget:form.budget,timeline:form.timeline,...(initialSource?{guide:initialSource,guideMarket:initialMarket}:{})},
+        context: {channel:"quote",country,currency,budget:form.budget,timeline:form.timeline,...(initialSource?{guide:initialSource,guideMarket:initialMarket}:{}),...(initialTool?{tool:initialTool}:{})},
       });
 
       setSubmitted(true);
@@ -184,7 +187,7 @@ export default function BookDemoPage({
           <div className="ds-booking-form-heading">
             <span className="ds-booking-kicker">Start a conversation</span>
             <h2 id="booking-form-title">{c("formTitle","Share a little context.")}</h2>
-            {initialSource&&<p className="hx-quote-context">Project enquiry from <a href={"/guides/"+initialSource}>the guide you were reading</a>.</p>}<p>{c("formIntro","Share your contact details and a short project brief. Required fields are marked.")}</p>
+            {initialMessage&&<p className="hx-quote-context">Your assessment brief has been added below. Edit it before sending your request.</p>}{initialSource&&<p className="hx-quote-context">Project enquiry from <a href={"/guides/"+initialSource}>the guide you were reading</a>.</p>}<p>{c("formIntro","Share your contact details and a short project brief. Required fields are marked.")}</p>
           </div>
 
           <form className="ds-booking-form" onSubmit={handleSubmit} noValidate>

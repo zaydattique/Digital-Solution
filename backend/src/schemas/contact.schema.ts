@@ -10,6 +10,7 @@ export const enquiryContextSchema = z.object({
   channel: z.enum(["quote","assistant"]),
   guide: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(110).optional(),
   guideMarket: z.enum(["UK","US"]).optional(),
+  tool: z.literal("spreadsheet-assessment").optional(),
   country: z.string().regex(/^[A-Z]{2}$/).optional(),
   currency: z.enum(["GBP","USD"]).optional(),
   budget: z.string().trim().max(80).optional(),
