@@ -1,4 +1,3 @@
-"use client";
 import {useRef,useState,type FormEvent} from "react";
 type Question = {key:string;label:string;options:readonly (readonly [string,string])[]};
 type Brief = {recommendation:string;explanation:string;requirements:string[];checks:string[];brief:string};

@@ -50,6 +50,7 @@ try {
   assert.ok(publicUrls.length >= 35, "Core pages, engineering service details, insights and guides must be included");
   assert.doesNotMatch(sitemap.body,/ai-automation|ai-product-development|ai-content-systems|performance-marketing/);
   assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,24);
+  for(const path of ["/tools/spreadsheet-replacement-assessment","/tools/website-development-scope-planner"])assert.ok(publicUrls.some(url=>url.pathname===path),`Missing canonical planning tool ${path}`);
   const ard=await get("/.well-known/ard.json");assert.equal(ard.response.status,200);const ardManifest=JSON.parse(ard.body);assert.ok(ardManifest.entries.every(entry=>Array.isArray(entry.representativeQueries)&&entry.representativeQueries.length>=2));assert.ok(home.response.headers.get("link")?.includes('rel="ard"'));
   const discovered = new Set(["/"]);
   const outgoing = new Map();

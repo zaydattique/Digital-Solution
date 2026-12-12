@@ -5,7 +5,7 @@ export const websiteScopeQuestions = [
  {key:"content",label:"Who will maintain the website content?",options:[["ready","Our content is ready; occasional updates"],["edit","Staff need a content editor"],["migration","Existing content needs to be migrated"]]},
  {key:"systems",label:"What other systems need to connect?",options:[["none","No separate integration"],["crm","CRM or email system"],["operations","Stock, scheduling or other operational system"]]},
  {key:"launch",label:"Is this a new site or replacement?",options:[["new","New website"],["redesign","Replace an existing website"],["move","Move to a different domain or platform"]]},
- {key:"market",label:"Which budget currency should the brief use?",options:[["UK","GBP (£)"],["US","USD ($)"],["other","Not decided"]]},
+ {key:"market",label:"Which budget currency should the brief use?",options:[["UK","GBP (£)"],["US","USD ($)"],["other","Not decided (choose on enquiry)"]]},
 ] as const;
 type ScopeKey=typeof websiteScopeQuestions[number]["key"];
 export type WebsiteScope=Record<ScopeKey,string>;
@@ -29,7 +29,7 @@ export function buildWebsiteScope(a:WebsiteScope){
  if(a.systems!=="none"){requirements.push(a.systems==="crm"?"Map CRM fields, consent and duplicate lead handling.":"Map system ownership, synchronisation, permissions and exception handling.");checks.push("Test a failed or repeated integration operation and reconcile the outcome.");}
  if(a.launch!=="new"){requirements.push("Inventory current URLs, content and redirects; plan a backup and rollback.");checks.push("Crawl old and new URLs, validate canonicals and redirects, and verify the main customer journey.");}
  requirements.push("Agree content ownership, hosting, maintenance and launch sign-off.");
- const brief=["Website development scope planner",recommendation,explanation,"Requirements:",...requirements.map(x=>"- "+x),"Acceptance checks:",...checks.map(x=>"- "+x)].join("\n");
+ const brief=["Website development scope planner",recommendation,explanation,"Budget currency: "+(a.market==="US"?"USD":a.market==="UK"?"GBP":"Undecided"),"Requirements:",...requirements.map(x=>"- "+x),"Acceptance checks:",...checks.map(x=>"- "+x)].join("\n");
  return {recommendation,explanation,requirements,checks,brief};
 }
 export function websiteQuoteHref(a:WebsiteScope){return "/book-a-demo?"+new URLSearchParams({assessment:"website",...a}).toString();}
