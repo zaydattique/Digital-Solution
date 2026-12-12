@@ -13,7 +13,7 @@ function escapeHtml(value: string): string {
 export function renderContactEmail(payload: ContactRequest): string {
   const {context,...fields}=payload;
   const safe = Object.fromEntries(Object.entries(fields).map(([key,value])=>[key,escapeHtml(value)])) as Record<keyof typeof fields,string>;
-  const projectContext=context ? [ ["Entry point",context.channel],["Guide",context.guide],["Guide market",context.guideMarket],["Phone country",context.country],["Budget",[context.currency,context.budget].filter(Boolean).join(" ")],["Timeline",context.timeline] ].filter(([,value])=>value).map(([label,value])=>`<tr><td>${escapeHtml(label||"")}</td><td>${escapeHtml(value||"")}</td></tr>`).join("") : "";
+  const projectContext=context ? [ ["Entry point",context.channel],["Guide",context.guide],["Planning tool",context.tool],["Guide market",context.guideMarket],["Phone country",context.country],["Budget",[context.currency,context.budget].filter(Boolean).join(" ")],["Timeline",context.timeline] ].filter(([,value])=>value).map(([label,value])=>`<tr><td>${escapeHtml(label||"")}</td><td>${escapeHtml(value||"")}</td></tr>`).join("") : "";
 
   return `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;color:#111827">

@@ -143,3 +143,10 @@ R3 adds optional structured enquiry context to existing records: entry point, gu
 **Upgrade gate:** migration 0009_enquiry_context is additive and required before starting the new backend. Back up the database, run the reviewed migration using the backend environment, test both form entry points and confirm the saved row and both actual email inbox deliveries. Never run test submissions against a real customer address. No production deployment or email verification is implied by CI.
 
 The owner overview displays up to 20 highest-count entry-point/guide groups with stored enquiry counts, current qualified-or-later status counts and won counts. Older submissions are grouped as unknown, not relabelled as direct or organic. Export remains the full supported dataset within its existing row limit.
+
+
+### R4 spreadsheet replacement assessment
+
+The public `/tools/spreadsheet-replacement-assessment` page answers a decision-making intent distinct from the existing migration guide. Five bounded selections (team size, data structure, approvals, access and integration) generate a deterministic recommendation, requirements list, acceptance checks and a downloadable plain-text brief. It does not estimate development costs, savings or implementation dates. The visitor can transfer the result to the existing quote form using only enumerated answer keys; the server revalidates them and reconstructs an editable brief. No spreadsheet upload, account, persistent tracking or external API is needed. Personal information and free-text requirements are never included in the URL. The existing guide and custom software service link to the tool; canonical sitemap and llms catalogue include it. Test logic, invalid inputs, keyboard/mobile use, downloaded brief and quote prefill before release.
+
+Assessment handoffs record `context.tool=spreadsheet-assessment` instead of claiming the visitor arrived from a guide. The existing JSONB migration supports the optional field without another database migration. Owner dashboard, inbox, notification and CSV distinguish the tool from guide context.

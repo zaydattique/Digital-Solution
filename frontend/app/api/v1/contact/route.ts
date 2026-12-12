@@ -67,10 +67,10 @@ export async function POST(request: Request): Promise<Response> {
 
   if ("context" in values) {
     const context = values.context;
-    const contextKeys = ["channel","guide","guideMarket","country","currency","budget","timeline"];
+    const contextKeys = ["channel","guide","guideMarket","tool","country","currency","budget","timeline"];
     if (!context || typeof context !== "object" || Array.isArray(context) || Object.entries(context).some(([key,value])=>!contextKeys.includes(key)||typeof value!=="string"||value.length>110)) return error(400,"INVALID_BODY","Invalid project context.");
     const c=context as Record<string,string>;
-    if (!["quote","assistant"].includes(c.channel) || (c.guide && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.guide)) || (c.guideMarket && !["UK","US"].includes(c.guideMarket)) || (c.country && !/^[A-Z]{2}$/.test(c.country)) || (c.currency && !["GBP","USD"].includes(c.currency)) || (c.budget?.length??0)>80 || (c.timeline?.length??0)>80) return error(400,"INVALID_BODY","Invalid project context.");
+    if (!["quote","assistant"].includes(c.channel) || (c.guide && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.guide)) || (c.guideMarket && !["UK","US"].includes(c.guideMarket)) || (c.tool !== undefined && c.tool !== "spreadsheet-assessment") || (c.country && !/^[A-Z]{2}$/.test(c.country)) || (c.currency && !["GBP","USD"].includes(c.currency)) || (c.budget?.length??0)>80 || (c.timeline?.length??0)>80) return error(400,"INVALID_BODY","Invalid project context.");
   }
 
   const endpoint = backendAddress("api/v1/contact");
