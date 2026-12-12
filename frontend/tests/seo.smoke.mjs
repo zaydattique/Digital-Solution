@@ -76,6 +76,7 @@ try {
   const capabilities=JSON.parse(catalogue.body);
   assert.ok(capabilities.services.length>=12);
   assert.equal(capabilities.guides.length,24);
+  assert.ok(capabilities.guides.every(guide=>typeof guide.serviceUrl==="string"&&guide.serviceUrl.startsWith(configured+"/services/")));
   assert.doesNotMatch(catalogue.body,/FORMSUBMIT|INTERNAL_CMS_TOKEN|adminPassword/i);
   const apiSpec=await get("/api/public/openapi.json");
   assert.equal(apiSpec.response.status,200);

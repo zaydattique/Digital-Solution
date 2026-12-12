@@ -39,7 +39,7 @@ export async function GET() {
     "## Insights",
     ...articles.map(article=>`- [${article.title}](${absoluteUrl("/insights/"+article.slug)}): ${article.excerpt}`),
     `- [OpenAPI descriptor](${absoluteUrl("/api/public/openapi.json")})`,
-    `- [Agent discovery catalogue](${absoluteUrl("/.well-known/ai-catalog.json")})`,
+    `- [Agent discovery catalogue](${absoluteUrl("/.well-known/ard.json")})`,
     `- [Machine-readable capabilities](${absoluteUrl("/api/public/capabilities")})`,
     "",
     "The agency develops software for clients; project scope is agreed individually.",
