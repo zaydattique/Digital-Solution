@@ -53,7 +53,7 @@ NEXT_TELEMETRY_DISABLED=1
 Set the verified Manan phone via CMS Contact settings, or CONTACT_PHONE as a frontend default. Do not enter an unverified number.
 
 5. Run the first-launch script from the approved checkout: `sudo bash scripts/deploy-vps.sh`. It builds, tests, runs additive migrations, installs isolated service units and starts loopback services. It refuses to run on an already running HavocX installation. It does not touch other service configurations. Verify local smoke tests before configuring Nginx.
-6. Inspect deploy/nginx.conf, then install it as /etc/nginx/sites-available/havocxagency.site, symlink it in sites-enabled, run `sudo nginx -t`, then reload. Ensure DNS resolves to the VPS and issue HTTPS using `sudo certbot --nginx -d havocxagency.site`. Keep private app and database ports closed to the public internet.
+6. Inspect deploy/nginx.conf, then install it as /etc/nginx/sites-available/havocxagency.site, symlink it in sites-enabled, run `sudo nginx -t`, then reload. Ensure DNS for apex, www and admin resolves to the VPS and issue HTTPS using `sudo certbot --nginx -d havocxagency.site -d www.havocxagency.site -d admin.havocxagency.site`. Review the generated TLS server blocks and verify HTTP-to-HTTPS redirects, www-to-apex path preservation and admin isolation. Keep private app and database ports closed to the public internet.
 7. Open https://admin.havocxagency.site/admin/login (owner: leave email blank, use ADMIN_PASSWORD). Publish genuine projects in Portfolio & case studies; upload images via Media library and use their URL. Check the Enquiries inbox. Test an authorized enquiry from the website and confirm the database row, Manan's notification and customer acknowledgement. Confirm receipt rather than relying on SMTP acceptance alone. Check the public domain, HTTPS, all canonical URLs, sitemap, robots, public capabilities and admin access. Submit /sitemap.xml in Google Search Console once domain ownership is verified.
 
 ## Development and verification
@@ -112,3 +112,21 @@ Measure results with actual Search Console page/query/country data and CMS enqui
 ### Existing VPS release gate
 
 The operator manages the VPS. Do not run the first-install script against an existing installation. Before upgrading, run `sudo bash scripts/preflight-vps.sh` from the approved checkout. It reports configuration and health findings without changing files, services, database or DNS. Back up the database and persistent media, record the current commit and existing systemd/Nginx configuration, build the candidate in a separate checkout with the dedicated runtime, and run lint/type/build/tests against an isolated test database. Promote only a reviewed release; do not overwrite active build artifacts during validation. Apply reviewed additive migrations with a verified backup, switch the release using the operator's existing layout, then verify health, actual enquiry delivery and the public crawl. Roll back to the previous verified release if a gate fails; database rollback needs migration compatibility review. Submit only https://havocxagency.site/sitemap.xml after the live audit passes.
+
+
+### Acquisition delivery sequence (UK and US)
+
+| Stage | Deliverable | Acceptance evidence |
+| --- | --- | --- |
+| R0 | Canonical origin, safe VPS topology and search release audit | Correct apex URLs, HTTPS and www redirects, isolated admin, no wrong public identity |
+| R1 | CMS and public experience | Responsive visual review, accessibility, tested publishing, no real data lost |
+| R2 | Buyer-intent content and commercial service links | One canonical owner per search intent; 24 existing guides audited; actual country-level SERP comparison |
+| R3 | Enquiry conversion and measurement | Contextual service, market, project brief, successful persistent enquiry, verified acknowledgement and administrator notification; structured attribution with privacy review |
+| R4 | One useful project-scoping tool | Start with spreadsheet replacement requirements assessment; actual rules and actionable brief, no invented quote or savings, keyboard/mobile tests and connection to existing quote flow |
+| R5 | Proof and authority | Approved work evidence, relevant service case-study links, partner referral opportunities; no invented reviews or office locations |
+| R6 | Performance | Investigate lab LCP, script work and image delivery, improve representative mobile routes; track field CWV when sufficient data exists |
+| R7 | Operator-led release and indexing | Verified CI, backup, approved release, production crawl, sitemap and Search Console/Bing checks |
+
+Prioritize a small set of complete conversion paths rather than publishing many thin pages. Current search results confirm specialist competition for spreadsheet replacement, ready-made cleaning quote calculators, and native QuickBooks ecommerce connectors. Target the cases where a supported product cannot meet the workflow, e.g. workbook approvals with migration and audit history; a cleaning estimate workflow with separate commercial survey routing; nonstandard order mappings and accounting exception reconciliation. Search demand, country-specific competitiveness and ranking potential remain hypotheses until measured. Reference: https://quickbooks.intuit.com/learn-support/en-us/help-article/sales-channels/migrate-new-quickbooks-online-e-commerce/L1yLsHvLk_US_en_US ; https://wisconsintechshop.com/custom-software/replace-spreadsheets/ ; https://quotekit.nexadesign.io/cleaning-quote-calculator . Do not claim affiliations.
+
+The operator performs VPS changes and Search Console ownership/submission. Keep staging nonindexable; only publish actual reviewed content. The success dashboard must use Search Console country/query/page clicks, indexed URLs, actual stored enquiries, qualified opportunities and closed projects. Track conversion rates using actual denominators; avoid fake metrics and ranking promises.

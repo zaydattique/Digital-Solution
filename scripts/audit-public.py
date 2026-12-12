@@ -69,6 +69,10 @@ def check(condition, message):
     if not condition:
         errors.append(message)
 
+status, headers, _ = get("https://www.havocxagency.site/guides")
+check(status in (301, 308) and headers.get("Location") == ORIGIN + "/guides", "www must permanently redirect to the canonical apex and preserve paths")
+status, headers, _ = get("http://havocxagency.site/")
+check(status in (301, 308) and normalize(headers.get("Location", "")) == ORIGIN, "HTTP apex must permanently redirect to HTTPS")
 status, _, robots = get(ORIGIN + "/robots.txt")
 check(status == 200, "Public robots.txt must return 200")
 check(not re.search(r"(?im)^\s*Disallow:\s*/\s*(?:#.*)?$", robots), "Public robots.txt blocks the entire site")
@@ -81,6 +85,7 @@ try:
 except ET.ParseError as error:
     sys.exit(f"Invalid sitemap XML: {error}")
 check(len(urls) == len(set(urls)), "Duplicate sitemap URLs")
+check(all(url.startswith(ORIGIN + "/") or url == ORIGIN for url in urls), "Unexpected sitemap origin")
 check(ORIGIN in urls, "Homepage absent from sitemap")
 check(sum("/guides/" in url for url in urls) >= 24, "Expected at least 24 published guides")
 pages = {}

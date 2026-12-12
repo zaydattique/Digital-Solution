@@ -12,7 +12,7 @@ const groups = {
   "Contact": ["contact.email", "contact.phone", "contact.phoneSecondary"],
   "Legal pages": ["legal.lastUpdated", "legal.privacyBody", "legal.termsBody"],
   "Private checkout contacts": ["checkout.whatsappNumber"],
-  "Social profiles": ["social.linkedin", "social.instagram", "social.facebook", "social.website"],
+  "Social profiles": ["social.linkedin", "social.instagram", "social.facebook"],
   "Service page copy and images": [...new Set(Object.values(SERVICE_ITEM_ROUTES).map((route) => route.split("/").pop()).filter((slug): slug is string => Boolean(slug)))].flatMap((slug) => [`service.${slug}.title`, `service.${slug}.heroSubtitle`, `service.${slug}.shortDescription`, `service.${slug}.imageUrl`]),
 };
 export default async function Admin() {
