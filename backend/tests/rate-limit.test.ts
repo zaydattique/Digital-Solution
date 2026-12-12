@@ -16,7 +16,7 @@ describe("distributed contact limiter", () => {
   };
   const contactService: ContactService = {
     submit: vi.fn(async (payload) => ({
-      record: { ...payload, id: 1, createdAt: new Date("2026-10-16T00:00:00Z") },
+      record: { ...payload, context:payload.context??null, id: 1, createdAt: new Date("2026-10-16T00:00:00Z") },
       notificationSent: true,
     })),
   };

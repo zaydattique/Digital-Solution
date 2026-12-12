@@ -10,6 +10,7 @@ function createService(): ContactService {
       record: {
         id: 1,
         ...payload,
+        context: payload.context ?? null,
         createdAt: new Date("2026-09-20T00:00:00.000Z"),
       },
       notificationSent: true,
