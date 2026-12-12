@@ -26,6 +26,8 @@ export async function GET() {
     "",
     `- [Website development scope planner](${absoluteUrl("/tools/website-development-scope-planner")}): Prepare a website, booking or e-commerce development brief and launch checks.`,
     "",
+    `- [Build vs buy software assessment](${absoluteUrl("/tools/build-versus-buy-software-assessment")}): Compare existing software, configured extensions and bespoke development.`,
+    "",
     "## Other public pages",
     `- [Technical SEO](${absoluteUrl("/services/marketing-seo/technical-seo")})`,
     `- [Technologies](${absoluteUrl("/technologies")})`,

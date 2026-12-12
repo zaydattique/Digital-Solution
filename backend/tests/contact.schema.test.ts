@@ -28,8 +28,8 @@ describe("contactRequestSchema", () => {
     expect(contactRequestSchema.safeParse({...validContactRequest,context:{channel:"quote",guide:"https://example.com",visitorId:"secret"}}).success).toBe(false);
     expect(contactRequestSchema.safeParse({...validContactRequest,context:{channel:"assistant",budget:"x".repeat(81)}}).success).toBe(false);
   });
-  it("accepts both supported project planning tool identifiers and rejects arbitrary values", () => {
-    for(const tool of ["spreadsheet-assessment","website-scope-planner"])expect(contactRequestSchema.safeParse({...validContactRequest,context:{channel:"quote",tool,currency:"USD"}}).success).toBe(true);
+  it("accepts supported project planning tool identifiers and rejects arbitrary values", () => {
+    for(const tool of ["spreadsheet-assessment","website-scope-planner","build-buy-assessment"])expect(contactRequestSchema.safeParse({...validContactRequest,context:{channel:"quote",tool,currency:"USD"}}).success).toBe(true);
     expect(contactRequestSchema.safeParse({...validContactRequest,context:{channel:"quote",tool:"unknown-tool"}}).success).toBe(false);
   });
   it("limits unbounded message input", () => {

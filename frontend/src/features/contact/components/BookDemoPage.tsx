@@ -50,7 +50,7 @@ export default function BookDemoPage({
   initialMessage = "",
   initialTool,
   footer,
-}: { initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; initialMessage?:string; initialTool?:"spreadsheet-assessment"|"website-scope-planner"; footer: ReactNode }) {
+}: { initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; initialMessage?:string; initialTool?:"spreadsheet-assessment" | "website-scope-planner" | "build-buy-assessment"; footer: ReactNode }) {
   const [form, setForm] = useState<BookingForm>(() => ({
     ...initialForm,
     service: initialService,

@@ -1,0 +1,22 @@
+import {expect,test} from "@playwright/test";
+test("build-buy tool recommends a suitable product and supports a custom investigation handoff",async({page})=>{
+ await page.goto("/tools/build-versus-buy-software-assessment");
+ await expect(page.getByRole("heading",{level:1})).toHaveText("Build vs buy software assessment");
+ const answers={fit:"full",control:"standard",connections:"standard",timing:"urgent",support:"vendor",economics:"product"};
+ for(const [name,value] of Object.entries(answers))await page.locator('select[name="'+name+'"]').selectOption(value);
+ await page.getByRole("button",{name:"Generate my project brief"}).click();
+ await expect(page.getByRole("heading",{name:"Evaluate the existing product first"})).toBeVisible();
+ for(const [name,value] of Object.entries({fit:"missing",control:"ownership",connections:"bespoke",timing:"staged",support:"partner",economics:"custom"}))await page.locator('select[name="'+name+'"]').selectOption(value);
+ await page.getByRole("button",{name:"Generate my project brief"}).click();
+ await expect(page.getByRole("heading",{name:"Investigate a custom build alongside specialist products"})).toBeVisible();
+ const download=page.waitForEvent("download");
+ await page.getByRole("button",{name:"Download brief (.txt)"}).click();
+ expect((await download).suggestedFilename()).toBe("havocx-build-buy-decision-brief.txt");
+ await page.getByRole("link",{name:"Discuss this project",exact:true}).click();
+ await expect(page.locator('select[name="subService"]')).toHaveValue("Custom Software Development");
+ await expect(page.locator('textarea[name="message"]')).toHaveValue(/Build vs buy software assessment/);
+ await page.locator('input[name="name"]').fill("Sample Client");await page.locator('input[name="email"]').fill("sample@example.com");await page.locator('input[name="company"]').fill("Example");
+ await page.route("**/api/v1/contact",async route=>{const body=route.request().postDataJSON();expect(body.context.tool).toBe("build-buy-assessment");expect(body.context.guide).toBeUndefined();await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify({success:true,data:{message:"Request received"}})});});
+ await page.getByRole("button",{name:/send request/i}).click();await expect(page.locator(".ds-booking-form").getByRole("status")).toContainText("Request received");
+ await page.goto("/book-a-demo?assessment=build-buy&fit=invalid");await expect(page.locator('textarea[name="message"]')).toHaveValue("");
+});
