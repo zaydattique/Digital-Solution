@@ -23,6 +23,11 @@ describe("contactRequestSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  it("validates optional structured context and rejects extra tracking data", () => {
+    expect(contactRequestSchema.safeParse({...validContactRequest,context:{channel:"quote",guide:"example-guide",guideMarket:"UK",country:"GB",currency:"GBP",budget:"1,000–5,000",timeline:"Flexible"}}).success).toBe(true);
+    expect(contactRequestSchema.safeParse({...validContactRequest,context:{channel:"quote",guide:"https://example.com",visitorId:"secret"}}).success).toBe(false);
+    expect(contactRequestSchema.safeParse({...validContactRequest,context:{channel:"assistant",budget:"x".repeat(81)}}).success).toBe(false);
+  });
   it("limits unbounded message input", () => {
     const result = contactRequestSchema.safeParse({
       ...validContactRequest,

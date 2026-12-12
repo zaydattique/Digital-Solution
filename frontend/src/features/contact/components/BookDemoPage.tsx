@@ -59,7 +59,7 @@ export default function BookDemoPage({
   const contactEmail = site["contact.email"];
   const contactPhones = [site["contact.phone"]].filter(Boolean);
   const [country, setCountry] = useState(initialMarket==="US"?"US":"GB");
-  const [currency,setCurrency]=useState(initialMarket==="US"?"USD":"GBP");
+  const [currency,setCurrency]=useState<"GBP"|"USD">(initialMarket==="US"?"USD":"GBP");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -74,6 +74,7 @@ export default function BookDemoPage({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loading || submitted) return;
 
     const cleanName = form.name.trim();
     if (!cleanName) {
@@ -145,7 +146,8 @@ export default function BookDemoPage({
         company: cleanCompany,
         service: form.service,
         subService: form.customService.trim() || form.subService,
-        message: [cleanMessage, `Estimated budget: ${form.budget ? currency+" "+form.budget : "Not specified"}`, `Preferred timeline: ${form.timeline || "Not specified"}`, ...(initialSource?[`Referred from guide: /guides/${initialSource}`]:[])].join("\n\n"),
+        message: cleanMessage,
+        context: {channel:"quote",country,currency,budget:form.budget,timeline:form.timeline,...(initialSource?{guide:initialSource,guideMarket:initialMarket}:{})},
       });
 
       setSubmitted(true);
@@ -233,7 +235,7 @@ export default function BookDemoPage({
             )}
 
             <div className="ds-booking-field-grid">
-              <label><span className="ds-booking-label">Budget currency</span><select name="currency" value={currency} onChange={e=>setCurrency(e.target.value)}><option value="GBP">GBP (£)</option><option value="USD">USD ($)</option></select></label><label><span className="ds-booking-label">Estimated budget (optional)</span><select name="budget" value={form.budget} onChange={event=>updateField("budget",event.target.value)}><option value="">Select budget</option><option value="Under 1,000">Under 1,000</option><option value="1,000–5,000">1,000–5,000</option><option value="5,000–15,000">5,000–15,000</option><option value="15,000+">15,000+</option><option>Need guidance</option></select></label>
+              <label><span className="ds-booking-label">Budget currency</span><select name="currency" value={currency} onChange={e=>setCurrency(e.target.value==="USD"?"USD":"GBP")}><option value="GBP">GBP (£)</option><option value="USD">USD ($)</option></select></label><label><span className="ds-booking-label">Estimated budget (optional)</span><select name="budget" value={form.budget} onChange={event=>updateField("budget",event.target.value)}><option value="">Select budget</option><option value="Under 1,000">Under 1,000</option><option value="1,000–5,000">1,000–5,000</option><option value="5,000–15,000">5,000–15,000</option><option value="15,000+">15,000+</option><option>Need guidance</option></select></label>
               <label><span className="ds-booking-label">Preferred timeline (optional)</span><select name="timeline" value={form.timeline} onChange={event=>updateField("timeline",event.target.value)}><option value="">Select timeline</option><option>Within one month</option><option>1–3 months</option><option>3–6 months</option><option>Flexible</option></select></label>
             </div>
             <label>
@@ -244,10 +246,10 @@ export default function BookDemoPage({
             {error && <p className="ds-booking-form-message ds-booking-form-message--error" role="alert">{error}</p>}
             {submitted && <p className="ds-booking-form-message ds-booking-form-message--success" role="status">Request received! We will review your details and get back to you shortly.</p>}
 
-            <button type="submit" className="ds-booking-submit" disabled={loading}>
+            <button type="submit" className="ds-booking-submit" disabled={loading||submitted}>
               {loading ? "Sending…" : <>Send request <span aria-hidden="true">↗</span></>}
             </button>
-            <p className="ds-booking-privacy">Your details are used to respond to this request. <a href="/privacy-policy">Privacy policy</a>.</p>
+            <p className="ds-booking-privacy">Your details and project context are used to respond to this request. <a href="/privacy-policy">Privacy policy</a>.</p>
           </form>
         </section>
       </main>

@@ -362,3 +362,23 @@ test("US guide quote keeps service and currency aligned even with conflicting qu
   await expect(page.locator('select[name="subService"]')).toHaveValue("Custom Website Development");
   await expect(page.locator(".hx-quote-context")).toHaveCount(0);
 });
+
+test("guide enquiry submits bounded structured context and retains it on a failed request",async({page})=>{
+ await page.goto("/book-a-demo?from=connect-website-orders-to-quickbooks-without-duplicates");
+ await page.locator('input[name="name"]').fill("Test Person");
+ await page.locator('input[name="email"]').fill("test@example.com");
+ await page.locator('input[name="company"]').fill("Example");
+ await page.locator('textarea[name="message"]').fill("Reconcile orders");
+ await page.locator('select[name="budget"]').selectOption("1,000–5,000");
+ await page.locator('select[name="timeline"]').selectOption("Flexible");
+ await page.route("**/api/v1/contact",async route=>{
+  const body=route.request().postDataJSON();
+  expect(body.message).toBe("Reconcile orders");
+  expect(body.context).toEqual({channel:"quote",guide:"connect-website-orders-to-quickbooks-without-duplicates",guideMarket:"US",country:"US",currency:"USD",budget:"1,000–5,000",timeline:"Flexible"});
+  await route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({success:false,error:{message:"Temporary outage"}})});
+ });
+ await page.getByRole("button",{name:/send request/i}).click();
+ await expect(page.locator(".ds-booking-form").getByRole("alert")).toContainText("Temporary outage");
+ await expect(page.locator('textarea[name="message"]')).toHaveValue("Reconcile orders");
+ await expect(page.locator('select[name="budget"]')).toHaveValue("1,000–5,000");
+});

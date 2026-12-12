@@ -5,6 +5,18 @@ const requiredText = (label: string, max: number) => z.string()
   .min(1, `${label} is required.`)
   .max(max, `${label} must be ${max} characters or fewer.`);
 
+// Optional, bounded project context; no visitor identifier, full referrer URL or tracking cookie.
+export const enquiryContextSchema = z.object({
+  channel: z.enum(["quote","assistant"]),
+  guide: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(110).optional(),
+  guideMarket: z.enum(["UK","US"]).optional(),
+  country: z.string().regex(/^[A-Z]{2}$/).optional(),
+  currency: z.enum(["GBP","USD"]).optional(),
+  budget: z.string().trim().max(80).optional(),
+  timeline: z.string().trim().max(80).optional(),
+}).strict();
+export type EnquiryContext = z.infer<typeof enquiryContextSchema>;
+
 export const contactRequestSchema = z.object({
   name: z.string()
     .trim()
@@ -17,6 +29,7 @@ export const contactRequestSchema = z.object({
   service: requiredText("Service", 100),
   subService: requiredText("Focus area", 150),
   message: requiredText("Project details", 2000),
+  context: enquiryContextSchema.optional(),
 }).strict();
 
 export type ContactRequest = z.infer<typeof contactRequestSchema>;

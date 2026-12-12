@@ -12,6 +12,9 @@ export async function GET() {
     "",
     "> Independent software development and digital engineering. Websites, applications and custom systems built around your business.",
     "",
+    `- [Home](${absoluteUrl("/")})`,
+    `- [All services](${absoluteUrl("/services")})`,
+    "",
     "## Service categories",
     ...serviceMenuGroups.flatMap((group) => [
       `- [${group.title}](${absoluteUrl(`/services/${group.id}`)}): ${group.description}`,

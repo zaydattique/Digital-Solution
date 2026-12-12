@@ -1,3 +1,12 @@
+export type EnquiryContext = {
+  channel: "quote" | "assistant";
+  guide?: string;
+  guideMarket?: "UK" | "US";
+  country?: string;
+  currency?: "GBP" | "USD";
+  budget?: string;
+  timeline?: string;
+};
 export type ContactRequest = {
   name: string;
   email: string;
@@ -6,6 +15,7 @@ export type ContactRequest = {
   service: string;
   subService: string;
   message: string;
+  context?: EnquiryContext;
 };
 
 type ApiErrorResponse = {

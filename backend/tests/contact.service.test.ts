@@ -8,6 +8,7 @@ import { validContactRequest } from "./fixtures.js";
 const storedRecord: DemoRequest = {
   id: 1,
   ...validContactRequest,
+  context: null,
   createdAt: new Date("2026-09-20T00:00:00.000Z"),
 };
 

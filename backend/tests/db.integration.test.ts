@@ -23,7 +23,7 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
     const contactService = new DefaultContactService(contactRepository, notifications);
     const env = loadEnv();
     const email = `integration-${Date.now()}@example.com`;
-    const payload = { ...validContactRequest, email };
+    const payload = { ...validContactRequest, email, context:{channel:"quote" as const,guide:"replace-excel-spreadsheets-with-business-software",guideMarket:"UK" as const,country:"GB",currency:"GBP" as const,budget:"1,000–5,000",timeline:"Flexible"} };
 
     const response = await request(createApp({ env, contactService }))
       .post("/api/v1/contact")
@@ -37,6 +37,7 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
     expect(stored).toHaveLength(1);
     expect(stored[0].id).toBeGreaterThan(0);
     expect(stored[0].message).toBe(payload.message);
+    expect(stored[0].context).toEqual(payload.context);
     await getDatabase().delete(demoRequests).where(eq(demoRequests.email, email));
   });
   it("serves seeded HavocX identity and rejects unauthorized CMS updates", async () => {
@@ -102,6 +103,9 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
       await request(app).put("/api/v1/enquiries/"+record.id).set("X-Admin-Key",token).send({status:"qualified",notes:"Integration test"}).expect(200);
       const [saved]=await db.select().from(enquiryManagement).where(eq(enquiryManagement.enquiryId,record.id));
       expect(saved.status).toBe("qualified");
+      await request(app).post("/api/v1/admin/sessions/create").set("X-Admin-Key",token).send({tokenHash:hash}).expect(201);
+      const overview=await request(app).get("/api/v1/admin/overview").set("X-Admin-Key",token).set("X-Admin-Session",hash).expect(200);
+      expect(overview.body.data.enquirySources.some((row:{channel:string;qualified:number})=>row.channel==="unknown"&&row.qualified>=1)).toBe(true);
     }finally{await db.delete(adminSessions).where(eq(adminSessions.tokenHash,hash));await db.delete(demoRequests).where(eq(demoRequests.id,record.id));if(old===undefined)delete process.env.INTERNAL_CMS_TOKEN;else process.env.INTERNAL_CMS_TOKEN=old;}
   });
   it("keeps guide drafts private until explicitly published",async()=>{
