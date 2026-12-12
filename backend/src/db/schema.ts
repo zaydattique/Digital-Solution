@@ -1,5 +1,7 @@
 import { pgTable, serial, text, timestamp, integer, jsonb, boolean } from "drizzle-orm/pg-core";
 
+import type { EnquiryContext } from "../schemas/contact.schema.js";
+
 export const demoRequests = pgTable("demo_requests", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -9,6 +11,7 @@ export const demoRequests = pgTable("demo_requests", {
   service: text("service").notNull(),
   subService: text("sub_service").notNull(),
   message: text("message").notNull(),
+  context: jsonb("context").$type<EnquiryContext>(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

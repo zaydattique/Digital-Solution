@@ -11,9 +11,9 @@ function escapeHtml(value: string): string {
 }
 
 export function renderContactEmail(payload: ContactRequest): string {
-  const safe = Object.fromEntries(
-    Object.entries(payload).map(([key, value]) => [key, escapeHtml(value)]),
-  ) as Record<keyof ContactRequest, string>;
+  const {context,...fields}=payload;
+  const safe = Object.fromEntries(Object.entries(fields).map(([key,value])=>[key,escapeHtml(value)])) as Record<keyof typeof fields,string>;
+  const projectContext=context ? [ ["Entry point",context.channel],["Guide",context.guide],["Guide market",context.guideMarket],["Phone country",context.country],["Budget",[context.currency,context.budget].filter(Boolean).join(" ")],["Timeline",context.timeline] ].filter(([,value])=>value).map(([label,value])=>`<tr><td>${escapeHtml(label||"")}</td><td>${escapeHtml(value||"")}</td></tr>`).join("") : "";
 
   return `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;color:#111827">
@@ -27,6 +27,7 @@ export function renderContactEmail(payload: ContactRequest): string {
         <tr><td style="padding:8px 0;color:#6b7280">Company</td><td style="padding:8px 0">${safe.company}</td></tr>
         <tr><td style="padding:8px 0;color:#6b7280">Service</td><td style="padding:8px 0">${safe.service}</td></tr>
         <tr><td style="padding:8px 0;color:#6b7280">Focus area</td><td style="padding:8px 0">${safe.subService}</td></tr>
+        ${projectContext}
       </table>
       <hr style="border:0;border-top:1px solid #e5e7eb;margin:20px 0" />
       <h3 style="font-size:15px;margin-bottom:8px">Project details</h3>

@@ -23,7 +23,7 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
     const contactService = new DefaultContactService(contactRepository, notifications);
     const env = loadEnv();
     const email = `integration-${Date.now()}@example.com`;
-    const payload = { ...validContactRequest, email };
+    const payload = { ...validContactRequest, email, context:{channel:"quote" as const,guide:"replace-excel-spreadsheets-with-business-software",guideMarket:"UK" as const,country:"GB",currency:"GBP" as const,budget:"1,000–5,000",timeline:"Flexible"} };
 
     const response = await request(createApp({ env, contactService }))
       .post("/api/v1/contact")
@@ -37,6 +37,7 @@ describe.skipIf(process.env.RUN_DB_INTEGRATION !== "1")("real PostgreSQL contact
     expect(stored).toHaveLength(1);
     expect(stored[0].id).toBeGreaterThan(0);
     expect(stored[0].message).toBe(payload.message);
+    expect(stored[0].context).toEqual(payload.context);
     await getDatabase().delete(demoRequests).where(eq(demoRequests.email, email));
   });
   it("serves seeded HavocX identity and rejects unauthorized CMS updates", async () => {
