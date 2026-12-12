@@ -63,3 +63,18 @@ Install dependencies with npm ci in each service. Run npm run check in backend a
 ## Backup and recovery
 
 Keep encrypted database backups and the media directory outside the repository. Test restores in an isolated database first. CMS JSON and CSV exports are useful editorial copies, not complete backups. Retain a previously verified release and back up database/media before upgrades. Keep the SMTP password, admin credentials, database URL and internal token outside Git. Never publish or force-reset historical migrations. All changes should be recorded by their actual Git commits.
+
+## Search acquisition and conversion work programme
+
+The acquisition goal is qualified UK and US project enquiries, not raw impressions. Existing commercial service pages own service-name searches. Guides answer a distinct buyer problem, identify when an existing product is sufficient, show a practical specification and link to the relevant development service and contextual quote form. Each guide has a stable slug, a unique title/description, visible answer-first content and credible technical sources. Avoid duplicate city pages, unsupported claims, fabricated office locations and artificial links. Six problem-led guides extend the original collection: cleaning quotations, spreadsheet replacement, customer portals, QuickBooks order integration, booking conflicts and email-based approvals. Guide editing uses the existing CMS. UK/US guide enquiry links set the appropriate currency and retain the originating guide in the stored project brief; this is not full attribution analytics.
+
+Acceptance gates and next work:
+
+- [x] Preserve service and guide URLs and the published content CMS.
+- [x] Add buyer-problem content and contextual project enquiry links.
+- [ ] Confirm full CI and visually review mobile/desktop pages.
+- [ ] Verify every live sitemap URL against HTTP status, canonical, robots and internal links; verify the admin host stays out of search.
+- [ ] Connect the verified domain in Google Search Console and Bing Webmaster Tools, submit the canonical sitemap and inspect priority URLs. Use actual query, page and country performance to refine titles and content.
+- [ ] Validate keyword demand and competitor strength separately for UK and US; do not publish guessed volumes or difficulty. Prioritize qualified-intent topics where actual search results and site evidence support a meaningful improvement.
+- [ ] Confirm test enquiries persist and both mail messages arrive; add structured attribution and conversion measurement with appropriate privacy controls.
+- [ ] Improve real portfolio evidence, obtain approved external references and relevant partner referrals; measure actual organic enquiries and AI-source referrals. Ranking and citations cannot be guaranteed.

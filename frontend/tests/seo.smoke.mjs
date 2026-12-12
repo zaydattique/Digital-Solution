@@ -49,7 +49,7 @@ try {
   assert.ok(publicUrls.every(url=>!url.pathname.startsWith("/admin")&&!url.pathname.startsWith("/api/")&&!url.search&&!url.hash),"Only public canonical pages belong in sitemap");
   assert.ok(publicUrls.length >= 35, "Core pages, engineering service details, insights and guides must be included");
   assert.doesNotMatch(sitemap.body,/ai-automation|ai-product-development|ai-content-systems|performance-marketing/);
-  assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,18);
+  assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,24);
   const ard=await get("/.well-known/ard.json");assert.equal(ard.response.status,200);const ardManifest=JSON.parse(ard.body);assert.ok(ardManifest.entries.every(entry=>Array.isArray(entry.representativeQueries)&&entry.representativeQueries.length>=2));assert.ok(home.response.headers.get("link")?.includes('rel="ard"'));
   const discovered = new Set(["/"]);
   const outgoing = new Map();
@@ -62,7 +62,7 @@ try {
     assert.match(page.body, /<meta name="description"/, `Missing description: ${url.pathname}`);
     if(url.pathname.startsWith("/guides/")){const main=page.body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]||"";assert.ok(main,"Guide main content missing");assert.doesNotMatch(main,/needs review|needs verification|pending approval|unverified content|draft content|coming soon/i,"Public guide must not contain internal publishing labels");const title=page.body.match(/<title>([^<]+)<\/title>/)?.[1];const description=page.body.match(/<meta name="description" content="([^"]+)"/)?.[1];assert.ok(title&&description,`Missing guide metadata ${url.pathname}`);assert.ok(!titles.has(title),`Duplicate guide title: ${title}`);assert.ok(!descriptions.has(description),`Duplicate guide description: ${description}`);titles.add(title);descriptions.add(description);}
     assert.doesNotMatch(page.body, /<meta name="robots" content="[^"]*noindex/i, `Unexpected noindex at ${url.pathname}`);
-    if(url.pathname.startsWith("/guides/")){assert.match(page.body, /"@type":"Article"/, "Guide Article schema");assert.match(page.body, /href="\/services\/(?:development|design)\//, "Guide links to development service");}
+    if(url.pathname.startsWith("/guides/")){assert.match(page.body, /"@type":"Article"/, "Guide Article schema");assert.match(page.body,/hx-guide-answer/,"Guide direct answer");assert.match(page.body,/from=/,"Contextual guide enquiry");assert.match(page.body, /href="\/services\/(?:development|design)\//, "Guide links to development service");}
     outgoing.set(url.pathname,[...page.body.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)"/g)].map(match=>match[1]));
     const expectedCanonical = `href="${url.origin}${url.pathname === "/" ? "" : url.pathname}"`;
     assert.ok(page.body.includes(expectedCanonical), `Canonical mismatch at ${url.pathname}`);
@@ -75,7 +75,7 @@ try {
   assert.equal(catalogue.response.status,200);
   const capabilities=JSON.parse(catalogue.body);
   assert.ok(capabilities.services.length>=12);
-  assert.equal(capabilities.guides.length,18);
+  assert.equal(capabilities.guides.length,24);
   assert.doesNotMatch(catalogue.body,/FORMSUBMIT|INTERNAL_CMS_TOKEN|adminPassword/i);
   const apiSpec=await get("/api/public/openapi.json");
   assert.equal(apiSpec.response.status,200);

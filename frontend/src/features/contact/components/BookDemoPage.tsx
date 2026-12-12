@@ -45,8 +45,10 @@ const initialForm: BookingForm = {
 export default function BookDemoPage({
   initialService = "",
   initialSubService = "",
+  initialSource = "",
+  initialMarket = "UK",
   footer,
-}: { initialService?: string; initialSubService?: string; footer: ReactNode }) {
+}: { initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; footer: ReactNode }) {
   const [form, setForm] = useState<BookingForm>(() => ({
     ...initialForm,
     service: initialService,
@@ -55,8 +57,9 @@ export default function BookDemoPage({
   const site = useSite();
   const c=(field:string,fallback:string)=>copy(site,"contact",field,fallback);
   const contactEmail = site["contact.email"];
-  const contactPhones = [site["contact.phone"], site["contact.phoneSecondary"]].filter(Boolean);
-  const [country, setCountry] = useState("GB");
+  const contactPhones = [site["contact.phone"]].filter(Boolean);
+  const [country, setCountry] = useState(initialMarket==="US"?"US":"GB");
+  const [currency,setCurrency]=useState(initialMarket==="US"?"USD":"GBP");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -104,7 +107,7 @@ export default function BookDemoPage({
 
     const cleanCompany = form.company.trim();
     if (!cleanCompany) {
-      setError("Please enter your company name.");
+      setError("Please enter your company or project name.");
       return;
     }
     if (cleanCompany.length > 100) {
@@ -126,8 +129,8 @@ export default function BookDemoPage({
       setError("Please share a few project details.");
       return;
     }
-    if (cleanMessage.length > 1750) {
-      setError("Project details must be 1750 characters or fewer.");
+    if (cleanMessage.length > 1600) {
+      setError("Project details must be 1600 characters or fewer.");
       return;
     }
 
@@ -142,7 +145,7 @@ export default function BookDemoPage({
         company: cleanCompany,
         service: form.service,
         subService: form.customService.trim() || form.subService,
-        message: [cleanMessage, `Estimated budget: ${form.budget || "Not specified"}`, `Preferred timeline: ${form.timeline || "Not specified"}`].join("\n\n"),
+        message: [cleanMessage, `Estimated budget: ${form.budget ? currency+" "+form.budget : "Not specified"}`, `Preferred timeline: ${form.timeline || "Not specified"}`, ...(initialSource?[`Referred from guide: /guides/${initialSource}`]:[])].join("\n\n"),
       });
 
       setSubmitted(true);
@@ -179,7 +182,7 @@ export default function BookDemoPage({
           <div className="ds-booking-form-heading">
             <span className="ds-booking-kicker">Start a conversation</span>
             <h2 id="booking-form-title">{c("formTitle","Share a little context.")}</h2>
-            <p>{c("formIntro","Share your contact details and a short project brief. Required fields are marked.")}</p>
+            {initialSource&&<p className="hx-quote-context">Project enquiry from <a href={"/guides/"+initialSource}>the guide you were reading</a>.</p>}<p>{c("formIntro","Share your contact details and a short project brief. Required fields are marked.")}</p>
           </div>
 
           <form className="ds-booking-form" onSubmit={handleSubmit} noValidate>
@@ -194,8 +197,8 @@ export default function BookDemoPage({
               </label>
               <CountryPhone phone={form.phone} onPhone={value=>updateField("phone",value)} selected={country} onCountry={setCountry}/>
               <label>
-                <span className="ds-booking-label">Company <em aria-hidden="true">*</em></span>
-                <input name="company" value={form.company} onChange={(event) => updateField("company", event.target.value)} autoComplete="organization" placeholder="Company name" maxLength={100} required />
+                <span className="ds-booking-label">Company or project name <em aria-hidden="true">*</em></span>
+                <input name="company" value={form.company} onChange={(event) => updateField("company", event.target.value)} autoComplete="organization" placeholder="Company or project name" maxLength={100} required />
               </label>
             </div>
 
@@ -230,12 +233,12 @@ export default function BookDemoPage({
             )}
 
             <div className="ds-booking-field-grid">
-              <label><span className="ds-booking-label">Estimated budget (optional)</span><select name="budget" value={form.budget} onChange={event=>updateField("budget",event.target.value)}><option value="">Select budget</option><option>Under $1,000</option><option>$1,000–$5,000</option><option>$5,000–$15,000</option><option>$15,000+</option><option>Need guidance</option></select></label>
+              <label><span className="ds-booking-label">Budget currency</span><select name="currency" value={currency} onChange={e=>setCurrency(e.target.value)}><option value="GBP">GBP (£)</option><option value="USD">USD ($)</option></select></label><label><span className="ds-booking-label">Estimated budget (optional)</span><select name="budget" value={form.budget} onChange={event=>updateField("budget",event.target.value)}><option value="">Select budget</option><option value="Under 1,000">Under 1,000</option><option value="1,000–5,000">1,000–5,000</option><option value="5,000–15,000">5,000–15,000</option><option value="15,000+">15,000+</option><option>Need guidance</option></select></label>
               <label><span className="ds-booking-label">Preferred timeline (optional)</span><select name="timeline" value={form.timeline} onChange={event=>updateField("timeline",event.target.value)}><option value="">Select timeline</option><option>Within one month</option><option>1–3 months</option><option>3–6 months</option><option>Flexible</option></select></label>
             </div>
             <label>
               <span className="ds-booking-label">Project details <em aria-hidden="true">*</em></span>
-              <textarea name="message" value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={6} placeholder="What would you like to improve, launch, or automate?" maxLength={1750} required />
+              <textarea name="message" value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={6} placeholder="What would you like to improve, launch, or automate?" maxLength={1600} required />
             </label>
 
             {error && <p className="ds-booking-form-message ds-booking-form-message--error" role="alert">{error}</p>}

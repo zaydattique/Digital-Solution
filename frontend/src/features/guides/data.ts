@@ -545,6 +545,242 @@ const baseGuides:Guide[]=[
       "url": "https://www.w3.org/TR/WCAG22/"
     }
   ]
+},
+{
+  "slug": "cleaning-company-online-quote-calculator",
+  "title": "How to add an online quote calculator to a cleaning company website",
+  "description": "Plan a cleaning quote calculator that captures property size, frequency and extras, separates estimates from confirmed prices, and sends usable enquiries to your team.",
+  "market": "UK",
+  "area": "United Kingdom",
+  "industry": "Cleaning & facilities services",
+  "service": "Custom Website Development",
+  "focus": "custom-website-development",
+  "sections": [
+    {
+      "heading": "Can a cleaning website calculate a reliable quote?",
+      "body": "Yes, when the cleaning company has a defined pricing model. A website can estimate a price from property type, size, frequency and optional extras, then send the details to the team for confirmation. For commercial sites, end-of-tenancy work or unusual conditions, use a request for a site survey rather than pretending that a short form can produce a binding quotation. Make the distinction between estimate and confirmed price visible before the customer submits."
+    },
+    {
+      "heading": "Which questions should a cleaning quote form ask?",
+      "body": "Start with service type and postcode, then show only questions needed for that service. A domestic clean may need bedroom and bathroom counts, while an office clean may need approximate floor area, operating hours and visit frequency. Ask whether supplies or specialist tasks are required only if they affect the estimate. Capture contact details after the customer understands the next step. Keep pricing assumptions editable so a manager can change rates without asking a developer to release the website."
+    },
+    {
+      "heading": "How should estimates become actionable enquiries?",
+      "body": "Use a pricing-rule version and record the selected inputs with every submission. Send the office a reference, service details, contact information and estimate; the customer should receive the same reference and a clear explanation of whether a survey or confirmation is required. Store the enquiry in an inbox rather than relying on email alone. Protect the price calculation on the server and test missing postcodes, unsupported services, invalid dimensions and repeated submissions."
+    },
+    {
+      "heading": "When is bespoke development worth it?",
+      "body": "A simple enquiry form is enough if almost every job needs an individual quotation. Choose a calculator when repeatable services have consistent rules and the team can maintain them. Custom development becomes more useful when commercial and domestic services require different flows, the quote needs to connect to scheduling or CRM, or staff must approve exceptions. The scope and cost depend on the rule complexity, existing systems and whether an administration interface is needed."
+    },
+    {
+      "heading": "What to send a developer before requesting a quote",
+      "body": "Prepare three real jobs with their expected prices, a service list, postcode coverage, the price rules you can share, exceptions that require a survey and examples of your current enquiry messages. Agree acceptance tests: the calculator must produce the expected estimate for each example, save one enquiry, survive a notification failure and remain usable on mobile. HavocX can scope a website and quotation workflow around these inputs, rather than selling a generic calculator."
+    }
+  ],
+  "sources": [
+    {
+      "label": "GOV.UK Service Manual: structuring forms",
+      "url": "https://www.gov.uk/service-manual/design/form-structure"
+    }
+  ]
+},
+{
+  "slug": "replace-excel-spreadsheets-with-business-software",
+  "title": "How to replace Excel spreadsheets with custom business software",
+  "description": "A practical migration plan for businesses outgrowing shared spreadsheets: records, permissions, approvals, imports, reporting and when a custom web app makes sense.",
+  "market": "US",
+  "area": "United States",
+  "industry": "Business operations",
+  "service": "Custom Software Development",
+  "focus": "custom-software-development",
+  "sections": [
+    {
+      "heading": "What can replace a spreadsheet-based business process?",
+      "body": "A custom web application can replace shared spreadsheets when several people need to edit the same records, follow approval rules or see a reliable audit trail. A spreadsheet is still a good choice for individual analysis or a stable, small process. Before commissioning software, compare a managed database tool, an industry product and a bespoke application. Build custom software only where the workflow or integration requirements justify the ownership and maintenance cost."
+    },
+    {
+      "heading": "Turn the workbook into a data model",
+      "body": "Inventory each sheet and mark which columns represent customers, jobs, products, transactions or calculated reports. Assign a durable identifier to each entity and identify duplicate records, missing values and formula dependencies. Do not simply reproduce the workbook as a web grid. Separate editable records from derived totals; make calculated values reproducible from stored inputs. Record which staff roles can create, approve or amend each type of record."
+    },
+    {
+      "heading": "Migrate without losing operational history",
+      "body": "Use a sample export to develop the importer and produce an exception report. Preserve the original file as a controlled backup, define a mapping for every required field, and reconcile counts and financial totals before accepting the import. Start with one representative workflow, run the old and new processes in parallel for an agreed period, and freeze changes to the old workbook only after the business has signed off the replacement. Protect personal data during testing."
+    },
+    {
+      "heading": "What drives the cost of a replacement system?",
+      "body": "The number of record types, validation rules, roles, reports, imports and external systems matters more than the number of spreadsheet tabs. A single approval workflow can be a sensible first release. A multi-department system with accounting synchronization, attachments and granular permissions needs a larger design and test scope. Budget separately for migration, hosting, backups, training and ongoing changes rather than treating the application as a one-off file conversion."
+    },
+    {
+      "heading": "A brief for your software development partner",
+      "body": "Share a sanitized workbook, a sample of duplicate or conflicting records, the decisions staff make from it and the reports management relies on. Define five acceptance scenarios, such as two simultaneous edits, a rejected approval, an invalid import, a report reconciliation and recovery after a failed write. HavocX can help identify the smallest useful application and a staged route away from the spreadsheet."
+    }
+  ],
+  "sources": [
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "customer-portal-for-job-progress-and-documents",
+  "title": "How to give customers a portal to track jobs and download documents",
+  "description": "Design a customer portal for service businesses that reduces routine status calls while protecting job records, documents and client-specific access.",
+  "market": "UK",
+  "area": "United Kingdom",
+  "industry": "Local service businesses",
+  "service": "Web & App Engineering",
+  "focus": "web-app-engineering",
+  "sections": [
+    {
+      "heading": "What should customers be able to see in a job portal?",
+      "body": "A customer portal gives clients a secure place to see their own jobs, agreed milestones, service reports and documents. Start with the information customers repeatedly request by phone or email. Do not expose internal staff notes, draft prices or information belonging to other clients. A portal is particularly useful when a business manages repeat visits, maintenance jobs or multiple contacts at the same customer organisation."
+    },
+    {
+      "heading": "Design the status history before the interface",
+      "body": "Define a small set of meaningful states, such as requested, scheduled, in progress, awaiting customer action and completed. Keep a dated event history and distinguish internal workflow events from customer-visible updates. A customer should understand the next action without needing to interpret internal codes. Connect each document to the correct job and version, and decide whether a replacement document supersedes an older file or whether both must remain visible."
+    },
+    {
+      "heading": "Keep every customer's records separate",
+      "body": "Apply access checks to every job lookup, document download and action on the server. A difficult-to-guess link is not an access-control mechanism. Support the roles the business actually needs: staff, a customer contact and perhaps an organisation administrator. Test access using two unrelated customer accounts, a revoked account and a user whose role changes while signed in. Record sensitive document actions and define retention and deletion rules."
+    },
+    {
+      "heading": "Should you buy a portal or commission a custom one?",
+      "body": "If a field-service or CRM product already exposes the required statuses and documents, its existing portal may be faster to deploy. Bespoke development is more appropriate when the business uses several systems, needs its own customer experience or must apply a specific set of permissions and approval rules. Price the integration and operational support alongside the interface; the portal needs reliable source data, not just a new screen."
+    },
+    {
+      "heading": "What to include in the project enquiry",
+      "body": "List the five questions customers ask most often, a sample service report with sensitive details removed, existing job statuses and the systems that hold the records. Agree the first three self-service actions and a safe fallback when data is temporarily unavailable. HavocX can help scope the web application, data integrations and access boundaries from this brief."
+    }
+  ],
+  "sources": [
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "connect-website-orders-to-quickbooks-without-duplicates",
+  "title": "How to connect website orders to QuickBooks without duplicate records",
+  "description": "Plan a custom QuickBooks integration that maps order data, handles failed synchronization, prevents duplicate accounting records and reconciles results.",
+  "market": "US",
+  "area": "United States",
+  "industry": "Retail & e-commerce",
+  "service": "API & Systems Integration",
+  "focus": "api-systems-integration",
+  "sections": [
+    {
+      "heading": "Can an online store send orders to QuickBooks automatically?",
+      "body": "Yes, provided the store and the chosen QuickBooks edition expose the necessary integration capabilities. A connector can transfer order, customer and item information according to agreed accounting rules. Start by deciding which system owns each record and which event should trigger accounting activity: an accepted order, captured payment, shipment or another approved milestone. Confirm the appropriate accounting object with your accountant before implementation."
+    },
+    {
+      "heading": "Map the business rules, not just the fields",
+      "body": "Document product identifiers, customer matching, tax handling, discounts, shipping charges, currencies and refunds. Decide how to handle a product missing from the accounting catalogue and whether a customer can be created automatically. Map a handful of real order scenarios, including partial refunds and cancelled orders. Use the current QuickBooks developer documentation to verify the authorized API operations and account requirements."
+    },
+    {
+      "heading": "Prevent repeated requests from creating duplicate entries",
+      "body": "Store an integration record keyed to the source order and the intended accounting operation. Where the destination provides an idempotency mechanism, use it according to its documented contract. On an ambiguous timeout, reconcile the destination before retrying a create operation. Queue recoverable failures, keep a controlled manual review path and never mark an order synchronized merely because an HTTP request was sent."
+    },
+    {
+      "heading": "Test synchronization and reconciliation",
+      "body": "Use test company data before connecting production accounts. Verify a normal order, repeated webhook, expired authorization, unavailable provider, corrected item mapping and refund. Compare the source totals and destination records after processing. Provide an administrator with the source reference, destination reference, last synchronization result and actionable error information without exposing tokens or payment details."
+    },
+    {
+      "heading": "What determines integration scope and cost?",
+      "body": "Complexity depends on the commerce platform, accounting edition, number of stores, exception rules and expected reconciliation workflow. A supported off-the-shelf connector may already cover standard orders. A custom integration makes sense when rules or systems are not supported by an existing connector. Share the platforms, sample order data and accounting workflow with HavocX to scope the API integration."
+    }
+  ],
+  "sources": [
+    {
+      "label": "QuickBooks Online developer documentation",
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/"
+    }
+  ]
+},
+{
+  "slug": "online-booking-system-for-service-businesses",
+  "title": "How to build an online booking system that avoids double bookings",
+  "description": "Scope a booking website or application around staff availability, service duration, time zones, cancellation rules and safe confirmation.",
+  "market": "US",
+  "area": "United States",
+  "industry": "Local service businesses",
+  "service": "Web & App Engineering",
+  "focus": "web-app-engineering",
+  "sections": [
+    {
+      "heading": "How does an online booking system prevent double bookings?",
+      "body": "The availability displayed in a browser is only a snapshot. A reliable booking system rechecks capacity on the server when the customer confirms and records the reservation through a transaction or another concurrency-safe mechanism. If two customers request the final slot, one must receive a clear alternative rather than both receiving a confirmation. For appointment requests that require manual approval, show a pending state instead of a confirmed reservation."
+    },
+    {
+      "heading": "Define the resources and availability rules",
+      "body": "Decide what is being reserved: a staff member, room, vehicle, location or a combination of resources. Specify service duration, travel or cleanup buffers, opening hours, holidays and capacity. Store times consistently and display them in the customer's intended time zone. If your team operates across regions, test daylight-saving changes and clarify which local time is used for each location."
+    },
+    {
+      "heading": "Handle changes, deposits and cancellations safely",
+      "body": "Define whether a customer can reschedule, how long a temporary hold lasts and when capacity becomes available again. If deposits are required, use a supported payment provider and separate the booking state from the payment state. Verify provider notifications before marking a deposit paid, and reconcile ambiguous payment outcomes before retrying. Send a confirmation only after the agreed booking conditions have been satisfied."
+    },
+    {
+      "heading": "Choose an existing scheduler or custom development",
+      "body": "An established scheduling product is often sufficient for fixed appointments and a small team. Consider a custom booking application when resource combinations, territory rules, pricing, capacity or existing system integrations are not supported. The quote should include administration tools, availability management, notification failures and testing concurrent requests, not merely a calendar design."
+    },
+    {
+      "heading": "Prepare a useful booking-system brief",
+      "body": "List the services, durations, staff or assets, location rules, cancellation policy and existing calendar or payment tools. Give examples of a valid appointment, overlapping appointment, blocked resource and rescheduled visit. HavocX can use those scenarios to define the booking architecture and first release. Keep customer data collection limited to what the service needs."
+    }
+  ],
+  "sources": [
+    {
+      "label": "GOV.UK Service Manual: structuring forms",
+      "url": "https://www.gov.uk/service-manual/design/form-structure"
+    },
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "replace-email-job-requests-with-approval-system",
+  "title": "How to replace email-based job requests with a digital approval system",
+  "description": "Plan a request and approval workflow for teams losing jobs in shared inboxes: routing, priorities, permissions, handovers and reporting.",
+  "market": "UK",
+  "area": "United Kingdom",
+  "industry": "Business operations",
+  "service": "CRM & ERP Systems",
+  "focus": "crm-erp-development",
+  "sections": [
+    {
+      "heading": "What is a better way to manage job requests than email?",
+      "body": "Use a central request record with an owner, status and next action when work regularly gets lost in shared inboxes. Email can remain an intake or notification channel, but it should not be the only record of whether work has been approved or completed. A structured application can show outstanding requests, route them to the correct team and retain the decision history."
+    },
+    {
+      "heading": "Agree the request types and approval rules",
+      "body": "Start with the highest-volume request type. Capture only information that affects routing or approval, then define the reviewer, the criteria for escalation and what happens when a request is incomplete. Avoid copying every exception in the existing email process into version one. Use a clear status model and allow authorized staff to return a request for clarification rather than creating conflicting copies."
+    },
+    {
+      "heading": "Create an inbox that supports handovers",
+      "body": "Give each request a durable reference, assigned owner and relevant due date. Provide filters for new, waiting, approved and completed work, and record changes as events rather than overwriting the history. Separate private notes from any customer-visible response. Establish permissions for submitting, approving and reporting, and test staff transfers and revoked access."
+    },
+    {
+      "heading": "Integrate only where it reduces real work",
+      "body": "A CRM may already hold customer records, while an accounting or ERP product may own financial transactions. Decide which system is authoritative before building a connection. Start with one reliable integration, handle exceptions in a review queue and avoid silently copying stale information into several systems. An existing workflow tool may be preferable if the business has standard rules."
+    },
+    {
+      "heading": "How to scope a custom workflow project",
+      "body": "Prepare anonymised examples of requests, approval emails and management reports. Identify the people responsible for each decision and describe the failures the new system must prevent. Measure current processing time and missed handovers so the business can compare results after release. HavocX can scope a small request-management or CRM extension around the actual process."
+    }
+  ],
+  "sources": [
+    {
+      "label": "GOV.UK Service Manual: structuring forms",
+      "url": "https://www.gov.uk/service-manual/design/form-structure"
+    },
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
 }
 ];
 
