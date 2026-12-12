@@ -558,7 +558,7 @@ const baseGuides:Guide[]=[
   "sections": [
     {
       "heading": "Can a cleaning website calculate a reliable quote?",
-      "body": "Yes, when the cleaning company has a defined pricing model. A website can estimate a price from property type, size, frequency and optional extras, then send the details to the team for confirmation. For commercial sites, end-of-tenancy work or unusual conditions, use a request for a site survey rather than pretending that a short form can produce a binding quotation. Make the distinction between estimate and confirmed price visible before the customer submits."
+      "body": "Yes, when the cleaning company has a defined pricing model. A website can estimate a price from property type, size, frequency and optional extras, then send the details to the team for confirmation. For commercial sites, end-of-tenancy work or unusual conditions, use a request for a site survey rather than pretending that a short form can produce a binding quotation. Make the distinction between estimate and confirmed price visible before the customer submits. For example, a recurring office clean could collect floor area, visit frequency and access restrictions, then route requests outside the agreed size or coverage range to a survey. A domestic clean could use room counts and optional extras. The same website should let the manager change those rules independently, rather than applying a domestic price formula to a commercial contract."
     },
     {
       "heading": "Which questions should a cleaning quote form ask?",
@@ -600,7 +600,7 @@ const baseGuides:Guide[]=[
     },
     {
       "heading": "Turn the workbook into a data model",
-      "body": "Inventory each sheet and mark which columns represent customers, jobs, products, transactions or calculated reports. Assign a durable identifier to each entity and identify duplicate records, missing values and formula dependencies. Do not simply reproduce the workbook as a web grid. Separate editable records from derived totals; make calculated values reproducible from stored inputs. Record which staff roles can create, approve or amend each type of record."
+      "body": "Inventory each sheet and mark which columns represent customers, jobs, products, transactions or calculated reports. Assign a durable identifier to each entity and identify duplicate records, missing values and formula dependencies. Do not simply reproduce the workbook as a web grid. Consider an illustrative service business where one tab holds customers, another holds jobs, and a third uses manually copied totals. The application can link each job to one customer ID, record the approved price and status once, and calculate the report from those records. The migration acceptance check is whether staff can trace a report total back to its source jobs, including corrected and cancelled records. Separate editable records from derived totals; make calculated values reproducible from stored inputs. Record which staff roles can create, approve or amend each type of record."
     },
     {
       "heading": "Migrate without losing operational history",
@@ -680,7 +680,7 @@ const baseGuides:Guide[]=[
     },
     {
       "heading": "Prevent repeated requests from creating duplicate entries",
-      "body": "Store an integration record keyed to the source order and the intended accounting operation. Where the destination provides an idempotency mechanism, use it according to its documented contract. On an ambiguous timeout, reconcile the destination before retrying a create operation. Queue recoverable failures, keep a controlled manual review path and never mark an order synchronized merely because an HTTP request was sent."
+      "body": "Store an integration record keyed to the source order and the intended accounting operation. Where the destination provides an idempotency mechanism, use it according to its documented contract. On an ambiguous timeout, reconcile the destination before retrying a create operation. For example, a store might send order 1042, lose the response and then receive the same webhook again. The integration should identify that order and its intended accounting operation, inspect the existing mapping or supported destination lookup, and send uncertain cases to review rather than creating a second transaction. A separate refund event must have its own operation identity; it is not a reason to overwrite the original sale. Queue recoverable failures, keep a controlled manual review path and never mark an order synchronized merely because an HTTP request was sent."
     },
     {
       "heading": "Test synchronization and reconciliation",
