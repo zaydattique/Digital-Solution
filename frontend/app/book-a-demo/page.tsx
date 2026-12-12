@@ -14,8 +14,13 @@ type ContactRouteProps = {
 
 export default async function BookADemoRoute({ searchParams }: ContactRouteProps) {
   const params = await searchParams;
-  const group = serviceMenuGroups.find((item) => item.id === params.service);
-  const focus = group?.services.find((item) => item === params.focus) ?? "";
-  const source=typeof params.from==="string"&&/^[a-z0-9-]{1,110}$/.test(params.from)?(await getPublishedGuides()).find(guide=>guide.slug===params.from):undefined;
+  const source = typeof params.from === "string" && /^[a-z0-9-]{1,110}$/.test(params.from)
+    ? (await getPublishedGuides()).find(guide => guide.slug === params.from)
+    : undefined;
+  // A published guide is the authoritative initial context. The visitor can
+  // still change the selected service in the form before submitting.
+  const sourceGroup = source && serviceMenuGroups.find(item => item.services.includes(source.service));
+  const group = sourceGroup || serviceMenuGroups.find(item => item.id === params.service);
+  const focus = sourceGroup ? source!.service : group?.services.find(item => item === params.focus) ?? "";
   return <BookDemoPage initialSource={source?.slug||""} initialMarket={source?.market||"UK"} footer={<AgencyFooter/>} initialService={group?.title ?? ""} initialSubService={focus} />;
 }
