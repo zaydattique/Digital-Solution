@@ -347,3 +347,18 @@ test("capture representative mobile and desktop layouts for visual review",async
 });
 
  test("buyer-problem guide opens the quote with correct service and market",async({page})=>{await page.goto("/guides/cleaning-company-online-quote-calculator");await expect(page.getByRole("heading",{name:"Can a cleaning website calculate a reliable quote?"})).toBeVisible();await page.getByRole("link",{name:"Request a project quote",exact:true}).first().click();await expect(page).toHaveURL(/from=cleaning-company-online-quote-calculator/);await expect(page.locator('select[name="service"]')).toHaveValue("Web & Development");await expect(page.locator('select[name="subService"]')).toHaveValue("Custom Website Development");await expect(page.locator('select[name="currency"]')).toHaveValue("GBP");});
+
+
+test("US guide quote keeps service and currency aligned even with conflicting query parameters", async ({ page }) => {
+  await page.goto("/guides/connect-website-orders-to-quickbooks-without-duplicates");
+  await page.getByRole("link", { name: "Request a project quote", exact: true }).first().click();
+  await expect(page.locator('select[name="subService"]')).toHaveValue("API & Systems Integration");
+  await expect(page.locator('select[name="currency"]')).toHaveValue("USD");
+  await expect(page.locator(".hx-quote-context a")).toHaveAttribute("href", "/guides/connect-website-orders-to-quickbooks-without-duplicates");
+  await page.goto("/book-a-demo?service=development&focus=Custom%20Website%20Development&from=connect-website-orders-to-quickbooks-without-duplicates");
+  await expect(page.locator('select[name="subService"]')).toHaveValue("API & Systems Integration");
+  await expect(page.locator('select[name="currency"]')).toHaveValue("USD");
+  await page.goto("/book-a-demo?service=development&focus=Custom%20Website%20Development&from=nonexistent-guide");
+  await expect(page.locator('select[name="subService"]')).toHaveValue("Custom Website Development");
+  await expect(page.locator(".hx-quote-context")).toHaveCount(0);
+});
