@@ -2,7 +2,7 @@ export type EnquiryContext = {
   channel: "quote" | "assistant";
   guide?: string;
   guideMarket?: "UK" | "US";
-  tool?: "spreadsheet-assessment" | "website-scope-planner";
+  tool?: "spreadsheet-assessment" | "website-scope-planner" | "build-buy-assessment";
   country?: string;
   currency?: "GBP" | "USD";
   budget?: string;

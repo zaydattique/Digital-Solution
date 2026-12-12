@@ -5,13 +5,14 @@ import BookDemoPage from "@/src/features/contact/components/BookDemoPage";
 import { getPublishedGuides } from "@/src/features/guides/published";
 import { parseAssessment, buildAssessment, spreadsheetGuide } from "@/src/features/tools/spreadsheet-assessment";
 import { parseWebsiteScope, buildWebsiteScope, websiteService } from "@/src/features/tools/website-scope";
+import { parseBuildBuy, buildBuyBrief } from "@/src/features/tools/build-buy";
 import { serviceMenuGroups } from "@/src/features/services/data/services";
 
 export async function generateMetadata(): Promise<Metadata> { return pageMetadata("/book-a-demo", "Contact HavocX Agency | Discuss a Project", "Discuss a website, mobile app, custom software or systems integration project with HavocX Agency."); }
 
 
 type ContactRouteProps = {
-  searchParams: Promise<{ service?: string; focus?: string; from?: string; assessment?: string; team?: string; data?: string; approvals?: string; access?: string; integration?: string; goal?: string; pages?: string; content?: string; systems?: string; launch?: string; market?: string }>;
+  searchParams: Promise<{ service?: string; focus?: string; from?: string; assessment?: string; team?: string; data?: string; approvals?: string; access?: string; integration?: string; goal?: string; pages?: string; content?: string; systems?: string; launch?: string; market?: string; fit?: string; control?: string; connections?: string; timing?: string; support?: string; economics?: string }>;
 };
 
 export default async function BookADemoRoute({ searchParams }: ContactRouteProps) {
@@ -26,6 +27,7 @@ export default async function BookADemoRoute({ searchParams }: ContactRouteProps
   const focus = sourceGroup ? source!.service : group?.services.find(item => item === params.focus) ?? "";
   const assessment = source?.slug === spreadsheetGuide && params.assessment === "spreadsheet" ? parseAssessment(params) : null;
   const websiteScope = params.assessment === "website" ? parseWebsiteScope(params) : null;
-  const initialMessage = websiteScope ? buildWebsiteScope(websiteScope).brief : assessment ? buildAssessment(assessment).brief : "";
-  return <BookDemoPage initialMessage={initialMessage} initialTool={websiteScope?"website-scope-planner":assessment?"spreadsheet-assessment":undefined} initialSource={websiteScope||assessment?"":source?.slug||""} initialMarket={websiteScope?(websiteScope.market==="US"?"US":"UK"):source?.market||"UK"} footer={<AgencyFooter/>} initialService={websiteScope?"Web & Development":group?.title ?? ""} initialSubService={websiteScope?websiteService(websiteScope):focus} />;
+  const buildBuy = params.assessment === "build-buy" ? parseBuildBuy(params) : null;
+  const initialMessage = buildBuy ? buildBuyBrief(buildBuy).brief : websiteScope ? buildWebsiteScope(websiteScope).brief : assessment ? buildAssessment(assessment).brief : "";
+  return <BookDemoPage initialMessage={initialMessage} initialTool={buildBuy?"build-buy-assessment":websiteScope?"website-scope-planner":assessment?"spreadsheet-assessment":undefined} initialSource={buildBuy||websiteScope||assessment?"":source?.slug||""} initialMarket={websiteScope?(websiteScope.market==="US"?"US":"UK"):source?.market||"UK"} footer={<AgencyFooter/>} initialService={buildBuy||websiteScope?"Web & Development":group?.title ?? ""} initialSubService={buildBuy?"Custom Software Development":websiteScope?websiteService(websiteScope):focus} />;
 }

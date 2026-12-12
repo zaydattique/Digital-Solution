@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/book-a-demo",
     "/tools/spreadsheet-replacement-assessment",
     "/tools/website-development-scope-planner",
+    "/tools/build-versus-buy-software-assessment",
     "/about", "/services", "/portfolio", "/process", "/technologies", "/industries", "/insights",
     ...projects.map(project=>`/portfolio/${project.slug}`),
     "/guides", ...guides.map(guide=>`/guides/${guide.slug}`),
