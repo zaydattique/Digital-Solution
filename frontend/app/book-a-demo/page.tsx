@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/src/lib/seo";
 import BookDemoPage from "@/src/features/contact/components/BookDemoPage";
 import { getPublishedGuides } from "@/src/features/guides/published";
+import { parseAssessment, buildAssessment, spreadsheetGuide } from "@/src/features/tools/spreadsheet-assessment";
 import { serviceMenuGroups } from "@/src/features/services/data/services";
 
 export async function generateMetadata(): Promise<Metadata> { return pageMetadata("/book-a-demo", "Contact HavocX Agency | Discuss a Project", "Discuss a website, mobile app, custom software or systems integration project with HavocX Agency."); }
 
 
 type ContactRouteProps = {
-  searchParams: Promise<{ service?: string; focus?: string; from?: string }>;
+  searchParams: Promise<{ service?: string; focus?: string; from?: string; assessment?: string; team?: string; data?: string; approvals?: string; access?: string; integration?: string }>;
 };
 
 export default async function BookADemoRoute({ searchParams }: ContactRouteProps) {
@@ -22,5 +23,7 @@ export default async function BookADemoRoute({ searchParams }: ContactRouteProps
   const sourceGroup = source && serviceMenuGroups.find(item => item.services.includes(source.service));
   const group = sourceGroup || serviceMenuGroups.find(item => item.id === params.service);
   const focus = sourceGroup ? source!.service : group?.services.find(item => item === params.focus) ?? "";
-  return <BookDemoPage initialSource={source?.slug||""} initialMarket={source?.market||"UK"} footer={<AgencyFooter/>} initialService={group?.title ?? ""} initialSubService={focus} />;
+  const assessment = source?.slug === spreadsheetGuide && params.assessment === "spreadsheet" ? parseAssessment(params) : null;
+  const initialMessage = assessment ? buildAssessment(assessment).brief : "";
+  return <BookDemoPage initialMessage={initialMessage} initialSource={source?.slug||""} initialMarket={source?.market||"UK"} footer={<AgencyFooter/>} initialService={group?.title ?? ""} initialSubService={focus} />;
 }
