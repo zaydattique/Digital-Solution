@@ -64,8 +64,21 @@ try {
     assert.doesNotMatch(page.body, /<meta name="robots" content="[^"]*noindex/i, `Unexpected noindex at ${url.pathname}`);
     if(url.pathname.startsWith("/guides/")){assert.match(page.body, /"@type":"Article"/, "Guide Article schema");assert.match(page.body,/hx-guide-answer/,"Guide direct answer");assert.match(page.body,/from=/,"Contextual guide enquiry");assert.match(page.body, /href="\/services\/(?:development|design)\//, "Guide links to development service");}
     outgoing.set(url.pathname,[...page.body.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)"/g)].map(match=>match[1]));
-    const expectedCanonical = `href="${url.origin}${url.pathname === "/" ? "" : url.pathname}"`;
-    assert.ok(page.body.includes(expectedCanonical), `Canonical mismatch at ${url.pathname}`);
+    // Inspect the canonical link itself, not any matching navigation or metadata URL.
+    const canonicals = [...page.body.matchAll(/<link\b[^>]*>/gi)]
+      .map(match => match[0])
+      .filter(tag => /\brel=["']canonical["']/i.test(tag))
+      .map(tag => tag.match(/\bhref=["']([^"']+)["']/i)?.[1]);
+    assert.equal(canonicals.length, 1, `Expected one canonical at ${url.pathname}`);
+    assert.ok(canonicals[0], `Canonical href missing at ${url.pathname}`);
+    assert.equal(new URL(canonicals[0]).href, url.href, `Canonical mismatch at ${url.pathname}`);
+    assert.doesNotMatch(page.response.headers.get("x-robots-tag") ?? "", /noindex/i, `HTTP noindex at ${url.pathname}`);
+    if (url.pathname.startsWith("/guides/")) {
+      const quoteLinks = [...page.body.matchAll(/href="(\/book-a-demo\?[^"]+)"/g)]
+        .map(match => new URL(match[1].replace(/&amp;/g, "&"), configured));
+      const slug = url.pathname.split("/").at(-1);
+      assert.ok(quoteLinks.some(link => link.searchParams.get("from") === slug && link.searchParams.get("service") && link.searchParams.get("focus")), `Missing matching guide quote context: ${url.pathname}`);
+    }
   }
   for(let changed=true;changed;){changed=false;for(const path of [...discovered])for(const href of outgoing.get(path)||[])if(!discovered.has(href)){discovered.add(href);changed=true;}}
   for(const url of publicUrls)assert.ok(discovered.has(url.pathname),"Orphan sitemap page: "+url.pathname);
