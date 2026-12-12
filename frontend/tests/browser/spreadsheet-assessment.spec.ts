@@ -13,6 +13,12 @@ test("spreadsheet tool generates a downloadable brief and prefills the existing 
  await page.getByRole("link",{name:"Discuss this project",exact:true}).click();
  await expect(page.locator('select[name="subService"]')).toHaveValue("Custom Software Development");
  await expect(page.locator('textarea[name="message"]')).toHaveValue(/Spreadsheet replacement assessment/);
+ await page.locator('input[name="name"]').fill("Sample Client");
+ await page.locator('input[name="email"]').fill("sample@example.com");
+ await page.locator('input[name="company"]').fill("Example");
+ await page.route("**/api/v1/contact",async route=>{const body=route.request().postDataJSON();expect(body.context.tool).toBe("spreadsheet-assessment");expect(body.context.guide).toBeUndefined();await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify({success:true,data:{message:"Request received"}})});});
+ await page.getByRole("button",{name:/send request/i}).click();
+ await expect(page.locator(".ds-booking-form").getByRole("status")).toContainText("Request received");
  await page.goto("/book-a-demo?from=replace-excel-spreadsheets-with-business-software&assessment=spreadsheet&team=invalid");
  await expect(page.locator('textarea[name="message"]')).toHaveValue("");
 });

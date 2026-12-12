@@ -25,5 +25,5 @@ export default async function BookADemoRoute({ searchParams }: ContactRouteProps
   const focus = sourceGroup ? source!.service : group?.services.find(item => item === params.focus) ?? "";
   const assessment = source?.slug === spreadsheetGuide && params.assessment === "spreadsheet" ? parseAssessment(params) : null;
   const initialMessage = assessment ? buildAssessment(assessment).brief : "";
-  return <BookDemoPage initialMessage={initialMessage} initialSource={source?.slug||""} initialMarket={source?.market||"UK"} footer={<AgencyFooter/>} initialService={group?.title ?? ""} initialSubService={focus} />;
+  return <BookDemoPage initialMessage={initialMessage} initialTool={assessment?"spreadsheet-assessment":undefined} initialSource={assessment?"":source?.slug||""} initialMarket={source?.market||"UK"} footer={<AgencyFooter/>} initialService={group?.title ?? ""} initialSubService={focus} />;
 }

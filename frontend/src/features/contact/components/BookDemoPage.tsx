@@ -48,8 +48,9 @@ export default function BookDemoPage({
   initialSource = "",
   initialMarket = "UK",
   initialMessage = "",
+  initialTool,
   footer,
-}: { initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; initialMessage?:string; footer: ReactNode }) {
+}: { initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; initialMessage?:string; initialTool?:"spreadsheet-assessment"; footer: ReactNode }) {
   const [form, setForm] = useState<BookingForm>(() => ({
     ...initialForm,
     service: initialService,
@@ -149,7 +150,7 @@ export default function BookDemoPage({
         service: form.service,
         subService: form.customService.trim() || form.subService,
         message: cleanMessage,
-        context: {channel:"quote",country,currency,budget:form.budget,timeline:form.timeline,...(initialSource?{guide:initialSource,guideMarket:initialMarket}:{})},
+        context: {channel:"quote",country,currency,budget:form.budget,timeline:form.timeline,...(initialSource?{guide:initialSource,guideMarket:initialMarket}:{}),...(initialTool?{tool:initialTool}:{})},
       });
 
       setSubmitted(true);
