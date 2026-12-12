@@ -86,3 +86,25 @@ Acceptance gates and next work:
 Run `python3 scripts/audit-public.py` on the production server after deploying the approved release. This read-only sequential crawler checks every sitemap page, explicit canonical, indexability, title and description uniqueness, crawlable internal discovery from the home page, reciprocal guide/service links and the admin exclusion. A nonzero exit is a release finding, not an indexing diagnosis. Google Search Console must separately verify ownership and report actual indexing.
 
 After a successful public crawl, notify IndexNow of added or updated URLs only. Example: `/opt/havocx-node/bin/node scripts/indexnow.mjs /guides/cleaning-company-online-quote-calculator /guides/replace-excel-spreadsheets-with-business-software`. The checked-in text file is a public verification key, not an authentication secret. The command validates URLs and the live key and reports the actual provider HTTP response. It does not submit to Google or guarantee indexing. Do not send an unchanged sitemap repeatedly. Submit the canonical sitemap separately in Google Search Console and Bing Webmaster Tools.
+
+
+### Priority buyer-problem search clusters
+
+These are editorial hypotheses, not measured keyword volumes or ranking guarantees. Keep the existing URLs and use the CMS to maintain unique examples and accurate service links. Public search results show both ready-made products and specialist developers; differentiate HavocX through requirements, integration constraints, build-versus-buy guidance and genuine work evidence.
+
+| Market | Buyer query to validate | Existing page owner | Conversion angle |
+| --- | --- | --- | --- |
+| UK | add a cleaning quote calculator to my website | /guides/cleaning-company-online-quote-calculator | Editable estimate rules, survey exceptions and CRM handoff |
+| UK | custom client portal for cleaning inspection reports | /guides/uk-commercial-cleaning-client-audit-portal | Site-level permissions, inspections and corrective actions |
+| UK | customer portal for service job progress | /guides/customer-portal-for-job-progress-and-documents | Secure job status and document access |
+| US / UK | replace shared Excel spreadsheet with a web application | /guides/replace-excel-spreadsheets-with-business-software | Migration, approval rules and reconciliation |
+| US | custom QuickBooks integration for duplicate online orders | /guides/connect-website-orders-to-quickbooks-without-duplicates | Idempotency, review queues and reconciliation |
+| US | equipment rental booking system with maintenance blackouts | /guides/atlanta-equipment-rental-maintenance-blackout-booking-system | Availability, allocation and concurrent reservations |
+
+Research references for competitor and product-intent validation: https://appliediteration.com/services/replace-spreadsheets ; https://pagebranch.co.uk/commercial-cleaners/ ; https://discover.whiteiq.co.uk/cleaning-client-portal ; https://wewebworks.com/quickbooks-crm-integration/ ; https://www.renttix.com/en-us/workflow/equipment-availability-calendar . These are research references, not affiliations or endorsements. Recheck demand, competition and search result intent independently in each target country before adding pages.
+
+Search and conversion regression gates: the local SEO smoke test must inspect the actual canonical link rather than a matching URL anywhere in the HTML, reject HTTP noindex on sitemap pages and require a matching contextual quote link for every guide. The quote form resolves the published guide's service and currency before falling back to standalone service parameters. Browser tests cover valid UK/US guide journeys, conflicting URL parameters and unknown guide slugs. The visitor may still change the service in the form. This is not structured attribution or confirmed email delivery.
+
+Canonical domain gate: this checkout's VPS runbook currently uses havocxagency.site. Confirm which of havocxagency.site and havocx.agency is the intended production canonical domain, DNS and HTTPS configuration before changing SITE_URL, redirects, Search Console properties or submitting any sitemap. Do not index both domains as independent copies. Use the deployed canonical domain for all production verification.
+
+Measure results with actual Search Console page/query/country data and CMS enquiries; record qualified enquiries and agreed projects separately from clicks. Use Google's search essentials, sitemap guidance and generative search optimization guidance (https://developers.google.com/search/docs/essentials ; https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap ; https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Do not treat machine-readable manifests as a ranking or citation guarantee.
