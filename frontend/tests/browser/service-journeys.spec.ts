@@ -295,9 +295,9 @@ test("guide filters and guided enquiry preserve entered details until provider r
  test.setTimeout(60_000);
  await page.goto("/guides");
  await page.getByLabel("Market",{exact:true}).selectOption("UK");
- await expect(page.locator(".hx-guide-row")).toHaveCount(9);
+ await expect(page.locator(".hx-guide-row")).toHaveCount(12);
  await page.getByLabel("Market",{exact:true}).selectOption("US");
- await expect(page.locator(".hx-guide-row")).toHaveCount(9);
+ await expect(page.locator(".hx-guide-row")).toHaveCount(12);
  await page.goto("/");
  await page.getByRole("button",{name:"Let’s talk"}).click();
  const panel=page.locator("#hx-enquiry-assistant");
@@ -317,7 +317,7 @@ test("guide filters and guided enquiry preserve entered details until provider r
 
 test("published guides use a compact reading layout without review notices",async({page})=>{
   await page.goto("/guides");
-  await expect(page.locator(".hx-guide-row")).toHaveCount(18);
+  await expect(page.locator(".hx-guide-row")).toHaveCount(24);
   const href=await page.locator(".hx-guide-row").first().getAttribute("href");
   expect(href).toBeTruthy();
   await page.goto(href!);
