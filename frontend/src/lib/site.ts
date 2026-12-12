@@ -63,7 +63,8 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     // Empty legacy settings must not hide the approved built-in brand assets.
     for (const key of ["brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl"]) if (!settings[key]?.trim()) settings[key] = defaultSiteSettings[key];
     if(!settings["contact.email"]?.trim())settings["contact.email"]=defaultSiteSettings["contact.email"];
-    if(!settings["social.website"]?.trim()||settings["social.website"]==="https://havocx.agency")settings["social.website"]=defaultSiteSettings["social.website"];
+    // Public website identity is canonical, not a CMS-editable alternate domain.
+    settings["social.website"]=defaultSiteSettings["social.website"];
     if(!settings["contact.phone"]?.trim())settings["contact.phone"]=defaultSiteSettings["contact.phone"];
     return settings;
   } catch { return defaultSiteSettings; }

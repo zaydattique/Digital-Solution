@@ -20,6 +20,10 @@ jobs:
           fetch-depth: 0
       - name: Reject tracked environment and private key files
         run: node scripts/check-secret-files.mjs
+      - name: Reject retired HavocX domain in active tracked files
+        run: bash scripts/check-canonical-domain.sh
+      - name: Check VPS scripts
+        run: bash -n scripts/deploy-vps.sh && bash -n scripts/preflight-vps.sh && python3 -m py_compile scripts/audit-public.py
 
   backend:
     runs-on: ubuntu-24.04

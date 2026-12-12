@@ -45,9 +45,11 @@ try {
   assert.doesNotMatch(sitemap.body, /<loc>[^<]*\/(?:checkout|services\/software-tools(?:\/[^<]*)?)<\/loc>/);
   // Discover canonical URLs from the actual rendered XML, never from a duplicate route list.
   const publicUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
+  assert.equal(new Set(publicUrls.map(url=>url.href)).size,publicUrls.length,"No duplicate sitemap entries");
+  assert.ok(publicUrls.every(url=>!url.pathname.startsWith("/admin")&&!url.pathname.startsWith("/api/")&&!url.search&&!url.hash),"Only public canonical pages belong in sitemap");
   assert.ok(publicUrls.length >= 35, "Core pages, engineering service details, insights and guides must be included");
   assert.doesNotMatch(sitemap.body,/ai-automation|ai-product-development|ai-content-systems|performance-marketing/);
-  assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,18);
+  assert.equal(publicUrls.filter(url=>url.pathname.startsWith("/guides/")).length,24);
   const ard=await get("/.well-known/ard.json");assert.equal(ard.response.status,200);const ardManifest=JSON.parse(ard.body);assert.ok(ardManifest.entries.every(entry=>Array.isArray(entry.representativeQueries)&&entry.representativeQueries.length>=2));assert.ok(home.response.headers.get("link")?.includes('rel="ard"'));
   const discovered = new Set(["/"]);
   const outgoing = new Map();
@@ -60,10 +62,23 @@ try {
     assert.match(page.body, /<meta name="description"/, `Missing description: ${url.pathname}`);
     if(url.pathname.startsWith("/guides/")){const main=page.body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]||"";assert.ok(main,"Guide main content missing");assert.doesNotMatch(main,/needs review|needs verification|pending approval|unverified content|draft content|coming soon/i,"Public guide must not contain internal publishing labels");const title=page.body.match(/<title>([^<]+)<\/title>/)?.[1];const description=page.body.match(/<meta name="description" content="([^"]+)"/)?.[1];assert.ok(title&&description,`Missing guide metadata ${url.pathname}`);assert.ok(!titles.has(title),`Duplicate guide title: ${title}`);assert.ok(!descriptions.has(description),`Duplicate guide description: ${description}`);titles.add(title);descriptions.add(description);}
     assert.doesNotMatch(page.body, /<meta name="robots" content="[^"]*noindex/i, `Unexpected noindex at ${url.pathname}`);
-    if(url.pathname.startsWith("/guides/")){assert.match(page.body, /"@type":"Article"/, "Guide Article schema");assert.match(page.body, /href="\/services\/(?:development|design)\//, "Guide links to development service");}
+    if(url.pathname.startsWith("/guides/")){assert.match(page.body, /"@type":"Article"/, "Guide Article schema");assert.match(page.body,/hx-guide-answer/,"Guide direct answer");assert.match(page.body,/from=/,"Contextual guide enquiry");assert.match(page.body, /href="\/services\/(?:development|design)\//, "Guide links to development service");}
     outgoing.set(url.pathname,[...page.body.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)"/g)].map(match=>match[1]));
-    const expectedCanonical = `href="${url.origin}${url.pathname === "/" ? "" : url.pathname}"`;
-    assert.ok(page.body.includes(expectedCanonical), `Canonical mismatch at ${url.pathname}`);
+    // Inspect the canonical link itself, not any matching navigation or metadata URL.
+    const canonicals = [...page.body.matchAll(/<link\b[^>]*>/gi)]
+      .map(match => match[0])
+      .filter(tag => /\brel=["']canonical["']/i.test(tag))
+      .map(tag => tag.match(/\bhref=["']([^"']+)["']/i)?.[1]);
+    assert.equal(canonicals.length, 1, `Expected one canonical at ${url.pathname}`);
+    assert.ok(canonicals[0], `Canonical href missing at ${url.pathname}`);
+    assert.equal(new URL(canonicals[0]).href, url.href, `Canonical mismatch at ${url.pathname}`);
+    assert.doesNotMatch(page.response.headers.get("x-robots-tag") ?? "", /noindex/i, `HTTP noindex at ${url.pathname}`);
+    if (url.pathname.startsWith("/guides/")) {
+      const quoteLinks = [...page.body.matchAll(/href="(\/book-a-demo\?[^"]+)"/g)]
+        .map(match => new URL(match[1].replace(/&amp;/g, "&"), configured));
+      const slug = url.pathname.split("/").at(-1);
+      assert.ok(quoteLinks.some(link => link.searchParams.get("from") === slug && link.searchParams.get("service") && link.searchParams.get("focus")), `Missing matching guide quote context: ${url.pathname}`);
+    }
   }
   for(let changed=true;changed;){changed=false;for(const path of [...discovered])for(const href of outgoing.get(path)||[])if(!discovered.has(href)){discovered.add(href);changed=true;}}
   for(const url of publicUrls)assert.ok(discovered.has(url.pathname),"Orphan sitemap page: "+url.pathname);
@@ -73,7 +88,8 @@ try {
   assert.equal(catalogue.response.status,200);
   const capabilities=JSON.parse(catalogue.body);
   assert.ok(capabilities.services.length>=12);
-  assert.equal(capabilities.guides.length,18);
+  assert.equal(capabilities.guides.length,24);
+  assert.ok(capabilities.guides.every(guide=>typeof guide.serviceUrl==="string"&&guide.serviceUrl.startsWith(configured+"/services/")));
   assert.doesNotMatch(catalogue.body,/FORMSUBMIT|INTERNAL_CMS_TOKEN|adminPassword/i);
   const apiSpec=await get("/api/public/openapi.json");
   assert.equal(apiSpec.response.status,200);

@@ -1,8 +1,13 @@
 import {expect,test} from "@playwright/test";
 test("owner edits content, publishes a private draft, archives it and revokes the session",async({page})=>{
 const password=process.env.ADMIN_PASSWORD;if(!password)throw Error("CI administrator password unavailable");
+test.setTimeout(90000);
 await page.goto("/admin/services");await expect(page).toHaveURL(/\/admin\/login/);
-await page.getByLabel("Password",{exact:true}).fill(password);await page.getByRole("button",{name:"Sign in"}).click();await expect(page).toHaveURL(/\/admin$/);
+await page.getByLabel("Password",{exact:true}).fill(password);await page.getByRole("button",{name:"Show password",exact:true}).click();await expect(page.getByLabel("Password",{exact:true})).toHaveAttribute("type","text");await page.getByRole("button",{name:"Hide password",exact:true}).click();await expect(page.getByLabel("Password",{exact:true})).toHaveAttribute("type","password");await page.getByRole("button",{name:"Sign in"}).click();await expect(page).toHaveURL(/\/admin$/);
+const nav=page.getByRole("navigation",{name:"Administration",exact:true});const baseline=await nav.locator("a").allTextContents();expect(baseline.length).toBeGreaterThan(12);
+for(const route of ["/admin/enquiries","/admin/audit","/admin/accounts","/admin/guides","/admin/content?kind=project","/admin/media","/admin/seo"]){
+await page.goto(route);expect(await nav.locator("a").allTextContents()).toEqual(baseline);await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);expect(await page.locator("h1").evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/Manrope/i);}
+await page.setViewportSize({width:390,height:844});await page.goto("/admin/enquiries");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);const menu=page.getByRole("button",{name:"Workspace navigation",exact:true});await expect(menu).toHaveAttribute("aria-expanded","false");await menu.click();await expect(nav).toBeVisible();await expect(menu).toHaveAttribute("aria-expanded","true");await page.keyboard.press("Escape");await expect(menu).toHaveAttribute("aria-expanded","false");await page.setViewportSize({width:1440,height:900});
 await page.goto("/admin/content?kind=faq");
 await page.locator('input[name="slug"]').fill("cms-browser-test");await page.locator('input[name="question"]').fill("CMS browser integration question");await page.locator('textarea[name="answer"]').fill("This answer is only used in an isolated CI database.");
 await page.getByRole("button",{name:"Save draft"}).click();await expect(page.getByRole("status")).toContainText("Content updated");

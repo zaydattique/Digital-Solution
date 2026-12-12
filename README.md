@@ -8,9 +8,9 @@ Next.js App Router frontend, private Express API, PostgreSQL with Drizzle migrat
 
 ## Production VPS setup
 
-For a new installation, clone the approved release into /opt/havocx, install the system requirements in step 2, and run `sudo bash /opt/havocx/scripts/deploy-vps.sh --configure`. The guided setup creates an isolated database, service user and protected environment files, accepts the verified phone and SMTP password locally, and starts private services. It refuses existing HavocX configuration. Skip manual provisioning in steps 2–5 when using this option. Complete DNS, Nginx/HTTPS and functional verification in steps 1, 6 and 7. Retrieve the generated owner password securely on the VPS with `sudo grep ^ADMIN_PASSWORD= /etc/havocx/frontend.env`; do not paste it into chats or source control.
+For a new installation, clone the approved release into /opt/havocx, install the system requirements in step 2, and run `sudo bash /opt/havocx/scripts/deploy-vps.sh --configure`. The guided setup creates an isolated database, service user and protected environment files, accepts the verified phone and SMTP password locally, and starts private services. It refuses existing HavocX configuration. Skip manual provisioning in steps 2–5 when using this option. Install the dedicated Node 22 runtime first. Complete DNS, Nginx/HTTPS and functional verification in steps 1, 6 and 7. Retrieve the generated owner password securely on the VPS with `sudo grep ^ADMIN_PASSWORD= /etc/havocx/frontend.env`; do not paste it into chats or source control.
 
-Use an isolated non-root system account, a dedicated PostgreSQL database and loopback-only app ports. The supplied units assume Ubuntu, Node.js 22.13+ installed system-wide at /usr/bin/node, npm at /usr/bin/npm, Nginx, PostgreSQL, msmtp, Certbot and the checkout at /opt/havocx. Do not overwrite existing virtual hosts or applications. Back up any existing database before migrations.
+Use an isolated non-root system account, a dedicated PostgreSQL database and loopback-only app ports. On the shared production VPS, the HavocX services use the separate Node.js 22 runtime at /opt/havocx-node/bin/node; do not replace the existing global Node.js runtime. The production Nginx configuration serves the public apex, redirects www to it and reserves admin.havocxagency.site for /admin and required assets. The supplied systemd units target the dedicated Node.js 22.13+ runtime at /opt/havocx-node/bin/node and npm in the same directory, Ubuntu, Nginx, PostgreSQL, msmtp, Certbot and the checkout at /opt/havocx. Compare these templates with existing active configuration; do not overwrite it automatically. Do not overwrite existing virtual hosts or applications. Back up any existing database before migrations.
 
 1. Point the apex A record to the confirmed VPS public IP. Preserve the mailbox MX, SPF, DKIM and DMARC records. Add www only if configured separately. Enable IMAP/SMTP access in Spacemail.
 2. Install the system packages: `sudo apt install nginx postgresql msmtp ca-certificates certbot python3-certbot-nginx`. Check that TCP ports 4311 and 4312 are unused. Create the dedicated service account with `sudo useradd --system --create-home --home-dir /var/lib/havocx --shell /usr/sbin/nologin havocx` if it does not exist. Create the separate database and login using `sudo -u postgres psql`, `CREATE ROLE havocx LOGIN;`, `\\password havocx`, `CREATE DATABASE havocx OWNER havocx;`. Use a strong random password, preferably URL-safe.
@@ -53,8 +53,8 @@ NEXT_TELEMETRY_DISABLED=1
 Set the verified Manan phone via CMS Contact settings, or CONTACT_PHONE as a frontend default. Do not enter an unverified number.
 
 5. Run the first-launch script from the approved checkout: `sudo bash scripts/deploy-vps.sh`. It builds, tests, runs additive migrations, installs isolated service units and starts loopback services. It refuses to run on an already running HavocX installation. It does not touch other service configurations. Verify local smoke tests before configuring Nginx.
-6. Inspect deploy/nginx.conf, then install it as /etc/nginx/sites-available/havocxagency.site, symlink it in sites-enabled, run `sudo nginx -t`, then reload. Ensure DNS resolves to the VPS and issue HTTPS using `sudo certbot --nginx -d havocxagency.site`. Keep private app and database ports closed to the public internet.
-7. Open https://havocxagency.site/admin/login (owner: leave email blank, use ADMIN_PASSWORD). Publish genuine projects in Portfolio & case studies; upload images via Media library and use their URL. Check the Enquiries inbox. Test an authorized enquiry from the website and confirm the database row, Manan's notification and customer acknowledgement. Confirm receipt rather than relying on SMTP acceptance alone. Check the public domain, HTTPS, all canonical URLs, sitemap, robots, public capabilities and admin access. Submit /sitemap.xml in Google Search Console once domain ownership is verified.
+6. Inspect deploy/nginx.conf, then install it as /etc/nginx/sites-available/havocxagency.site, symlink it in sites-enabled, run `sudo nginx -t`, then reload. Ensure DNS for apex, www and admin resolves to the VPS and issue HTTPS using `sudo certbot --nginx -d havocxagency.site -d www.havocxagency.site -d admin.havocxagency.site`. Review the generated TLS server blocks and verify HTTP-to-HTTPS redirects, www-to-apex path preservation and admin isolation. Keep private app and database ports closed to the public internet.
+7. Open https://admin.havocxagency.site/admin/login (owner: leave email blank, use ADMIN_PASSWORD). Publish genuine projects in Portfolio & case studies; upload images via Media library and use their URL. Check the Enquiries inbox. Test an authorized enquiry from the website and confirm the database row, Manan's notification and customer acknowledgement. Confirm receipt rather than relying on SMTP acceptance alone. Check the public domain, HTTPS, all canonical URLs, sitemap, robots, public capabilities and admin access. Submit /sitemap.xml in Google Search Console once domain ownership is verified.
 
 ## Development and verification
 
@@ -63,3 +63,72 @@ Install dependencies with npm ci in each service. Run npm run check in backend a
 ## Backup and recovery
 
 Keep encrypted database backups and the media directory outside the repository. Test restores in an isolated database first. CMS JSON and CSV exports are useful editorial copies, not complete backups. Retain a previously verified release and back up database/media before upgrades. Keep the SMTP password, admin credentials, database URL and internal token outside Git. Never publish or force-reset historical migrations. All changes should be recorded by their actual Git commits.
+
+## Search acquisition and conversion work programme
+
+The acquisition goal is qualified UK and US project enquiries, not raw impressions. Existing commercial service pages own service-name searches. Guides answer a distinct buyer problem, identify when an existing product is sufficient, show a practical specification and link to the relevant development service and contextual quote form. Each guide has a stable slug, a unique title/description, visible answer-first content and credible technical sources. Avoid duplicate city pages, unsupported claims, fabricated office locations and artificial links. Six problem-led guides extend the original collection: cleaning quotations, spreadsheet replacement, customer portals, QuickBooks order integration, booking conflicts and email-based approvals. Guide editing uses the existing CMS. UK/US guide enquiry links set the appropriate currency and retain the originating guide in the stored project brief; this is not full attribution analytics.
+
+Acceptance gates and next work:
+
+- [x] Preserve service and guide URLs and the published content CMS.
+- [x] Add buyer-problem content and contextual project enquiry links.
+- [ ] Confirm full CI and visually review mobile/desktop pages.
+- [x] Add a read-only production crawl command for HTTP status, canonical, robots, metadata and internal-link checks.
+- [ ] Run the production crawl and resolve all findings; verify the admin host stays out of search.
+- [x] Add the public IndexNow key and a manual changed-URL notification command. It validates public URLs against the live sitemap before submission.
+- [ ] Connect the verified domain in Google Search Console and Bing Webmaster Tools, submit the canonical sitemap and inspect priority URLs. Use actual query, page and country performance to refine titles and content.
+- [ ] Validate keyword demand and competitor strength separately for UK and US; do not publish guessed volumes or difficulty. Prioritize qualified-intent topics where actual search results and site evidence support a meaningful improvement.
+- [ ] Confirm test enquiries persist and both mail messages arrive; add structured attribution and conversion measurement with appropriate privacy controls.
+- [ ] Improve real portfolio evidence, obtain approved external references and relevant partner referrals; measure actual organic enquiries and AI-source referrals. Ranking and citations cannot be guaranteed.
+
+### Live search release checks
+
+Run `python3 scripts/audit-public.py` on the production server after deploying the approved release. This read-only sequential crawler checks every sitemap page, explicit canonical, indexability, title and description uniqueness, crawlable internal discovery from the home page, reciprocal guide/service links and the admin exclusion. A nonzero exit is a release finding, not an indexing diagnosis. Google Search Console must separately verify ownership and report actual indexing.
+
+After a successful public crawl, notify IndexNow of added or updated URLs only. Example: `/opt/havocx-node/bin/node scripts/indexnow.mjs /guides/cleaning-company-online-quote-calculator /guides/replace-excel-spreadsheets-with-business-software`. The checked-in text file is a public verification key, not an authentication secret. The command validates URLs and the live key and reports the actual provider HTTP response. It does not submit to Google or guarantee indexing. Do not send an unchanged sitemap repeatedly. Submit the canonical sitemap separately in Google Search Console and Bing Webmaster Tools.
+
+
+### Priority buyer-problem search clusters
+
+These are editorial hypotheses, not measured keyword volumes or ranking guarantees. Keep the existing URLs and use the CMS to maintain unique examples and accurate service links. Public search results show both ready-made products and specialist developers; differentiate HavocX through requirements, integration constraints, build-versus-buy guidance and genuine work evidence.
+
+| Market | Buyer query to validate | Existing page owner | Conversion angle |
+| --- | --- | --- | --- |
+| UK | add a cleaning quote calculator to my website | /guides/cleaning-company-online-quote-calculator | Editable estimate rules, survey exceptions and CRM handoff |
+| UK | custom client portal for cleaning inspection reports | /guides/uk-commercial-cleaning-client-audit-portal | Site-level permissions, inspections and corrective actions |
+| UK | customer portal for service job progress | /guides/customer-portal-for-job-progress-and-documents | Secure job status and document access |
+| US / UK | replace shared Excel spreadsheet with a web application | /guides/replace-excel-spreadsheets-with-business-software | Migration, approval rules and reconciliation |
+| US | custom QuickBooks integration for duplicate online orders | /guides/connect-website-orders-to-quickbooks-without-duplicates | Idempotency, review queues and reconciliation |
+| US | equipment rental booking system with maintenance blackouts | /guides/atlanta-equipment-rental-maintenance-blackout-booking-system | Availability, allocation and concurrent reservations |
+
+Research references for competitor and product-intent validation: https://appliediteration.com/services/replace-spreadsheets ; https://pagebranch.co.uk/commercial-cleaners/ ; https://discover.whiteiq.co.uk/cleaning-client-portal ; https://wewebworks.com/quickbooks-crm-integration/ ; https://www.renttix.com/en-us/workflow/equipment-availability-calendar . These are research references, not affiliations or endorsements. Recheck demand, competition and search result intent independently in each target country before adding pages.
+
+Search and conversion regression gates: the local SEO smoke test must inspect the actual canonical link rather than a matching URL anywhere in the HTML, reject HTTP noindex on sitemap pages and require a matching contextual quote link for every guide. The quote form resolves the published guide's service and currency before falling back to standalone service parameters. Browser tests cover valid UK/US guide journeys, conflicting URL parameters and unknown guide slugs. The visitor may still change the service in the form. This is not structured attribution or confirmed email delivery.
+
+Canonical domain: https://havocxagency.site is the sole approved public origin. The administrator host is https://admin.havocxagency.site; www must redirect to the apex. Both environment files must use SITE_URL=https://havocxagency.site. Never create a second indexed copy. The historical database migrations are immutable; existing public settings are normalized at runtime.
+
+Measure results with actual Search Console page/query/country data and CMS enquiries; record qualified enquiries and agreed projects separately from clicks. Use Google's search essentials, sitemap guidance and generative search optimization guidance (https://developers.google.com/search/docs/essentials ; https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap ; https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Do not treat machine-readable manifests as a ranking or citation guarantee.
+
+### Existing VPS release gate
+
+The operator manages the VPS. Do not run the first-install script against an existing installation. Before upgrading, run `sudo bash scripts/preflight-vps.sh` from the approved checkout. It reports configuration and health findings without changing files, services, database or DNS. Back up the database and persistent media, record the current commit and existing systemd/Nginx configuration, build the candidate in a separate checkout with the dedicated runtime, and run lint/type/build/tests against an isolated test database. Promote only a reviewed release; do not overwrite active build artifacts during validation. Apply reviewed additive migrations with a verified backup, switch the release using the operator's existing layout, then verify health, actual enquiry delivery and the public crawl. Roll back to the previous verified release if a gate fails; database rollback needs migration compatibility review. Submit only https://havocxagency.site/sitemap.xml after the live audit passes.
+
+
+### Acquisition delivery sequence (UK and US)
+
+| Stage | Deliverable | Acceptance evidence |
+| --- | --- | --- |
+| R0 | Canonical origin, safe VPS topology and search release audit | Correct apex URLs, HTTPS and www redirects, isolated admin, no wrong public identity |
+| R1 | CMS and public experience | Responsive visual review, accessibility, tested publishing, no real data lost |
+| R2 | Buyer-intent content and commercial service links | One canonical owner per search intent; 24 existing guides audited; actual country-level SERP comparison |
+| R3 | Enquiry conversion and measurement | Contextual service, market, project brief, successful persistent enquiry, verified acknowledgement and administrator notification; structured attribution with privacy review |
+| R4 | One useful project-scoping tool | Start with spreadsheet replacement requirements assessment; actual rules and actionable brief, no invented quote or savings, keyboard/mobile tests and connection to existing quote flow |
+| R5 | Proof and authority | Approved work evidence, relevant service case-study links, partner referral opportunities; no invented reviews or office locations |
+| R6 | Performance | Investigate lab LCP, script work and image delivery, improve representative mobile routes; track field CWV when sufficient data exists |
+| R7 | Operator-led release and indexing | Verified CI, backup, approved release, production crawl, sitemap and Search Console/Bing checks |
+
+Prioritize a small set of complete conversion paths rather than publishing many thin pages. Current search results confirm specialist competition for spreadsheet replacement, ready-made cleaning quote calculators, and native QuickBooks ecommerce connectors. Target the cases where a supported product cannot meet the workflow, e.g. workbook approvals with migration and audit history; a cleaning estimate workflow with separate commercial survey routing; nonstandard order mappings and accounting exception reconciliation. Search demand, country-specific competitiveness and ranking potential remain hypotheses until measured. Reference: https://quickbooks.intuit.com/learn-support/en-us/help-article/sales-channels/migrate-new-quickbooks-online-e-commerce/L1yLsHvLk_US_en_US ; https://wisconsintechshop.com/custom-software/replace-spreadsheets/ ; https://quotekit.nexadesign.io/cleaning-quote-calculator . Do not claim affiliations.
+
+The operator performs VPS changes and Search Console ownership/submission. Keep staging nonindexable; only publish actual reviewed content. The success dashboard must use Search Console country/query/page clicks, indexed URLs, actual stored enquiries, qualified opportunities and closed projects. Track conversion rates using actual denominators; avoid fake metrics and ranking promises.
+
+CI also runs `bash scripts/check-canonical-domain.sh` to reject retired domain references in active tracked text. Two already-applied SQL migrations are intentionally exempted so the historical migration checksums and existing installations remain intact. Do not edit historical migrations to make a text search clean. Verify operator-controlled database values, environment files and DNS separately.

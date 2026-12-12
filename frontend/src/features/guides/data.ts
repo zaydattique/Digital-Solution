@@ -1,11 +1,11 @@
 export type Guide={slug:string;title:string;description:string;market:"UK"|"US";area:string;industry:string;service:string;focus:string;sections:{heading:string;body:string}[];sources:{label:string;url:string}[]};
 const baseGuides:Guide[]=[
-{slug:"london-trades-website-quote-system",title:"Website quote systems for London trades businesses",description:"Plan a website enquiry and quotation workflow for London plumbers, electricians and property maintenance teams, including postcode coverage and mobile forms.",market:"UK",area:"London",industry:"Trades & property services",service:"Custom Website Development",focus:"custom-website-development",sections:[
+{slug:"london-trades-website-quote-system",title:"Website design for tradesmen: quote forms and enquiries in London",description:"Plan a website enquiry and quotation workflow for London plumbers, electricians and property maintenance teams, including postcode coverage and mobile forms.",market:"UK",area:"London",industry:"Trades & property services",service:"Custom Website Development",focus:"custom-website-development",sections:[
 {heading:"Define where your team can actually work",body:"A London trades website should help potential customers determine whether a job fits your coverage before they complete an enquiry. Use an editable postcode coverage checker so the team can accept work in the areas it serves. Ask whether the property is residential or commercial, then allow the visitor to describe the work. For central London jobs, capture vehicle access, parking and travel requirements in the quote. Link to Transport for London’s road-charging information rather than hard-coding fees. Show an enquiry reference immediately and confirm the visit only once a staff member has approved the requested slot."},
 {heading:"Build the enquiry around the job",body:"Design the first version around a short mobile form: type of work, postcode, a brief description, name and contact details. Use conditional fields only where they help the estimator. A boiler repair might need different information from a full refurbishment, for example. Offer a call option for urgent work if the business actually provides urgent assistance. GOV.UK's form design guidance is a useful reference for asking questions in manageable steps and making each field purposeful. Let customers review their entries before sending, preserve values after validation errors and avoid collecting identity documents or unrelated personal information. Keep telephone numbers and addresses out of public analytics logs."},
 {heading:"Connect enquiries to the quotation workflow",body:"The server should validate the submitted fields and record a reference before showing a confirmation. Store a status such as new, reviewing, site visit required or quoted, so staff can distinguish an incoming request from an agreed job. A notification can include the reference and a secure admin link. If a CRM or scheduling tool is already used, map its available APIs, exports and webhooks into the integration specification. Test duplicate submissions, unavailable notification services, invalid postcodes, keyboard operation and small screens. A shared enquiry reference connects the website, estimator and customer correspondence."}
 ],sources:[{label:"GOV.UK Service Manual: structuring forms",url:"https://www.gov.uk/service-manual/design/form-structure"},{label:"Transport for London: road user charging",url:"https://tfl.gov.uk/modes/driving/pay-to-drive-in-london"}]},
-{slug:"manchester-independent-retail-ecommerce-checkout",title:"E-commerce checkout development for Manchester independent retailers",description:"Scope a Manchester retail website around local collection, UK delivery, product stock and reliable online ordering.",market:"UK",area:"Manchester",industry:"Retail & e-commerce",service:"E-commerce Development",focus:"ecommerce-development",sections:[
+{slug:"manchester-independent-retail-ecommerce-checkout",title:"E-commerce website development in Manchester: checkout and stock",description:"Scope a Manchester retail website around local collection, UK delivery, product stock and reliable online ordering.",market:"UK",area:"Manchester",industry:"Retail & e-commerce",service:"E-commerce Development",focus:"ecommerce-development",sections:[
 {heading:"Separate collection from nationwide delivery",body:"Manchester’s city-centre Retail Core includes independent traders alongside international retailers. For a local shop, offer both nationwide delivery and click-and-collect when those fulfilment options suit its operations. Treat these as separate fulfilment choices, each with its own stock rules, cut-off times, customer instructions and price. Start with the product catalogue: variations, SKU identifiers, photographs, prices and stock quantities. Decide whether stock is shared across the shop and online store, or allocated separately. If an item is sold in the physical shop while someone is checking out online, the system needs a rule for reserving or rechecking availability. Publish the shop’s collection address, opening hours and the confirmed pickup instructions with each order."},
 {heading:"Make the total understandable before payment",body:"For UK online sales, GOV.UK provides guidance about information a seller should display, including available payment and delivery options. Make payment methods, delivery charges and the final total visible before the order is placed. A customer selecting collection should not be forced to enter an unnecessary delivery address. A delivery customer should be able to enter their postcode, see eligible options and understand the total before paying. Use a payment provider's hosted or securely integrated checkout instead of building a database of raw card details. Treat payment callbacks as authoritative only after validating their signatures and reconciling the amount and order identifier. Show a pending state when payment is not yet confirmed."},
 {heading:"Test the entire order lifecycle",body:"Test checkout through to fulfilment and confirmation. Create a test order for local collection, one for delivery, one for insufficient stock and one with a failed payment. Verify that order records, confirmation emails, stock changes and staff views agree. Test partial fulfilment, cancellations and refunds according to the merchant's actual policies. If migrating from an existing platform, inventory product variants and redirects before changing URLs. Decide who owns the catalogue, customer support and fulfilment operations after launch. Use these scenarios as the acceptance criteria for the online store."}
@@ -23,7 +23,7 @@ const baseGuides:Guide[]=[
 ,
 {
   "slug": "uk-commercial-cleaning-client-audit-portal",
-  "title": "Custom client audit portals for commercial cleaning companies in the UK",
+  "title": "Commercial cleaning inspection software: custom client audit portals",
   "description": "Specify a cleaning client portal for site inspections, photographic evidence, corrective actions and contract reporting.",
   "market": "UK",
   "area": "West Midlands",
@@ -137,7 +137,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "leeds-headless-cms-migration-redirect-checklist",
-  "title": "Headless CMS migration and redirect planning for Leeds websites",
+  "title": "Website redesign SEO checklist: headless CMS migration in Leeds",
   "description": "A technical migration specification for Leeds businesses replacing an existing website without losing valuable URLs, content or enquiry functionality.",
   "market": "UK",
   "area": "Leeds",
@@ -281,7 +281,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "new-jersey-warehouse-barcode-stock-reconciliation-software",
-  "title": "Barcode stock reconciliation software development for New Jersey warehouses",
+  "title": "Warehouse inventory software development: barcode stock reconciliation",
   "description": "A development brief for warehouse teams that need scan-based cycle counts, discrepancy review and inventory integration.",
   "market": "US",
   "area": "New Jersey",
@@ -358,7 +358,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "bristol-dental-booking-widget-accessibility-development",
-  "title": "Accessible dental booking widget development for Bristol practices",
+  "title": "Dental website development: accessible online appointment booking",
   "description": "Specify an accessible appointment booking journey for dental practice websites, including keyboard navigation, error states and third-party booking integration.",
   "market": "UK",
   "area": "Bristol",
@@ -396,7 +396,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "nottingham-shopify-b2b-quote-approval-workflow",
-  "title": "Shopify B2B quote approval workflow development for Nottingham suppliers",
+  "title": "Shopify B2B development: quote approvals and draft orders",
   "description": "Plan account-based quotation, buyer approval and draft order integration for a trade supplier using Shopify.",
   "market": "UK",
   "area": "Nottingham",
@@ -434,7 +434,7 @@ const baseGuides:Guide[]=[
 },
 {
   "slug": "atlanta-equipment-rental-maintenance-blackout-booking-system",
-  "title": "Equipment rental booking system development with maintenance blackouts in Atlanta",
+  "title": "Equipment rental booking system development: availability and maintenance",
   "description": "Specify a rental availability engine for individual assets, maintenance windows, temporary holds and confirmed bookings.",
   "market": "US",
   "area": "Atlanta, Georgia",
@@ -543,6 +543,242 @@ const baseGuides:Guide[]=[
     {
       "label": "W3C: Web Content Accessibility Guidelines",
       "url": "https://www.w3.org/TR/WCAG22/"
+    }
+  ]
+},
+{
+  "slug": "cleaning-company-online-quote-calculator",
+  "title": "How to add an online quote calculator to a cleaning company website",
+  "description": "Plan a cleaning quote calculator that captures property size, frequency and extras, separates estimates from confirmed prices, and sends usable enquiries to your team.",
+  "market": "UK",
+  "area": "United Kingdom",
+  "industry": "Cleaning & facilities services",
+  "service": "Custom Website Development",
+  "focus": "custom-website-development",
+  "sections": [
+    {
+      "heading": "Can a cleaning website calculate a reliable quote?",
+      "body": "Yes, when the cleaning company has a defined pricing model. A website can estimate a price from property type, size, frequency and optional extras, then send the details to the team for confirmation. For commercial sites, end-of-tenancy work or unusual conditions, use a request for a site survey rather than pretending that a short form can produce a binding quotation. Make the distinction between estimate and confirmed price visible before the customer submits. For example, a recurring office clean could collect floor area, visit frequency and access restrictions, then route requests outside the agreed size or coverage range to a survey. A domestic clean could use room counts and optional extras. The same website should let the manager change those rules independently, rather than applying a domestic price formula to a commercial contract."
+    },
+    {
+      "heading": "Which questions should a cleaning quote form ask?",
+      "body": "Start with service type and postcode, then show only questions needed for that service. A domestic clean may need bedroom and bathroom counts, while an office clean may need approximate floor area, operating hours and visit frequency. Ask whether supplies or specialist tasks are required only if they affect the estimate. Capture contact details after the customer understands the next step. Keep pricing assumptions editable so a manager can change rates without asking a developer to release the website."
+    },
+    {
+      "heading": "How should estimates become actionable enquiries?",
+      "body": "Use a pricing-rule version and record the selected inputs with every submission. Send the office a reference, service details, contact information and estimate; the customer should receive the same reference and a clear explanation of whether a survey or confirmation is required. Store the enquiry in an inbox rather than relying on email alone. Protect the price calculation on the server and test missing postcodes, unsupported services, invalid dimensions and repeated submissions."
+    },
+    {
+      "heading": "When is bespoke development worth it?",
+      "body": "A simple enquiry form is enough if almost every job needs an individual quotation. Choose a calculator when repeatable services have consistent rules and the team can maintain them. Custom development becomes more useful when commercial and domestic services require different flows, the quote needs to connect to scheduling or CRM, or staff must approve exceptions. The scope and cost depend on the rule complexity, existing systems and whether an administration interface is needed."
+    },
+    {
+      "heading": "What to send a developer before requesting a quote",
+      "body": "Prepare three real jobs with their expected prices, a service list, postcode coverage, the price rules you can share, exceptions that require a survey and examples of your current enquiry messages. Agree acceptance tests: the calculator must produce the expected estimate for each example, save one enquiry, survive a notification failure and remain usable on mobile. HavocX can scope a website and quotation workflow around these inputs, rather than selling a generic calculator."
+    }
+  ],
+  "sources": [
+    {
+      "label": "GOV.UK Service Manual: structuring forms",
+      "url": "https://www.gov.uk/service-manual/design/form-structure"
+    }
+  ]
+},
+{
+  "slug": "replace-excel-spreadsheets-with-business-software",
+  "title": "How to replace Excel spreadsheets with custom business software",
+  "description": "A practical migration plan for businesses outgrowing shared spreadsheets: records, permissions, approvals, imports, reporting and when a custom web app makes sense.",
+  "market": "US",
+  "area": "United States",
+  "industry": "Business operations",
+  "service": "Custom Software Development",
+  "focus": "custom-software-development",
+  "sections": [
+    {
+      "heading": "What can replace a spreadsheet-based business process?",
+      "body": "A custom web application can replace shared spreadsheets when several people need to edit the same records, follow approval rules or see a reliable audit trail. A spreadsheet is still a good choice for individual analysis or a stable, small process. Before commissioning software, compare a managed database tool, an industry product and a bespoke application. Build custom software only where the workflow or integration requirements justify the ownership and maintenance cost."
+    },
+    {
+      "heading": "Turn the workbook into a data model",
+      "body": "Inventory each sheet and mark which columns represent customers, jobs, products, transactions or calculated reports. Assign a durable identifier to each entity and identify duplicate records, missing values and formula dependencies. Do not simply reproduce the workbook as a web grid. Consider an illustrative service business where one tab holds customers, another holds jobs, and a third uses manually copied totals. The application can link each job to one customer ID, record the approved price and status once, and calculate the report from those records. The migration acceptance check is whether staff can trace a report total back to its source jobs, including corrected and cancelled records. Separate editable records from derived totals; make calculated values reproducible from stored inputs. Record which staff roles can create, approve or amend each type of record."
+    },
+    {
+      "heading": "Migrate without losing operational history",
+      "body": "Use a sample export to develop the importer and produce an exception report. Preserve the original file as a controlled backup, define a mapping for every required field, and reconcile counts and financial totals before accepting the import. Start with one representative workflow, run the old and new processes in parallel for an agreed period, and freeze changes to the old workbook only after the business has signed off the replacement. Protect personal data during testing."
+    },
+    {
+      "heading": "What drives the cost of a replacement system?",
+      "body": "The number of record types, validation rules, roles, reports, imports and external systems matters more than the number of spreadsheet tabs. A single approval workflow can be a sensible first release. A multi-department system with accounting synchronization, attachments and granular permissions needs a larger design and test scope. Budget separately for migration, hosting, backups, training and ongoing changes rather than treating the application as a one-off file conversion."
+    },
+    {
+      "heading": "A brief for your software development partner",
+      "body": "Share a sanitized workbook, a sample of duplicate or conflicting records, the decisions staff make from it and the reports management relies on. Define five acceptance scenarios, such as two simultaneous edits, a rejected approval, an invalid import, a report reconciliation and recovery after a failed write. HavocX can help identify the smallest useful application and a staged route away from the spreadsheet."
+    }
+  ],
+  "sources": [
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "customer-portal-for-job-progress-and-documents",
+  "title": "How to give customers a portal to track jobs and download documents",
+  "description": "Design a customer portal for service businesses that reduces routine status calls while protecting job records, documents and client-specific access.",
+  "market": "UK",
+  "area": "United Kingdom",
+  "industry": "Local service businesses",
+  "service": "Web & App Engineering",
+  "focus": "web-app-engineering",
+  "sections": [
+    {
+      "heading": "What should customers be able to see in a job portal?",
+      "body": "A customer portal gives clients a secure place to see their own jobs, agreed milestones, service reports and documents. Start with the information customers repeatedly request by phone or email. Do not expose internal staff notes, draft prices or information belonging to other clients. A portal is particularly useful when a business manages repeat visits, maintenance jobs or multiple contacts at the same customer organisation."
+    },
+    {
+      "heading": "Design the status history before the interface",
+      "body": "Define a small set of meaningful states, such as requested, scheduled, in progress, awaiting customer action and completed. Keep a dated event history and distinguish internal workflow events from customer-visible updates. A customer should understand the next action without needing to interpret internal codes. Connect each document to the correct job and version, and decide whether a replacement document supersedes an older file or whether both must remain visible."
+    },
+    {
+      "heading": "Keep every customer's records separate",
+      "body": "Apply access checks to every job lookup, document download and action on the server. A difficult-to-guess link is not an access-control mechanism. Support the roles the business actually needs: staff, a customer contact and perhaps an organisation administrator. Test access using two unrelated customer accounts, a revoked account and a user whose role changes while signed in. Record sensitive document actions and define retention and deletion rules."
+    },
+    {
+      "heading": "Should you buy a portal or commission a custom one?",
+      "body": "If a field-service or CRM product already exposes the required statuses and documents, its existing portal may be faster to deploy. Bespoke development is more appropriate when the business uses several systems, needs its own customer experience or must apply a specific set of permissions and approval rules. Price the integration and operational support alongside the interface; the portal needs reliable source data, not just a new screen."
+    },
+    {
+      "heading": "What to include in the project enquiry",
+      "body": "List the five questions customers ask most often, a sample service report with sensitive details removed, existing job statuses and the systems that hold the records. Agree the first three self-service actions and a safe fallback when data is temporarily unavailable. HavocX can help scope the web application, data integrations and access boundaries from this brief."
+    }
+  ],
+  "sources": [
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "connect-website-orders-to-quickbooks-without-duplicates",
+  "title": "How to connect website orders to QuickBooks without duplicate records",
+  "description": "Plan a custom QuickBooks integration that maps order data, handles failed synchronization, prevents duplicate accounting records and reconciles results.",
+  "market": "US",
+  "area": "United States",
+  "industry": "Retail & e-commerce",
+  "service": "API & Systems Integration",
+  "focus": "api-systems-integration",
+  "sections": [
+    {
+      "heading": "Can an online store send orders to QuickBooks automatically?",
+      "body": "Yes, provided the store and the chosen QuickBooks edition expose the necessary integration capabilities. A connector can transfer order, customer and item information according to agreed accounting rules. Start by deciding which system owns each record and which event should trigger accounting activity: an accepted order, captured payment, shipment or another approved milestone. Confirm the appropriate accounting object with your accountant before implementation."
+    },
+    {
+      "heading": "Map the business rules, not just the fields",
+      "body": "Document product identifiers, customer matching, tax handling, discounts, shipping charges, currencies and refunds. Decide how to handle a product missing from the accounting catalogue and whether a customer can be created automatically. Map a handful of real order scenarios, including partial refunds and cancelled orders. Use the current QuickBooks developer documentation to verify the authorized API operations and account requirements."
+    },
+    {
+      "heading": "Prevent repeated requests from creating duplicate entries",
+      "body": "Store an integration record keyed to the source order and the intended accounting operation. Where the destination provides an idempotency mechanism, use it according to its documented contract. On an ambiguous timeout, reconcile the destination before retrying a create operation. For example, a store might send order 1042, lose the response and then receive the same webhook again. The integration should identify that order and its intended accounting operation, inspect the existing mapping or supported destination lookup, and send uncertain cases to review rather than creating a second transaction. A separate refund event must have its own operation identity; it is not a reason to overwrite the original sale. Queue recoverable failures, keep a controlled manual review path and never mark an order synchronized merely because an HTTP request was sent."
+    },
+    {
+      "heading": "Test synchronization and reconciliation",
+      "body": "Use test company data before connecting production accounts. Verify a normal order, repeated webhook, expired authorization, unavailable provider, corrected item mapping and refund. Compare the source totals and destination records after processing. Provide an administrator with the source reference, destination reference, last synchronization result and actionable error information without exposing tokens or payment details."
+    },
+    {
+      "heading": "What determines integration scope and cost?",
+      "body": "Complexity depends on the commerce platform, accounting edition, number of stores, exception rules and expected reconciliation workflow. A supported off-the-shelf connector may already cover standard orders. A custom integration makes sense when rules or systems are not supported by an existing connector. Share the platforms, sample order data and accounting workflow with HavocX to scope the API integration."
+    }
+  ],
+  "sources": [
+    {
+      "label": "QuickBooks Online developer documentation",
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/"
+    }
+  ]
+},
+{
+  "slug": "online-booking-system-for-service-businesses",
+  "title": "How to build an online booking system that avoids double bookings",
+  "description": "Scope a booking website or application around staff availability, service duration, time zones, cancellation rules and safe confirmation.",
+  "market": "US",
+  "area": "United States",
+  "industry": "Local service businesses",
+  "service": "Web & App Engineering",
+  "focus": "web-app-engineering",
+  "sections": [
+    {
+      "heading": "How does an online booking system prevent double bookings?",
+      "body": "The availability displayed in a browser is only a snapshot. A reliable booking system rechecks capacity on the server when the customer confirms and records the reservation through a transaction or another concurrency-safe mechanism. If two customers request the final slot, one must receive a clear alternative rather than both receiving a confirmation. For appointment requests that require manual approval, show a pending state instead of a confirmed reservation."
+    },
+    {
+      "heading": "Define the resources and availability rules",
+      "body": "Decide what is being reserved: a staff member, room, vehicle, location or a combination of resources. Specify service duration, travel or cleanup buffers, opening hours, holidays and capacity. Store times consistently and display them in the customer's intended time zone. If your team operates across regions, test daylight-saving changes and clarify which local time is used for each location."
+    },
+    {
+      "heading": "Handle changes, deposits and cancellations safely",
+      "body": "Define whether a customer can reschedule, how long a temporary hold lasts and when capacity becomes available again. If deposits are required, use a supported payment provider and separate the booking state from the payment state. Verify provider notifications before marking a deposit paid, and reconcile ambiguous payment outcomes before retrying. Send a confirmation only after the agreed booking conditions have been satisfied."
+    },
+    {
+      "heading": "Choose an existing scheduler or custom development",
+      "body": "An established scheduling product is often sufficient for fixed appointments and a small team. Consider a custom booking application when resource combinations, territory rules, pricing, capacity or existing system integrations are not supported. The quote should include administration tools, availability management, notification failures and testing concurrent requests, not merely a calendar design."
+    },
+    {
+      "heading": "Prepare a useful booking-system brief",
+      "body": "List the services, durations, staff or assets, location rules, cancellation policy and existing calendar or payment tools. Give examples of a valid appointment, overlapping appointment, blocked resource and rescheduled visit. HavocX can use those scenarios to define the booking architecture and first release. Keep customer data collection limited to what the service needs."
+    }
+  ],
+  "sources": [
+    {
+      "label": "GOV.UK Service Manual: structuring forms",
+      "url": "https://www.gov.uk/service-manual/design/form-structure"
+    },
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+},
+{
+  "slug": "replace-email-job-requests-with-approval-system",
+  "title": "How to replace email-based job requests with a digital approval system",
+  "description": "Plan a request and approval workflow for teams losing jobs in shared inboxes: routing, priorities, permissions, handovers and reporting.",
+  "market": "UK",
+  "area": "United Kingdom",
+  "industry": "Business operations",
+  "service": "CRM & ERP Systems",
+  "focus": "crm-erp-development",
+  "sections": [
+    {
+      "heading": "What is a better way to manage job requests than email?",
+      "body": "Use a central request record with an owner, status and next action when work regularly gets lost in shared inboxes. Email can remain an intake or notification channel, but it should not be the only record of whether work has been approved or completed. A structured application can show outstanding requests, route them to the correct team and retain the decision history."
+    },
+    {
+      "heading": "Agree the request types and approval rules",
+      "body": "Start with the highest-volume request type. Capture only information that affects routing or approval, then define the reviewer, the criteria for escalation and what happens when a request is incomplete. Avoid copying every exception in the existing email process into version one. Use a clear status model and allow authorized staff to return a request for clarification rather than creating conflicting copies."
+    },
+    {
+      "heading": "Create an inbox that supports handovers",
+      "body": "Give each request a durable reference, assigned owner and relevant due date. Provide filters for new, waiting, approved and completed work, and record changes as events rather than overwriting the history. Separate private notes from any customer-visible response. Establish permissions for submitting, approving and reporting, and test staff transfers and revoked access."
+    },
+    {
+      "heading": "Integrate only where it reduces real work",
+      "body": "A CRM may already hold customer records, while an accounting or ERP product may own financial transactions. Decide which system is authoritative before building a connection. Start with one reliable integration, handle exceptions in a review queue and avoid silently copying stale information into several systems. An existing workflow tool may be preferable if the business has standard rules."
+    },
+    {
+      "heading": "How to scope a custom workflow project",
+      "body": "Prepare anonymised examples of requests, approval emails and management reports. Identify the people responsible for each decision and describe the failures the new system must prevent. Measure current processing time and missed handovers so the business can compare results after release. HavocX can scope a small request-management or CRM extension around the actual process."
+    }
+  ],
+  "sources": [
+    {
+      "label": "GOV.UK Service Manual: structuring forms",
+      "url": "https://www.gov.uk/service-manual/design/form-structure"
+    },
+    {
+      "label": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
     }
   ]
 }

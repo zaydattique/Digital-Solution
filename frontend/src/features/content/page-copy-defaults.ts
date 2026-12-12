@@ -1,5 +1,6 @@
 export const pageCopyDefaults:Record<string,Record<string,string>>={
   "home": {
+    "heroValue": "Plan the scope, agree the deliverables and build a website or business system you can operate and maintain.",
     "studioTitle": "Useful by design.",
     "studioAccent": "Reliable by engineering.",
     "studioBody": "From customer-facing websites to internal business systems, we build software around real users, operational constraints and long-term maintenance.",

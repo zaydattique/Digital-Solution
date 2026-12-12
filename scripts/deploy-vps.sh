@@ -71,13 +71,18 @@ for file in /etc/havocx/backend.env /etc/havocx/frontend.env /etc/havocx/smtp-pa
   [[ -s "$file" ]] || { echo "Missing required configuration: $file"; exit 1; }
 done
 [[ -z "$(runuser -u havocx -- git status --porcelain)" ]] || { echo "Working tree is not clean."; exit 1; }
-[[ -x /usr/bin/node && -x /usr/bin/npm && -x /usr/bin/msmtp ]] || { echo "Install system Node, npm and msmtp."; exit 1; }
+[[ -x /opt/havocx-node/bin/node && -x /opt/havocx-node/bin/npm && -x /usr/bin/msmtp ]] || { echo "Install isolated Node 22 runtime and msmtp; do not replace system Node."; exit 1; }
+export PATH=/opt/havocx-node/bin:/usr/bin:/bin
+/opt/havocx-node/bin/node -e 'const [major,minor]=process.versions.node.split(".").map(Number);if(major!==22||minor<13)process.exit(1)' || { echo "Node 22.13+ required."; exit 1; }
+for file in /etc/havocx/backend.env /etc/havocx/frontend.env; do
+  grep -qx 'SITE_URL=https://havocxagency.site' "$file" || { echo "Incorrect SITE_URL in $file"; exit 1; }
+done
 mkdir -p /var/lib/havocx/media
 chown havocx:www-data /var/lib/havocx/media
 chmod 2750 /var/lib/havocx/media
 # Root-owned environment files must use shell-compatible KEY=value entries.
-runuser -u havocx -- bash -c 'set -euo pipefail; set -a; source /etc/havocx/backend.env; set +a; cd /opt/havocx/backend; npm ci --include=dev; npm run lint; npm run typecheck; npm run build; npm audit --omit=dev --audit-level=moderate; npm run db:migrate'
-runuser -u havocx -- bash -c 'set -euo pipefail; set -a; source /etc/havocx/frontend.env; set +a; cd /opt/havocx/frontend; npm ci --include=dev; npm run lint; npm run typecheck; npm run build; npm audit --omit=dev --audit-level=moderate; mkdir -p .next/cache'
+runuser -u havocx -- bash -c 'set -euo pipefail; export PATH=/opt/havocx-node/bin:/usr/bin:/bin; set -a; source /etc/havocx/backend.env; set +a; cd /opt/havocx/backend; npm ci --include=dev; npm run lint; npm run typecheck; npm run build; npm audit --omit=dev --audit-level=moderate; npm run db:migrate'
+runuser -u havocx -- bash -c 'set -euo pipefail; export PATH=/opt/havocx-node/bin:/usr/bin:/bin; set -a; source /etc/havocx/frontend.env; set +a; cd /opt/havocx/frontend; npm ci --include=dev; npm run lint; npm run typecheck; npm run build; npm audit --omit=dev --audit-level=moderate; mkdir -p .next/cache'
 install -m 0644 deploy/havocx-backend.service /etc/systemd/system/
 install -m 0644 deploy/havocx-frontend.service /etc/systemd/system/
 systemctl daemon-reload

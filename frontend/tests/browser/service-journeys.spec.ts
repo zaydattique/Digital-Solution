@@ -295,9 +295,9 @@ test("guide filters and guided enquiry preserve entered details until provider r
  test.setTimeout(60_000);
  await page.goto("/guides");
  await page.getByLabel("Market",{exact:true}).selectOption("UK");
- await expect(page.locator(".hx-guide-row")).toHaveCount(9);
+ await expect(page.locator(".hx-guide-row")).toHaveCount(12);
  await page.getByLabel("Market",{exact:true}).selectOption("US");
- await expect(page.locator(".hx-guide-row")).toHaveCount(9);
+ await expect(page.locator(".hx-guide-row")).toHaveCount(12);
  await page.goto("/");
  await page.getByRole("button",{name:"Let’s talk"}).click();
  const panel=page.locator("#hx-enquiry-assistant");
@@ -317,7 +317,7 @@ test("guide filters and guided enquiry preserve entered details until provider r
 
 test("published guides use a compact reading layout without review notices",async({page})=>{
   await page.goto("/guides");
-  await expect(page.locator(".hx-guide-row")).toHaveCount(18);
+  await expect(page.locator(".hx-guide-row")).toHaveCount(24);
   const href=await page.locator(".hx-guide-row").first().getAttribute("href");
   expect(href).toBeTruthy();
   await page.goto(href!);
@@ -344,4 +344,21 @@ test("all canonical sitemap pages fit narrow and tablet layouts",async({page,bro
 test("capture representative mobile and desktop layouts for visual review",async({page,browserName},testInfo)=>{
  test.skip(browserName!=="chromium"||testInfo.project.name!=="desktop-chromium","Capture one browser");test.setTimeout(120000);
  for(const [label,path] of [["home","/"],["service","/services/development/custom-website-development"],["portfolio","/portfolio"],["guide","/guides/london-trades-website-quote-system"],["contact","/book-a-demo"]]){for(const width of [390,1440]){await page.setViewportSize({width,height:width===390?844:900});await page.goto(path,{waitUntil:"domcontentloaded"});await page.locator("h1").first().waitFor();await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:testInfo.outputPath("responsive-"+label+"-"+width+".png"),animations:"disabled",fullPage:false});}}
+});
+
+ test("buyer-problem guide opens the quote with correct service and market",async({page})=>{await page.goto("/guides/cleaning-company-online-quote-calculator");await expect(page.getByRole("heading",{name:"Can a cleaning website calculate a reliable quote?"})).toBeVisible();await page.getByRole("link",{name:"Request a project quote",exact:true}).first().click();await expect(page).toHaveURL(/from=cleaning-company-online-quote-calculator/);await expect(page.locator('select[name="service"]')).toHaveValue("Web & Development");await expect(page.locator('select[name="subService"]')).toHaveValue("Custom Website Development");await expect(page.locator('select[name="currency"]')).toHaveValue("GBP");});
+
+
+test("US guide quote keeps service and currency aligned even with conflicting query parameters", async ({ page }) => {
+  await page.goto("/guides/connect-website-orders-to-quickbooks-without-duplicates");
+  await page.getByRole("link", { name: "Request a project quote", exact: true }).first().click();
+  await expect(page.locator('select[name="subService"]')).toHaveValue("API & Systems Integration");
+  await expect(page.locator('select[name="currency"]')).toHaveValue("USD");
+  await expect(page.locator(".hx-quote-context a")).toHaveAttribute("href", "/guides/connect-website-orders-to-quickbooks-without-duplicates");
+  await page.goto("/book-a-demo?service=development&focus=Custom%20Website%20Development&from=connect-website-orders-to-quickbooks-without-duplicates");
+  await expect(page.locator('select[name="subService"]')).toHaveValue("API & Systems Integration");
+  await expect(page.locator('select[name="currency"]')).toHaveValue("USD");
+  await page.goto("/book-a-demo?service=development&focus=Custom%20Website%20Development&from=nonexistent-guide");
+  await expect(page.locator('select[name="subService"]')).toHaveValue("Custom Website Development");
+  await expect(page.locator(".hx-quote-context")).toHaveCount(0);
 });
