@@ -1,0 +1,25 @@
+import {expect,test} from "@playwright/test";
+test("website scope planner generates and transfers a commerce brief with correct attribution",async({page})=>{
+ await page.goto("/tools/website-development-scope-planner");
+ await expect(page.getByRole("heading",{level:1})).toHaveText("Website development scope planner");
+ const answers={goal:"commerce",pages:"catalogue",content:"migration",systems:"operations",launch:"move",market:"US"};
+ for(const [name,value] of Object.entries(answers))await page.locator('select[name="'+name+'"]').selectOption(value);
+ await page.getByRole("button",{name:"Generate my project brief"}).click();
+ await expect(page.getByRole("heading",{name:"E-commerce website scope"})).toBeVisible();
+ await expect(page.getByText("Inventory current URLs, content and redirects; plan a backup and rollback.")).toBeVisible();
+ const download=page.waitForEvent("download");
+ await page.getByRole("button",{name:"Download brief (.txt)"}).click();
+ expect((await download).suggestedFilename()).toBe("havocx-website-project-brief.txt");
+ await page.getByRole("link",{name:"Discuss this project",exact:true}).click();
+ await expect(page.locator('select[name="subService"]')).toHaveValue("E-commerce Development");
+ await expect(page.locator('select[name="currency"]')).toHaveValue("USD");
+ await expect(page.locator('textarea[name="message"]')).toHaveValue(/Website development scope planner/);
+ await page.locator('input[name="name"]').fill("Sample Client");
+ await page.locator('input[name="email"]').fill("sample@example.com");
+ await page.locator('input[name="company"]').fill("Example");
+ await page.route("**/api/v1/contact",async route=>{const body=route.request().postDataJSON();expect(body.context.tool).toBe("website-scope-planner");expect(body.context.guide).toBeUndefined();await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify({success:true,data:{message:"Request received"}})});});
+ await page.getByRole("button",{name:/send request/i}).click();
+ await expect(page.locator(".ds-booking-form").getByRole("status")).toContainText("Request received");
+ await page.goto("/book-a-demo?assessment=website&goal=invalid");
+ await expect(page.locator('textarea[name="message"]')).toHaveValue("");
+});
