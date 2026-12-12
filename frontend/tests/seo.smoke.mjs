@@ -100,6 +100,9 @@ try {
   assert.match(robots.body, /Disallow: \/checkout/);
   assert.match(robots.body, /Sitemap: https:\/\/seo-ci\.example\.test\/sitemap\.xml/);
   assert.match(llms.body, /software development/i);
+  const disallows=[...robots.body.matchAll(/^Disallow:\s*(\S+)/gm)].map(m=>m[1]);
+  for(const url of publicUrls)assert.ok(!disallows.some(path=>url.pathname.startsWith(path)),`Sitemap URL blocked by robots: ${url.pathname}`);
+  for(const url of publicUrls.filter(url=>url.pathname!=="/"))assert.ok(llms.body.includes(`](${url.href})`),`Sitemap URL missing from llms.txt: ${url.pathname}`);
   assert.match(checkout.body, /Checkout link unavailable/);
   assert.match(checkout.response.headers.get("x-robots-tag") ?? "", /noindex/);
   assert.match(checkout.response.headers.get("cache-control") ?? "", /no-store/);

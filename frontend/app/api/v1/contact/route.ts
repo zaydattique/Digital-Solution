@@ -8,7 +8,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 32 * 1024;
-const MAX_FIELDS = 7;
 const allowedFields = ["name", "email", "phone", "company", "service", "subService", "message"] as const;
 
 function error(status: number, code: string, message: string): Response {
@@ -58,12 +57,20 @@ export async function POST(request: Request): Promise<Response> {
     return error(400, "INVALID_BODY", "Expected contact form fields.");
   }
   const fields = Object.keys(payload);
-  if (fields.length !== MAX_FIELDS || fields.some((key) => !allowedFields.includes(key as typeof allowedFields[number]))) {
+  if (fields.some(key => key !== "context" && !allowedFields.includes(key as typeof allowedFields[number]))) {
     return error(400, "INVALID_BODY", "The contact request has unexpected or missing fields.");
   }
   const values = payload as Record<string, unknown>;
   if (allowedFields.some((key) => typeof values[key] !== "string")) {
     return error(400, "INVALID_BODY", "Contact fields must be text.");
+  }
+
+  if ("context" in values) {
+    const context = values.context;
+    const contextKeys = ["channel","guide","guideMarket","country","currency","budget","timeline"];
+    if (!context || typeof context !== "object" || Array.isArray(context) || Object.entries(context).some(([key,value])=>!contextKeys.includes(key)||typeof value!=="string"||value.length>110)) return error(400,"INVALID_BODY","Invalid project context.");
+    const c=context as Record<string,string>;
+    if (!["quote","assistant"].includes(c.channel) || (c.guide && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.guide)) || (c.guideMarket && !["UK","US"].includes(c.guideMarket)) || (c.country && !/^[A-Z]{2}$/.test(c.country)) || (c.currency && !["GBP","USD"].includes(c.currency)) || (c.budget?.length??0)>80 || (c.timeline?.length??0)>80) return error(400,"INVALID_BODY","Invalid project context.");
   }
 
   const endpoint = backendAddress("api/v1/contact");
