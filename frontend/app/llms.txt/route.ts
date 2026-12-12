@@ -24,6 +24,8 @@ export async function GET() {
     "## Project planning tools",
     `- [Spreadsheet replacement assessment](${absoluteUrl("/tools/spreadsheet-replacement-assessment")}): Compare implementation approaches and generate a project requirements brief.`,
     "",
+    `- [Website development scope planner](${absoluteUrl("/tools/website-development-scope-planner")}): Prepare a website, booking or e-commerce development brief and launch checks.`,
+    "",
     "## Other public pages",
     `- [Technical SEO](${absoluteUrl("/services/marketing-seo/technical-seo")})`,
     `- [Technologies](${absoluteUrl("/technologies")})`,
