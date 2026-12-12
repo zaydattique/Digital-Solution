@@ -9,7 +9,8 @@ User=havocx
 Group=havocx
 WorkingDirectory=/opt/havocx/frontend
 EnvironmentFile=/etc/havocx/frontend.env
-ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4311
+Environment=PATH=/opt/havocx-node/bin:/usr/bin:/bin
+ExecStart=/opt/havocx-node/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4311
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true

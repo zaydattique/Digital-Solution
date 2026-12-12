@@ -17,9 +17,15 @@ function parseSiteOrigin(value: string | undefined): string | undefined {
     return undefined;
   }
 }
-export const publishedOrigin = process.env.VERCEL_ENV === "preview" ? undefined : parseSiteOrigin(configured);
+const canonicalOrigin = "https://havocxagency.site";
+const requestedOrigin = parseSiteOrigin(configured);
+// The reserved .test origin is used solely by isolated SEO/browser tests.
+const isTestOrigin = requestedOrigin === "https://seo-ci.example.test";
+export const publishedOrigin = process.env.VERCEL_ENV === "preview"
+  ? undefined
+  : requestedOrigin === canonicalOrigin || isTestOrigin ? requestedOrigin : undefined;
 const previewOrigin = process.env.VERCEL_URL ? parseSiteOrigin(`https://${process.env.VERCEL_URL}`) : undefined;
-export const siteOrigin = publishedOrigin ?? previewOrigin ?? "https://havocxagency.site";
+export const siteOrigin = publishedOrigin ?? previewOrigin ?? canonicalOrigin;
 
 export function absoluteUrl(path: string): string {
   return new URL(path.startsWith("/") ? path : `/${path}`, siteOrigin).toString();

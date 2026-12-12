@@ -10,7 +10,8 @@ Group=havocx
 WorkingDirectory=/opt/havocx/backend
 Environment=HOME=/var/lib/havocx
 EnvironmentFile=/etc/havocx/backend.env
-ExecStart=/usr/bin/node dist/index.js
+Environment=PATH=/opt/havocx-node/bin:/usr/bin:/bin
+ExecStart=/opt/havocx-node/bin/node dist/index.js
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
