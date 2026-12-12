@@ -378,7 +378,7 @@ test("guide enquiry submits bounded structured context and retains it on a faile
   await route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({success:false,error:{message:"Temporary outage"}})});
  });
  await page.getByRole("button",{name:/send request/i}).click();
- await expect(page.getByRole("alert")).toContainText("Temporary outage");
+ await expect(page.locator(".ds-booking-form").getByRole("alert")).toContainText("Temporary outage");
  await expect(page.locator('textarea[name="message"]')).toHaveValue("Reconcile orders");
  await expect(page.locator('select[name="budget"]')).toHaveValue("1,000–5,000");
 });
