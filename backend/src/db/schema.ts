@@ -57,3 +57,12 @@ export const guideContent=pgTable("guide_content",{slug:text("slug").primaryKey(
 export const mediaAssets=pgTable("media_assets",{id:serial("id").primaryKey(),url:text("url").notNull().unique(),format:text("format").notNull(),bytes:integer("bytes").notNull(),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()});
 
 export const contentEntries=pgTable("content_entries",{key:text("key").primaryKey(),kind:text("kind").notNull(),slug:text("slug").notNull(),draft:jsonb("draft"),published:jsonb("published"),archived:boolean("archived").notNull().default(false),updatedAt:timestamp("updated_at",{withTimezone:true}).defaultNow().notNull()});
+
+export const analyticsDaily=pgTable("analytics_daily",{
+ bucket:text("bucket").primaryKey(),
+ day:text("day").notNull(),
+ event:text("event").notNull(),
+ path:text("path").notNull(),
+ source:text("source").notNull(),
+ count:integer("count").notNull().default(0),
+});

@@ -6,6 +6,7 @@ import { requireAdminRole, saveSetting, uploadMedia, getAdminOverview } from "./
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Content Admin | HavocX", robots: { index: false, follow: false } };
 const groups = {
+  "Search and analytics": ["analytics.ga4", "search.bingVerification"],
   "Brand": ["brand.name", "brand.tagline", "brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl", "brand.description"],
   "Footer text": ["footer.heading", "footer.ctaLabel"],
   "Homepage": ["home.heroTitle", "home.heroDescription", "home.heroImageUrl", "home.heroVideoUrl"],

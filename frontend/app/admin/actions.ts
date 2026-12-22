@@ -142,3 +142,44 @@ export async function savePageCopy(form:FormData){await requireAdminRole("owner"
 export async function saveRedirectRules(form:FormData){await requireAdminRole("owner");const sources=form.getAll("source"),destinations=form.getAll("destination"),statuses=form.getAll("status");const rules=sources.map((source,i)=>({source:String(source).trim(),destination:String(destinations[i]||""),permanent:statuses[i]!=="temporary"})).filter(row=>row.source);await persistSetting("redirect.rules",JSON.stringify(rules));redirect("/admin/redirects?saved=1");}
 
 export async function saveServiceField(form:FormData){await requireAdminRole("owner");const slug=String(form.get("slug")||""),field=String(form.get("field")||"");if(!/^[a-z0-9-]{3,64}$/.test(slug)||!["title","heroSubtitle","shortDescription","imageUrl"].includes(field))throw new Error("Invalid service field");await persistSetting("service."+slug+"."+field,form.get("value"));redirect("/admin/services?slug="+encodeURIComponent(slug)+"&saved=1");}
+
+export async function savePageEditorial(form:FormData){
+ await requireAdminRole("owner");
+ const read=(key:string)=>String(form.get(key)||"").trim();
+ const path=read("path"),intent=read("intent"),version=read("version")||null;
+ if(!["draft","publish","reset","discard"].includes(intent)||!path.startsWith("/"))throw new Error("Invalid page operation");
+ const pairs=(a:string,b:string,first:string,second:string)=>form.getAll(a).map((v,i)=>({[first]:String(v).trim(),[second]:String(form.getAll(b)[i]||"").trim()})).filter(row=>row[first]||row[second]);
+ const page={path,title:read("title"),description:read("description"),h1:read("h1"),intro:read("intro"),
+ sections:pairs("heading","body","heading","body"),faq:pairs("question","answer","question","answer"),
+ sources:pairs("sourceLabel","sourceUrl","label","url"),links:pairs("linkLabel","linkPath","label","path"),
+ author:read("author"),authorBio:read("authorBio"),image:read("image"),alt:read("alt"),caption:read("caption"),rights:read("rights"),noindex:form.get("noindex")==="on"};
+ const session=(await cookies()).get(COOKIE)?.value,token=process.env.INTERNAL_CMS_TOKEN,url=backendAddress("api/v1/content/page");
+ if(!session||!token||!url)throw new Error("Content service unavailable");
+ const response=await fetch(url,{method:"POST",headers:{"X-Admin-Key":token,"X-Admin-Session":digest(session),"Content-Type":"application/json"},body:JSON.stringify(intent==="draft"?{intent,page,version}:{intent,path,version}),cache:"no-store",signal:AbortSignal.timeout(8000)});
+ if(response.status===409)throw new Error("This page changed in another session. Reload before saving.");
+ if(!response.ok)throw new Error("Page update failed. Check all fields, links and media alt text.");
+ if(intent!=="draft"){updateTag("published-content");revalidatePath("/","layout");}
+ redirect("/admin/editorial?path="+encodeURIComponent(path)+"&saved="+intent);
+}
+
+export async function listPageEditorialRecords(){
+ return await contentRequest("admin") as {data:import("@/src/features/content/page-editorial").PageEditorialRow[]};
+}
+
+export async function getAnalyticsReport(){
+ await requireAdminRole("owner");
+ const session=(await cookies()).get(COOKIE)?.value,token=process.env.INTERNAL_CMS_TOKEN,url=backendAddress("api/v1/analytics/report");
+ if(!session||!token||!url)throw new Error("Analytics unavailable");
+ const res=await fetch(url,{headers:{"X-Admin-Key":token,"X-Admin-Session":digest(session)},cache:"no-store",signal:AbortSignal.timeout(5000)});
+ if(!res.ok)throw new Error("Analytics unavailable");
+ return (await res.json()).data as {since:string;events:{path:string;source:string;count:number}[];leads:{source:string;count:number}[]};
+}
+export async function saveSearchReview(form:FormData){
+ await requireAdminRole("owner");
+ const engine=String(form.get("engine")||""),path=String(form.get("path")||""),result=String(form.get("result")||""),query=String(form.get("query")||"").trim();
+ if(!["google","bing","ai"].includes(engine)||!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+){0,3})?$/.test(path)||!["seen","not-seen","inconclusive"].includes(result)||!query||query.length>140||/[<>]/.test(query))throw new Error("Invalid review");
+ const {getSiteSettings}=await import("@/src/lib/site");
+ let prior:unknown[]=[];try{const parsed=JSON.parse((await getSiteSettings())["search.review"]||"[]");if(Array.isArray(parsed))prior=parsed;}catch{}
+ await persistSetting("search.review",JSON.stringify([{engine,path,result,query,checkedAt:new Date().toISOString()},...prior].slice(0,10)));
+ redirect("/admin/search-health?saved=1");
+}

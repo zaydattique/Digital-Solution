@@ -1,3 +1,5 @@
+import {getPageEditorial} from "@/src/features/content/page-editorial-server";
+import {PageEditorialContent} from "@/src/components/layout/PageEditorialContent";
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
 import { Mail } from "lucide-react";
 import { ServicePageHeader } from "@/src/features/services/components/ServicePageHeader";
@@ -15,6 +17,7 @@ export async function LegalPage({ type }: LegalPageProps) {
   const email = settings["contact.email"];
   const lastUpdated = settings["legal.lastUpdated"];
   const isPrivacy = type === "privacy";
+  const page=await getPageEditorial(isPrivacy?"/privacy-policy":"/terms-of-service");
   const title = isPrivacy ? "Privacy Policy" : "Terms of Service";
   const intro = isPrivacy
     ? `How ${company} handles the information you share with us.`
@@ -26,12 +29,13 @@ export async function LegalPage({ type }: LegalPageProps) {
       <section className="ds-legal-hero">
         <div className="ds-legal-hero-inner hx-hero-grid"><div className="hx-hero-copy">
           <span className="ds-legal-kicker">{company}</span>
-          <h1>{title}</h1>
-          <p>{intro}</p>
+          <h1>{page?.h1||title}</h1>
+          <p>{page?.intro||intro}</p>
           {lastUpdated && <span className="ds-legal-updated">Last updated: {lastUpdated}</span>}</div><EngineeringArt kind="document"/>
         </div>
       </section>
 
+      <PageEditorialContent page={page}/>
       <section className="ds-legal-content" aria-label={title}>
         {(isPrivacy ? settings["legal.privacyBody"] : settings["legal.termsBody"]) ? <article className="ds-legal-article hx-managed-legal"><h2>{title}</h2><div style={{ whiteSpace: "pre-wrap" }}>{isPrivacy ? settings["legal.privacyBody"] : settings["legal.termsBody"]}</div></article> : (isPrivacy ? <PrivacyContent company={company} /> : <TermsContent company={company} />)}
         <aside className="ds-legal-contact">
@@ -68,15 +72,15 @@ function PrivacyContent({ company }: { company: string }) {
         <p>Project enquiries are stored securely and notifications are sent through our configured email service. Do not include confidential credentials or sensitive personal information in a project brief. We do not sell or rent your personal information. We may share it with trusted service providers only when required to operate our business or deliver services to you. We use reasonable organisational and technical safeguards to protect your information.</p>
       </section>
       <section>
-        <h2>5. Data retention</h2>
+        <h2>5. Website analytics</h2><p>With your permission, we record aggregate page views and broad referral categories to understand website use. If Google Analytics is configured, it loads after you accept analytics. You can change your choice using Analytics preferences in the footer.</p></section><section><h2>6. Data retention</h2>
         <p>We retain personal information only for as long as needed for the purpose it was collected, to meet legal obligations, or to resolve disputes.</p>
       </section>
       <section>
-        <h2>6. Your rights</h2>
+        <h2>7. Your rights</h2>
         <p>You may request access to, correction of, or deletion of your personal information. To make a request, contact us using the email address below.</p>
       </section>
       <section>
-        <h2>7. Changes to this policy</h2>
+        <h2>8. Changes to this policy</h2>
         <p>We may update this policy from time to time. The latest version will always be available on this page with its revised date.</p>
       </section>
     </article>

@@ -1,3 +1,5 @@
+import {getPageEditorial} from "@/src/features/content/page-editorial-server";
+import {PageEditorialContent} from "@/src/components/layout/PageEditorialContent";
 import {AgencyFooter} from "@/src/components/layout/AgencyFooter";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/src/lib/seo";
@@ -16,6 +18,7 @@ type ContactRouteProps = {
 
 export default async function BookADemoRoute({ searchParams }: ContactRouteProps) {
   const params = await searchParams;
+  const page=await getPageEditorial("/book-a-demo");
   const source = typeof params.from === "string" && /^[a-z0-9-]{1,110}$/.test(params.from)
     ? (await getPublishedGuides()).find(guide => guide.slug === params.from)
     : undefined;
@@ -27,5 +30,5 @@ export default async function BookADemoRoute({ searchParams }: ContactRouteProps
   const assessment = source?.slug === spreadsheetGuide && params.assessment === "spreadsheet" ? parseAssessment(params) : null;
   const websiteScope = params.assessment === "website" ? parseWebsiteScope(params) : null;
   const initialMessage = websiteScope ? buildWebsiteScope(websiteScope).brief : assessment ? buildAssessment(assessment).brief : "";
-  return <BookDemoPage initialMessage={initialMessage} initialTool={websiteScope?"website-scope-planner":assessment?"spreadsheet-assessment":undefined} initialSource={websiteScope||assessment?"":source?.slug||""} initialMarket={websiteScope?(websiteScope.market==="US"?"US":"UK"):source?.market||"UK"} footer={<AgencyFooter/>} initialService={websiteScope?"Web & Development":group?.title ?? ""} initialSubService={websiteScope?websiteService(websiteScope):focus} />;
+  return <><BookDemoPage editorialContent={<PageEditorialContent page={page}/>} editorial={page?{h1:page.h1,intro:page.intro}:undefined} initialMessage={initialMessage} initialTool={websiteScope?"website-scope-planner":assessment?"spreadsheet-assessment":undefined} initialSource={websiteScope||assessment?"":source?.slug||""} initialMarket={websiteScope?(websiteScope.market==="US"?"US":"UK"):source?.market||"UK"} footer={<AgencyFooter/>} initialService={websiteScope?"Web & Development":group?.title ?? ""} initialSubService={websiteScope?websiteService(websiteScope):focus} /></>;
 }
