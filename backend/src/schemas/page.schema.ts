@@ -2,7 +2,7 @@ import {z} from "zod";
 
 const plain=(max:number,min=0)=>z.string().trim().min(min).max(max).refine(s=>!/[<>]/.test(s));
 export const publicPagePath=z.string().max(160).refine(path=>
-  ["/","/about","/services","/portfolio","/process","/technologies","/industries","/insights","/guides","/reviews","/book-a-demo","/privacy-policy","/terms-of-service","/services/marketing-seo/technical-seo"].includes(path) ||
+  ["/tools/workflow-automation-planner","/resources/workflow-automation-method","/","/about","/services","/portfolio","/process","/technologies","/industries","/insights","/guides","/reviews","/book-a-demo","/privacy-policy","/terms-of-service","/services/marketing-seo/technical-seo"].includes(path) ||
   /^\/(?:services\/(?:development|design)\/[a-z0-9]+(?:-[a-z0-9]+)*|services\/(?:development|design)|(?:guides|insights|industries|portfolio)\/[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(path)
 );
 const https=z.string().max(1500).refine(s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}});
