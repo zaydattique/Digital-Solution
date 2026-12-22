@@ -8,6 +8,7 @@ import { cmsAudit, siteSettings } from "../db/schema.js";
 export const SITE_KEYS = [
   "brand.name", "brand.tagline", "brand.logoUrl", "brand.faviconUrl", "brand.ogImageUrl",
   "redirect.rules", "navigation.primary", "navigation.footer", "footer.heading", "footer.ctaLabel",
+  "analytics.ga4","search.bingVerification","search.review",
   "brand.description", "home.heroTitle", "home.heroDescription", "home.heroImageUrl", "home.heroVideoUrl",
   "contact.email", "contact.phone", "contact.phoneSecondary", "contact.formSubmitRecipient",
   "project.1.approved", "project.2.approved", "project.3.approved", "project.1.title", "project.1.imageUrl", "project.1.href", "project.1.discipline", "project.2.title", "project.2.imageUrl", "project.2.href", "project.2.discipline", "project.3.title", "project.3.imageUrl", "project.3.href", "project.3.discipline",
@@ -29,7 +30,7 @@ export function createSiteRouter() {
   router.get("/", async (req, res, next) => {
     try {
       const rows = await getDatabase().select().from(siteSettings);
-      const privateKeys=new Set(["contact.formSubmitRecipient","checkout.whatsappNumber"]);const includePrivate=verifyAdminKey(req.get("X-Admin-Key"));const values = Object.fromEntries(rows.filter(row=>includePrivate||!privateKeys.has(row.key)).map(({ key, value }) => [key, value]));
+      const privateKeys=new Set(["contact.formSubmitRecipient","checkout.whatsappNumber","search.review"]);const includePrivate=verifyAdminKey(req.get("X-Admin-Key"));const values = Object.fromEntries(rows.filter(row=>includePrivate||!privateKeys.has(row.key)).map(({ key, value }) => [key, value]));
       res.set("Cache-Control", "no-store");
       res.status(200).json({ success: true, data: values });
     } catch (error) { next(error); }
@@ -51,6 +52,13 @@ export function createSiteRouter() {
       }
       if (/^project[.][123][.]approved$/.test(key) && !["", "true", "false"].includes(value)) {
         res.status(400).json({ success: false, error: { code: "INVALID_APPROVAL", message: "Use true or false for project approval" } }); return;
+      }
+      if(key==="search.review"){
+        try{const review=z.array(z.object({engine:z.enum(["google","bing","ai"]),path:z.string().max(160).regex(/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+){0,3})?$/),result:z.enum(["seen","not-seen","inconclusive"]),query:z.string().min(1).max(140).refine(v=>!/[<>]/.test(v)),checkedAt:z.iso.datetime()}).strict()).max(10);if(!review.safeParse(JSON.parse(value)).success)throw new Error("Invalid review");}
+        catch{res.status(400).json({success:false});return;}
+      }
+      if ((key==="analytics.ga4" && value && !/^G-[A-Z0-9]{4,20}$/.test(value)) || (key==="search.bingVerification" && value && !/^[a-zA-Z0-9_-]{10,100}$/.test(value))) {
+        res.status(400).json({success:false,error:{code:"INVALID_VERIFICATION",message:"Invalid analytics or verification ID."}});return;
       }
       if (key === "social.website" && value !== "https://havocxagency.site") {
         res.status(400).json({ success: false, error: { code: "INVALID_CANONICAL_ORIGIN", message: "The public website origin is fixed." } }); return;
@@ -79,7 +87,7 @@ export function createSiteRouter() {
       await getDatabase().transaction(async tx=>{
         const [prior]=await tx.select().from(siteSettings).where(eq(siteSettings.key,key));
         await tx.insert(siteSettings).values({ key, value }).onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedAt: new Date() } });
-        const privateField=key==="contact.formSubmitRecipient"||key==="checkout.whatsappNumber";
+        const privateField=key==="contact.formSubmitRecipient"||key==="checkout.whatsappNumber"||key==="search.review";
         await tx.insert(cmsAudit).values({action:"setting.update",target:key,previous:privateField?null:prior?.value??null,next:privateField?null:value});
       });
       res.set("Cache-Control", "no-store");

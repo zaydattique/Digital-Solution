@@ -49,8 +49,10 @@ export default function BookDemoPage({
   initialMarket = "UK",
   initialMessage = "",
   initialTool,
+  editorial,
+  editorialContent,
   footer,
-}: { initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; initialMessage?:string; initialTool?:"spreadsheet-assessment"|"website-scope-planner"; footer: ReactNode }) {
+}: { editorial?:{h1:string;intro:string}; editorialContent?:ReactNode; initialService?: string; initialSubService?: string; initialSource?:string; initialMarket?:"UK"|"US"; initialMessage?:string; initialTool?:"spreadsheet-assessment"|"website-scope-planner"; footer: ReactNode }) {
   const [form, setForm] = useState<BookingForm>(() => ({
     ...initialForm,
     service: initialService,
@@ -171,9 +173,9 @@ export default function BookDemoPage({
       <main className="ds-booking-main">
         <section className="ds-booking-intro" aria-labelledby="booking-title">
           <span className="ds-booking-kicker">Contact our team</span>
-          <h1 id="booking-title">{c("title","Tell us about your next project.")}</h1>
+          <h1 id="booking-title">{editorial?.h1||c("title","Tell us about your next project.")}</h1>
           <p>
-            {c("intro","Tell us about the website, application or software system you need. We will review the details and discuss the next practical step.")}
+            {editorial?.intro||c("intro","Tell us about the website, application or software system you need. We will review the details and discuss the next practical step.")}
           </p>
           {(contactEmail || contactPhones.length > 0) && <div className="ds-booking-contact-note">
             <span>Prefer a direct conversation?</span>
@@ -183,6 +185,7 @@ export default function BookDemoPage({
           <EngineeringArt kind="document"/>
         </section>
 
+        {editorialContent}
         <section className="ds-booking-form-section" aria-labelledby="booking-form-title">
           <div className="ds-booking-form-heading">
             <span className="ds-booking-kicker">Start a conversation</span>

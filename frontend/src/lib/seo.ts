@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { brandAssets } from "@/src/components/brand/assets";
 import { readSeoOverride } from "@/src/features/content/navigation";
 import { getSiteSettings } from "./site";
+import {getPageEditorial} from "@/src/features/content/page-editorial-server";
+import {legacySearchPath} from "@/src/features/content/page-registry";
 
 // A single public origin drives canonicals, structured data, the sitemap and robots.
 // Indexing stays disabled until the deployment has a verified public domain.
@@ -34,16 +36,16 @@ export function absoluteUrl(path: string): string {
 export async function pageMetadata(path: string, title: string, description: string, locale: "en_GB" | "en_US" = "en_US"): Promise<Metadata> {
   const site = await getSiteSettings();
   const brand = site["brand.name"] || "HavocX Agency";
-  const custom=readSeoOverride(site,path);
-  title=custom.title||title;
-  description=custom.description||description;
+  const [customPage,custom]=await Promise.all([getPageEditorial(path),Promise.resolve(readSeoOverride(site,path))]);
+  title=customPage?.title||custom.title||title;
+  description=customPage?.description||custom.description||description;
   const displayTitle = title.replace(/Digital Solutions|HavocX Agency/g, brand);
   const shareImage = site["brand.ogImageUrl"] || brandAssets.socialShare;
   return {
     title: displayTitle,
     description,
     alternates: { canonical: path },
-    robots: publishedOrigin && !(/^\/services\/ai-automation(?:\/|$)/.test(path) || path === "/services/development/ai-product-development" || (/^\/services\/marketing-seo(?:\/|$)/.test(path) && path !== "/services/marketing-seo/technical-seo")) ? { index: true, follow: true } : { index: false, follow: Boolean(publishedOrigin) },
+    robots: {index:Boolean(publishedOrigin)&&!legacySearchPath(path)&&!customPage?.noindex,follow:Boolean(publishedOrigin)},
     openGraph: {
       type: path.startsWith("/guides/") || path.startsWith("/insights/") ? "article" : "website",
       url: absoluteUrl(path),
@@ -51,9 +53,9 @@ export async function pageMetadata(path: string, title: string, description: str
       title: displayTitle,
       description,
       locale,
-      images: [{url: shareImage, alt: "HavocX Agency — Built to work. Engineered to last.", ...(shareImage === brandAssets.socialShare ? {width:1200,height:630} : {})}],
+      images: [{url: customPage?.image || shareImage, alt: customPage?.image ? customPage.alt : "HavocX Agency — Built to work. Engineered to last.", ...(!customPage?.image && shareImage === brandAssets.socialShare ? {width:1200,height:630} : {})}],
     },
-    twitter: { card: "summary_large_image", title: displayTitle, description, images: [shareImage] },
+    twitter: { card: "summary_large_image", title: displayTitle, description, images: [customPage?.image || shareImage] },
   };
 }
 

@@ -1,3 +1,5 @@
+import type {PageEditorial} from "@/src/features/content/page-editorial";
+import {PageEditorialContent} from "@/src/components/layout/PageEditorialContent";
 import { copy } from "@/src/features/content/page-copy";
 import type { Guide } from "@/src/features/guides/data";
 import { EngineeringArt } from "@/src/components/layout/EngineeringArt";
@@ -15,10 +17,10 @@ const principles = [
   { number: "03", title: "Design & build", body: "Develop in reviewable increments and test critical workflows." },
   { number: "04", title: "Evolve", body: "Plan deployment, handover, monitoring and maintenance." },
 ];
-export default function HomePage({site,guides,projects,faqs}:{site:Record<string,string>;guides:Guide[];projects:Project[];faqs:FaqEntry[]}) {
+export default function HomePage({site,guides,projects,faqs,page}:{page?:PageEditorial;site:Record<string,string>;guides:Guide[];projects:Project[];faqs:FaqEntry[]}) {
   const c=(field:string,fallback:string)=>copy(site,"home",field,fallback);
-  const heroTitle = site["home.heroTitle"] || "Built to work. Engineered to last.";
-  const heroDescription = site["home.heroDescription"] || "Independent software development and digital engineering. Websites, applications and custom systems built around your business.";
+  const heroTitle = page?.h1 || site["home.heroTitle"] || "Built to work. Engineered to last.";
+  const heroDescription = page?.intro || site["home.heroDescription"] || "Independent software development and digital engineering. Websites, applications and custom systems built around your business.";
   const heroImage = site["home.heroImageUrl"];
   const heroVideo = site["home.heroVideoUrl"];
   return <div className="hx-editorial" id="top">
@@ -33,6 +35,7 @@ export default function HomePage({site,guides,projects,faqs}:{site:Record<string
         </div><EngineeringArt kind="system"/></div>
         <div className="hx-hero-bottomline"><span>WEBSITES / APPLICATIONS / SYSTEMS</span><a href="#expertise">Explore capabilities <span aria-hidden="true">↓</span></a></div>
       </section>
+      <PageEditorialContent page={page}/>
       <section className="hx-intro hx-container" id="about">
         <div className="hx-section-eyebrow"><span>(01 / THE STUDIO)</span><span>The studio</span></div>
         <div className="hx-intro-grid"><h2>{c("studioTitle","Useful by design.")}<br/><em>{c("studioAccent","Reliable by engineering.")}</em></h2><div><p>{c("studioBody","From customer-facing websites to internal business systems, we build software around real users, operational constraints and long-term maintenance.")}</p><a className="hx-text-link" href="#expertise">Explore what we do <ArrowUpRight size={19}/></a></div></div>

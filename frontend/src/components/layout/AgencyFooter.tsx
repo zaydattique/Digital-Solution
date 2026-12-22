@@ -1,3 +1,4 @@
+import {AnalyticsSettingsButton} from "@/src/features/analytics/AnalyticsConsent";
 import {getSiteSettings} from "@/src/lib/site";
 import {FooterEmail,BackToTop} from "./FooterActions";
 import { ArrowUpRight, Instagram, Linkedin, Facebook, Phone } from "lucide-react";
@@ -19,7 +20,7 @@ export async function AgencyFooter(){
     {serviceMenuGroups.map(group=><div className="hx-footer-links" key={group.id}><h3><a href={`/services/${group.id}`}>{group.title}</a></h3>{group.services.map(service=><a href={getServiceItemHref(service,group.id)} key={service}>{service}</a>)}</div>)}
   </div>
   <nav className="hx-footer-site-links" aria-label="Explore HavocX">{navigationLinks(site,"footer").map(link=><a href={link.href} key={link.href}>{link.label}</a>)}</nav>
-  <div className="hx-footer-bottom"><span>© {new Date().getFullYear()} {name}. All rights reserved.</span><div><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a><BackToTop/></div></div>
+  <div className="hx-footer-bottom"><span>© {new Date().getFullYear()} {name}. All rights reserved.</span><div><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a><a href="/editorial-policy">Editorial policy</a><AnalyticsSettingsButton/><BackToTop/></div></div>
  </div></footer>
 }
 export default AgencyFooter;

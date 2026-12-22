@@ -1,3 +1,4 @@
+import {AnalyticsConsent} from "@/src/features/analytics/AnalyticsConsent";
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import "@/src/features/home/styles/home.css";
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s | ${name}` },
     description,
     applicationName: name,
+    ...(settings["search.bingVerification"]?{verification:{other:{"msvalidate.01":settings["search.bingVerification"]}}}:{}),
     alternates: { types: { "application/json": [{url:"/api/public/capabilities",title:"HavocX service catalogue"}], "text/plain": [{url:"/llms.txt",title:"HavocX content index"}] } },
     openGraph: { siteName: name, description, locale: "en_US", type: "website", images: [{ url: settings["brand.ogImageUrl"] || brandAssets.socialShare, alt: "HavocX Agency — Built to work. Engineered to last.", ...(settings["brand.ogImageUrl"] && settings["brand.ogImageUrl"] !== brandAssets.socialShare ? {} : {width:1200,height:630}) }] },
     twitter: { card: "summary_large_image", title: name, description, images: [settings["brand.ogImageUrl"] || brandAssets.socialShare] },
@@ -50,7 +52,7 @@ export default async function RootLayout({
         className={`${primaryFont.className} ${primaryFont.variable} antialiased`}
         style={{ "--font-primary": "var(--font-manrope)" } as React.CSSProperties}
       >
-        <SiteProvider settings={publicSettings}>{children}<DeferredEnquiryAssistant/></SiteProvider>
+        <SiteProvider settings={publicSettings}>{children}<DeferredEnquiryAssistant/><AnalyticsConsent measurementId={siteSettings["analytics.ga4"]||""}/></SiteProvider>
       </body>
     </html>
   );

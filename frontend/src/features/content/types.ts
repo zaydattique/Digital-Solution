@@ -7,5 +7,5 @@ export type TestimonialEntry={kind:"testimonial";slug:string;name:string;company
 export type FaqEntry={kind:"faq";slug:string;question:string;answer:string};
 export type ContentEntry=ProjectEntry|ArticleEntry|IndustryEntry|TeamEntry|TestimonialEntry|FaqEntry;
 export type ContentRow={kind:ContentKind;slug:string;draft:ContentEntry|null;published:ContentEntry|null;archived:boolean};
-export type PublicContentRow=Omit<ContentRow,"draft">;
+export type PublicContentRow=Omit<ContentRow,"draft">&{publishedUpdatedAt?:string};
 export function mergeContent<T extends ContentEntry>(kind:T["kind"],defaults:readonly T[],rows:readonly PublicContentRow[]):T[]{const map=new Map(defaults.map(item=>[item.slug,item]));for(const row of rows){if(row.kind!==kind)continue;if(row.archived)map.delete(row.slug);else if(row.published?.kind===kind&&row.published.slug===row.slug)map.set(row.slug,row.published as T);}return [...map.values()];}

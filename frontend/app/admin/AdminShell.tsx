@@ -19,6 +19,7 @@ const groups: {label:string;items:NavItem[]}[] = [
     {href:"/admin/content?kind=industry",label:"Industries",roles:owner},
     {href:"/admin/services",label:"Services",roles:owner},
     {href:"/admin/pages",label:"Page copy",roles:owner},
+    {href:"/admin/editorial",label:"Page editorial & preview",roles:owner},
     {href:"/admin/navigation",label:"Navigation & footer",roles:owner},
     {href:"/admin/content?kind=team",label:"Team",roles:owner},
     {href:"/admin/content?kind=testimonial",label:"Testimonials",roles:owner},
@@ -27,6 +28,7 @@ const groups: {label:string;items:NavItem[]}[] = [
   ]},
   {label:"Search & administration",items:[
     {href:"/admin/seo",label:"Search metadata",roles:owner},
+    {href:"/admin/search-health",label:"Search health & analytics",roles:owner},
     {href:"/admin/redirects",label:"Redirects",roles:owner},
     {href:"/admin/revisions",label:"Revisions",roles:owner},
     {href:"/admin/accounts",label:"Accounts",roles:owner},

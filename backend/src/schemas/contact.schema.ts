@@ -7,6 +7,7 @@ const requiredText = (label: string, max: number) => z.string()
 
 // Optional, bounded project context; no visitor identifier, full referrer URL or tracking cookie.
 export const enquiryContextSchema = z.object({
+  source: z.enum(["direct","google","bing","ai","other"]).optional(),
   channel: z.enum(["quote","assistant"]),
   guide: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(110).optional(),
   guideMarket: z.enum(["UK","US"]).optional(),

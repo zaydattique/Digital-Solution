@@ -1,5 +1,7 @@
+import {trafficSource,type TrafficSource} from "@/src/features/analytics/attribution";
 export type EnquiryContext = {
   channel: "quote" | "assistant";
+  source?:TrafficSource;
   guide?: string;
   guideMarket?: "UK" | "US";
   tool?: "spreadsheet-assessment" | "website-scope-planner";
@@ -57,7 +59,7 @@ export async function submitContactRequest(payload: ContactRequest): Promise<Con
     const response = await fetch("/api/v1/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({...payload,context:payload.context?{...payload.context,...(trafficSource()?{source:trafficSource()}:{})}:undefined}),
       signal: controller.signal,
     });
 
