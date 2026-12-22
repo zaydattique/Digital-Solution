@@ -2,14 +2,14 @@ import {AdminShell} from "../AdminShell";
 import {requireAdminRole,listPageEditorialRecords,savePageEditorial} from "../actions";
 import {basePagePaths} from "@/src/features/content/page-registry";
 import {getPublishedGuides} from "@/src/features/guides/published";
-import {getPublishedArticles,getPublishedIndustries,getPublishedProjects} from "@/src/features/content/collections";
+import {getPublishedArticles,getPublishedIndustries,getPublishedProjects,getPublishedTeam} from "@/src/features/content/collections";
 import type {PageEditorial,PageEditorialRow} from "@/src/features/content/page-editorial";
 import {PageEditorialContent} from "@/src/components/layout/PageEditorialContent";
 export const metadata={title:"Page editorial",robots:{index:false,follow:false,noarchive:true}};
 export default async function PageEditor({searchParams}:{searchParams:Promise<{path?:string;preview?:string;saved?:string}>}){
  const role=await requireAdminRole("owner");
- const [params,guides,articles,industries,projects]=await Promise.all([searchParams,getPublishedGuides(),getPublishedArticles(),getPublishedIndustries(),getPublishedProjects()]);
- const paths=[...new Set([...basePagePaths,...guides.map(g=>"/guides/"+g.slug),...articles.map(a=>"/insights/"+a.slug),...industries.map(i=>"/industries/"+i.slug),...projects.map(p=>"/portfolio/"+p.slug)])];
+ const [params,guides,articles,industries,projects,team]=await Promise.all([searchParams,getPublishedGuides(),getPublishedArticles(),getPublishedIndustries(),getPublishedProjects(),getPublishedTeam()]);
+ const paths=[...new Set([...basePagePaths,...team.map(t=>"/authors/"+t.slug),...guides.map(g=>"/guides/"+g.slug),...articles.map(a=>"/insights/"+a.slug),...industries.map(i=>"/industries/"+i.slug),...projects.map(p=>"/portfolio/"+p.slug)])];
  let rows:PageEditorialRow[]|null=null;try{rows=(await listPageEditorialRecords()).data.filter(r=>r.kind==="page");}catch{}
  const path=params.path&&paths.includes(params.path)?params.path:"/";
  const row=rows?.find(r=>r.slug===path);

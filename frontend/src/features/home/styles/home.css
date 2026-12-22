@@ -554,3 +554,34 @@ a:focus-visible,button:focus-visible{outline:3px solid #FF5200;outline-offset:3p
 .hx-workflow-results dd{margin:0;font-weight:700}
 .hx-print-brief{display:none}
 @media print{.hx-workflow-planner>*:not(section){display:none}.hx-workflow-planner section{border:0}.hx-workflow-planner textarea,.hx-workflow-actions,.hx-workflow-planner button{display:none}.hx-print-brief{display:block;white-space:pre-wrap}.hx-workflow-planner section:has(.hx-print-brief)>:not(.hx-print-brief){display:none}}
+.hx-workflow-dashboard{display:grid;gap:2rem;padding-block:2rem;min-width:0}
+.hx-workflow-workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.hx-workflow-dashboard section,.hx-workflow-dashboard fieldset{min-width:0;border:1px solid #92968d;padding:clamp(1rem,2vw,1.8rem)}
+.hx-workflow-dashboard label{display:grid;gap:.4rem;margin-block:.8rem}
+.hx-workflow-dashboard input,.hx-workflow-dashboard select,.hx-workflow-dashboard textarea{width:100%;min-width:0;background:#f5f3eb;color:#171916;border:1px solid #92968d;padding:.7rem;font:inherit}
+.hx-workflow-dashboard input[type=checkbox]{width:auto;justify-self:start}
+.hx-workflow-dashboard button{background:#171916;color:white;border:1px solid #92968d;padding:.65rem .9rem;cursor:pointer;font:inherit}
+.hx-workflow-dashboard button[aria-pressed=true]{background:#f5f3eb;color:#171916;border-color:#171916}
+.hx-step-picker,.hx-workflow-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-block:1rem}
+.hx-report-table{overflow-x:auto}
+.hx-workflow-dashboard table{width:100%;border-collapse:collapse;text-align:left}
+.hx-workflow-dashboard th,.hx-workflow-dashboard td{padding:.65rem;border-bottom:1px solid #92968d;vertical-align:top}
+.hx-capacity-bars{display:grid;gap:.8rem}
+.hx-capacity-bars>div>div{height:12px;background:#92968d44}
+.hx-capacity-bars i{display:block;height:100%;background:#f34d32}
+.hx-workflow-dashboard :focus-visible{outline:3px solid #f34d32;outline-offset:3px}
+.hx-print-brief{display:none}
+@media(max-width:800px){.hx-workflow-workspace{grid-template-columns:1fr}}
+@media print{
+ body:has(.hx-workflow-dashboard) *{visibility:hidden}
+ body:has(.hx-workflow-dashboard) .hx-print-brief,body:has(.hx-workflow-dashboard) .hx-print-brief *{visibility:visible}
+ .hx-print-brief{display:block!important;position:absolute;top:0;left:0;width:100%;color:#171916;background:white;white-space:pre-wrap}
+ .hx-print-brief section{border:0;break-inside:avoid;padding:.3rem}
+ .hx-print-brief tr{break-inside:avoid}
+}
+.hx-net-bars{display:grid;gap:.8rem}
+.hx-net-track{position:relative;height:12px;background:#92968d33}
+.hx-net-track:after{content:"";position:absolute;left:50%;height:100%;border-left:1px solid currentColor}
+.hx-net-track i{position:absolute;height:100%;background:#f34d32}
+.hx-net-track .positive{left:50%}
+.hx-net-track .negative{right:50%}

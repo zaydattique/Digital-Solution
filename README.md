@@ -173,3 +173,7 @@ Migration `0010_aggregate_analytics` adds the daily aggregate table. Existing en
 ### Workflow automation planner
 
 The public planner at `/tools/workflow-automation-planner` compares user-entered monthly workload and costs. The method and blank procurement template live at `/resources/workflow-automation-method`. Both use the existing owner page editorial workflow for copy, sources and related links. R4 tools remain independent and link to the planner where relevant. Calculations and editable briefs stay in browser memory. CSV and print exports are initiated by the visitor. Currency selection changes labels without conversion. Capacity value is not guaranteed cash savings. No migration or backend integration is required.
+
+### Workflow dashboard refinement
+
+The existing workflow planner compares baseline, SaaS and custom scenarios using user-entered costs and residual minutes. Its report exports all assumptions and edited requirements. Changed inputs preserve the existing brief until the visitor accepts individual suggestions. The two R4 tools, author profiles and editorial policy now use the existing page editor. Guide structured data follows published editorial overrides and known CMS publication dates. No new migration is required.
