@@ -14,4 +14,4 @@ export function initialiseSource():TrafficSource{
  }}sessionStorage.setItem(sourceKey,source);}catch{}
  return source;
 }
-export function publicAnalyticsPath(path:string){return path==="/"||/^\/(?:about|services|portfolio|process|technologies|industries|insights|guides|reviews|book-a-demo|privacy-policy|terms-of-service|authors|editorial-policy)(?:\/[a-z0-9-]+){0,2}$/.test(path)&&!/^\/services\/(ai-automation|software-tools)(?:\/|$)/.test(path);}
+export function publicAnalyticsPath(path:string){return path==="/"||/^\/(?:about|services|portfolio|process|technologies|industries|insights|guides|reviews|book-a-demo|privacy-policy|terms-of-service|authors|editorial-policy|tools/workflow-automation-planner|resources/workflow-automation-method)(?:\/[a-z0-9-]+){0,2}$/.test(path)&&!/^\/services\/(ai-automation|software-tools)(?:\/|$)/.test(path);}

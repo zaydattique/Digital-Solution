@@ -542,3 +542,15 @@ a:focus-visible,button:focus-visible{outline:3px solid #FF5200;outline-offset:3p
 .hx-analytics-consent button{border:1px solid #171916;padding:8px 14px;background:#171916;color:#fff;cursor:pointer}
 .hx-analytics-consent button:first-child{background:transparent;color:#171916}
 .hx-privacy-button{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+
+.hx-workflow-planner{display:grid;gap:2rem;padding-block:2rem}
+.hx-workflow-planner section,.hx-workflow-planner fieldset{min-width:0;border:1px solid #92968d;padding:clamp(1rem,3vw,2rem)}
+.hx-workflow-planner label{display:grid;gap:.4rem;margin-block:.8rem}
+.hx-workflow-planner input,.hx-workflow-planner select,.hx-workflow-planner textarea{width:100%;min-width:0;background:#f5f3eb;color:#171916;border:1px solid #92968d;padding:.7rem;font:inherit}
+.hx-workflow-planner input[type=checkbox]{width:auto;justify-self:start}
+.hx-workflow-fields,.hx-workflow-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem}
+.hx-workflow-planner button{background:#171916;color:#fff;border:1px solid #92968d;padding:.7rem 1rem;cursor:pointer;font:inherit}
+.hx-workflow-planner button:disabled{opacity:.55;cursor:default}
+.hx-workflow-results dd{margin:0;font-weight:700}
+.hx-print-brief{display:none}
+@media print{.hx-workflow-planner>*:not(section){display:none}.hx-workflow-planner section{border:0}.hx-workflow-planner textarea,.hx-workflow-actions,.hx-workflow-planner button{display:none}.hx-print-brief{display:block;white-space:pre-wrap}.hx-workflow-planner section:has(.hx-print-brief)>:not(.hx-print-brief){display:none}}
