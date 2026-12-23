@@ -11,7 +11,7 @@ export const sourceSchema=z.enum(["direct","google","bing","ai","other"]);
 const eventSchema=z.object({event:z.literal("page_view"),path:z.string().max(160).regex(/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+){0,3})?$/),source:sourceSchema}).strict();
 export function createAnalyticsRouter(){
  const router=Router();
- router.use(async(req,res,next)=>{res.set("Cache-Control","private, no-store");if(!verifyAdminKey(req.get("X-Admin-Key"))){res.status(401).json({success:false});return;}next();});
+ router.use((req,res,next)=>{res.set("Cache-Control","private, no-store");if(!verifyAdminKey(req.get("X-Admin-Key"))){res.status(401).json({success:false});return;}next();});
  router.post("/event",rateLimit({windowMs:60000,limit:1200,standardHeaders:"draft-8",legacyHeaders:false}),async(req,res,next)=>{
  const parsed=eventSchema.safeParse(req.body);if(!parsed.success){res.status(400).json({success:false});return;}
  try{const {event,path,source}=parsed.data,day=new Date().toISOString().slice(0,10),bucket=JSON.stringify([day,event,path,source]);
