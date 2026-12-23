@@ -18,7 +18,7 @@ export function AnalyticsConsent({measurementId}:{measurementId:string}){
   const source=initialiseSource();
   if(measurementId&&/^G-[A-Z0-9]{4,20}$/.test(measurementId)){
    const w=window as AnalyticsWindow;(window as unknown as Record<string,unknown>)["ga-disable-"+measurementId]=false;
-   if(!w.gtag){w.dataLayer=w.dataLayer||[];w.gtag=function(){w.dataLayer!.push(arguments);};w.gtag("js",new Date());w.gtag("config",measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+path,page_referrer:""});
+   if(!w.gtag){w.dataLayer=w.dataLayer||[];w.gtag=(...args:unknown[])=>{w.dataLayer!.push(args);};w.gtag("js",new Date());w.gtag("config",measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+path,page_referrer:""});
     const script=document.createElement("script");script.async=true;script.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(measurementId);document.head.appendChild(script);
    }
   }
